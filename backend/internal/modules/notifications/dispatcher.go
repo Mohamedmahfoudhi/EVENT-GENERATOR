@@ -28,6 +28,19 @@ type Email struct {
 	Template Template          `json:"template"`
 	Path     string            `json:"path"`
 	Data     map[string]string `json:"data,omitempty"`
+
+	Details  []Detail  `json:"details,omitempty"`
+	Pictures []Picture `json:"pictures,omitempty"`
+}
+
+// Detail is a line of facts. Label is a key of the texts, and lines without a value are left out.
+type Detail struct{ Label, Value string }
+
+// Picture is an image shown in the email, such as the QR code of a ticket.
+type Picture struct {
+	ID             string
+	PNG            []byte
+	Title, Caption string
 }
 
 // Dispatcher queues emails. Call it after the transaction has committed.

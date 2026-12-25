@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
+import { useTicketTypes } from "@/features/bookings/api";
 import { useEvent } from "./api";
 import { PublicAddress } from "./public-address";
 
@@ -10,8 +11,27 @@ export function EventHome() {
   return (
     <>
       <Readiness />
+      <NoTickets />
       <PublicAddress />
     </>
+  );
+}
+
+/** Without tickets, visitors read the page but cannot register. */
+function NoTickets() {
+  const t = useTranslations("event_home");
+  const { event, base, can, over } = useEvent();
+  const { data } = useTicketTypes(event.id);
+  if (over || !can("tickets.manage") || !data || data.some((k) => k.active)) return null;
+  return (
+    <div className="mb-8 max-w-xl">
+      <Alert tone="info">
+        {t("no_tickets")}{" "}
+        <Link href={`${base}/tickets`} className="font-medium underline">
+          {t("add_tickets")}
+        </Link>
+      </Alert>
+    </div>
   );
 }
 

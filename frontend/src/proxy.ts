@@ -8,7 +8,7 @@ export function proxy(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     return NextResponse.rewrite(new URL(pathname + search, process.env.API_INTERNAL_URL));
   }
-  // Event pages can be linked in a given language with ?lang=ar.
+  // Event and booking pages can be linked in a given language with ?lang=ar.
   const headers = new Headers(request.headers);
   headers.delete("x-lang");
   const lang = searchParams.get("lang");
@@ -16,4 +16,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: ["/api/:path*", "/e/:path*", "/preview/:path*"] };
+export const config = { matcher: ["/api/:path*", "/e/:path*", "/preview/:path*", "/booking/:path*"] };

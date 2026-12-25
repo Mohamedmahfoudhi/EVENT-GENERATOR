@@ -10,6 +10,7 @@ import (
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/rbac"
 	"instantevent/internal/modules/templates"
+	"instantevent/internal/modules/tickets"
 	"instantevent/internal/platform/httpx"
 )
 
@@ -17,7 +18,8 @@ type Response struct {
 	events.PublicResponse
 	Page templates.Config `json:"page"`
 	// Images used by the design, by ID.
-	Images map[uuid.UUID]events.ImageResponse `json:"images"`
+	Images  map[uuid.UUID]events.ImageResponse `json:"images"`
+	Tickets []tickets.Public                   `json:"tickets"`
 }
 
 type PageRequest struct {
@@ -28,10 +30,11 @@ type PageRequest struct {
 type Handler struct {
 	events    *events.Service
 	templates *templates.Service
+	tickets   *tickets.Service
 }
 
-func NewHandler(e *events.Service, t *templates.Service) *Handler {
-	return &Handler{events: e, templates: t}
+func NewHandler(e *events.Service, t *templates.Service, k *tickets.Service) *Handler {
+	return &Handler{events: e, templates: t, tickets: k}
 }
 
 func (h *Handler) RegisterPublic(r gin.IRoutes) {
@@ -45,7 +48,7 @@ func (h *Handler) Register(event gin.IRoutes, g *rbac.Guard) {
 	event.PUT("/page", g.Require(rbac.EventsUpdate), httpx.Handle(h.setPage))
 }
 
-func (h *Handler) build(ctx context.Context, e events.Event) (Response, error) {
+func (h *Handler) build(ctx context.Context, e events.Event, invite string) (Response, error) {
 	event, err := h.events.Public(ctx, e)
 	if err != nil {
 		return Response{}, err
@@ -55,7 +58,11 @@ func (h *Handler) build(ctx context.Context, e events.Event) (Response, error) {
 		return Response{}, err
 	}
 	images, err := h.events.Images(ctx, e.ID, page.Config.ImageIDs())
-	return Response{PublicResponse: event, Page: page.Config, Images: images}, err
+	if err != nil {
+		return Response{}, err
+	}
+	types, err := h.tickets.Public(ctx, e, invite)
+	return Response{PublicResponse: event, Page: page.Config, Images: images, Tickets: types}, err
 }
 
 // @Summary  Get a public event page
@@ -63,6 +70,7 @@ func (h *Handler) build(ctx context.Context, e events.Event) (Response, error) {
 // @Tags     Public
 // @Param    slug path string true "Slug"
 // @Param    key query string false "Access key of a private event"
+// @Param    invite query string false "Code that shows an invitation ticket"
 // @Success  200 {object} httpx.Data[Response]
 // @Failure  404 {object} httpx.ErrorBody
 // @Router   /public/events/{slug} [get]
@@ -84,7 +92,7 @@ func (h *Handler) public(c *gin.Context) error {
 func (h *Handler) preview(c *gin.Context) error { return h.answer(c, events.From(c)) }
 
 func (h *Handler) answer(c *gin.Context, e events.Event) error {
-	out, err := h.build(c.Request.Context(), e)
+	out, err := h.build(c.Request.Context(), e, c.Query("invite"))
 	if err != nil {
 		return err
 	}

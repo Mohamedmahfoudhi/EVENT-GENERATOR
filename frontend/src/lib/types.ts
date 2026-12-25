@@ -15,7 +15,10 @@ export type Permission =
   | "events.publish"
   | "events.slug"
   | "events.delete"
-  | "events.assign";
+  | "events.assign"
+  | "tickets.manage"
+  | "bookings.view"
+  | "bookings.manage";
 
 export const organizationTypes = [
   "company",
@@ -142,6 +145,7 @@ export type Event = {
   ends_at: string;
   time_zone: string;
   capacity: number | null;
+  seats_reserved: number;
   cover: Image | null;
   published_at: string | null;
   created_at: string;
@@ -220,7 +224,71 @@ export type PageTheme = {
 export type PageConfig = { theme: PageTheme; layout: "stacked" | "columns"; sections: PageSection[] };
 
 /** Everything a public page needs: the event and its design. */
-export type SiteData = PublicEvent & { page: PageConfig; images: Record<string, Image> };
+export type SiteData = PublicEvent & { page: PageConfig; images: Record<string, Image>; tickets: TicketOffer[] };
+
+export const ticketCategories = ["standard", "vip", "early_bird", "invitation"] as const;
+export type TicketCategory = (typeof ticketCategories)[number];
+export type TicketStatus = "available" | "upcoming" | "ended" | "sold_out" | "inactive";
+
+type TicketFacts = {
+  id: string;
+  category: TicketCategory;
+  name: Text;
+  description: Text;
+  price_millimes: number;
+  sales_start_at: string | null;
+  sales_end_at: string | null;
+  status: TicketStatus;
+};
+
+/** A ticket on the event page. `max` is how many can be booked at once now. */
+export type TicketOffer = TicketFacts & { max: number };
+
+export type TicketType = TicketFacts & {
+  quantity: number;
+  reserved: number;
+  max_per_booking: number;
+  active: boolean;
+  invitation_url?: string;
+};
+
+export type Ticket = {
+  id: string;
+  holder_name: string;
+  type_id: string;
+  type_name: Text;
+  category: TicketCategory;
+  status: "valid" | "cancelled";
+};
+
+export type BookingStatus = "confirmed" | "cancelled";
+
+/** A registration as the organizer sees it. */
+export type Booking = {
+  id: string;
+  reference: string;
+  status: BookingStatus;
+  full_name: string;
+  email: string;
+  phone: string;
+  tickets: Ticket[];
+  cancelled_at: string | null;
+  cancelled_by: "participant" | "organizer" | null;
+  created_at: string;
+};
+
+/** A registration as the person who booked sees it. */
+export type OwnBooking = {
+  reference: string;
+  status: BookingStatus;
+  full_name: string;
+  email: string;
+  event: PublicSummary;
+  organizer: Organizer;
+  online_url: string;
+  tickets: (Ticket & { qr: string })[];
+  can_cancel: boolean;
+};
 
 export type EventPage = { template_id: string | null; config: PageConfig; updated_at: string };
 

@@ -105,6 +105,7 @@ type Response struct {
 	EndsAt         time.Time              `json:"ends_at"`
 	TimeZone       string                 `json:"time_zone"`
 	Capacity       *int                   `json:"capacity"`
+	SeatsReserved  int                    `json:"seats_reserved"`
 	Cover          *ImageResponse         `json:"cover"`
 	PublishedAt    *time.Time             `json:"published_at"`
 	CreatedAt      time.Time              `json:"created_at"`
@@ -129,16 +130,24 @@ func (s *Service) response(e Event) Response {
 		ID: e.ID, OrganizationID: e.OrganizationID, Slug: e.Slug, PublicURL: s.PublicURL(e), Status: e.Status,
 		Visibility: e.Visibility, Category: e.Category, DefaultLocale: e.DefaultLocale, Translations: byLocale(e.Translations),
 		VenueType: e.VenueType, VenueName: e.VenueName, VenueAddress: e.VenueAddress, VenueCity: e.VenueCity, OnlineURL: e.OnlineURL,
-		StartsAt: e.StartsAt, EndsAt: e.EndsAt, TimeZone: e.TimeZone, Capacity: e.Capacity, Cover: newImage(e.Cover),
+		StartsAt: e.StartsAt, EndsAt: e.EndsAt, TimeZone: e.TimeZone, Capacity: e.Capacity, SeatsReserved: e.SeatsReserved, Cover: newImage(e.Cover),
 		PublishedAt: e.PublishedAt, CreatedAt: e.CreatedAt, Missing: missing,
 	}
 }
 
 // PublicURL includes the access key of a private event, without which the page does not open.
-func (s *Service) PublicURL(e Event) string {
-	u := s.appURL + "/e/" + e.Slug
+// More parameters can be added as pairs of names and values.
+func (s *Service) PublicURL(e Event, params ...string) string {
+	q := url.Values{}
 	if e.Visibility == VisibilityPrivate {
-		u += "?key=" + url.QueryEscape(e.AccessKey)
+		q.Set("key", e.AccessKey)
+	}
+	for i := 0; i+1 < len(params); i += 2 {
+		q.Set(params[i], params[i+1])
+	}
+	u := s.appURL + "/e/" + e.Slug
+	if len(q) > 0 {
+		u += "?" + q.Encode()
 	}
 	return u
 }

@@ -2,6 +2,7 @@
 package mailer
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 
@@ -12,6 +13,13 @@ import (
 
 type Message struct {
 	To, Subject, HTML, Text string
+	Images                  []Image
+}
+
+// Image is shown in the HTML part with src="cid:ID".
+type Image struct {
+	ID  string
+	PNG []byte
 }
 
 type Mailer interface {
@@ -51,6 +59,11 @@ func (s *SMTP) Send(ctx context.Context, m Message) error {
 	msg.Subject(m.Subject)
 	msg.SetBodyString(mail.TypeTextPlain, m.Text)
 	msg.AddAlternativeString(mail.TypeTextHTML, m.HTML)
+	for _, i := range m.Images {
+		if err := msg.EmbedReader(i.ID+".png", bytes.NewReader(i.PNG), mail.WithFileContentID(i.ID)); err != nil {
+			return fmt.Errorf("embed image: %w", err)
+		}
+	}
 	if err := s.client.DialAndSendWithContext(ctx, msg); err != nil {
 		return fmt.Errorf("send email: %w", err)
 	}

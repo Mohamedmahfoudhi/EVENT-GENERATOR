@@ -48,6 +48,17 @@ export function useSample() {
       },
       page,
       images: {},
+      tickets: ([["standard", "ticket_1"], ["vip", "ticket_2"]] as const).map(([category, key]) => ({
+        id: key,
+        category,
+        name: everywhere(t(key)),
+        description: {},
+        price_millimes: 0,
+        sales_start_at: null,
+        sales_end_at: null,
+        status: "available",
+        max: 5,
+      })),
     };
   };
 }

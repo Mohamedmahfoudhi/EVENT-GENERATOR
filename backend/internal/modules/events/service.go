@@ -55,6 +55,8 @@ type Service struct {
 	storage storage.Storage
 	appURL  string
 	now     func() time.Time
+	// onCancel runs in the transaction that cancels an event.
+	onCancel func(ctx context.Context, eventID uuid.UUID) error
 }
 
 type Deps struct {
@@ -71,6 +73,9 @@ func NewService(d Deps) *Service {
 	return &Service{repo: d.Repo, pages: d.Pages, orgs: d.Orgs, tx: d.Tx, audit: d.Audit, storage: d.Storage, appURL: d.AppURL,
 		now: func() time.Time { return time.Now().UTC() }}
 }
+
+// OnCancel lets the bookings react to a cancelled event without a dependency in both directions.
+func (s *Service) OnCancel(fn func(ctx context.Context, eventID uuid.UUID) error) { s.onCancel = fn }
 
 // Create makes a draft with a slug based on the title, and assigns it to its creator.
 func (s *Service) Create(ctx context.Context, a rbac.Access, in CreateRequest) (Event, error) {
@@ -153,6 +158,9 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in UpdateRequest) (E
 		next.DefaultLocale, next.Translations = in.DefaultLocale, texts
 		next.VenueType, next.VenueName, next.VenueCity, next.OnlineURL = in.VenueType, trim(in.VenueName), trim(in.VenueCity), in.OnlineURL
 		next.StartsAt, next.EndsAt = in.StartsAt, in.EndsAt
+		if in.Capacity != nil && *in.Capacity < e.SeatsReserved {
+			return httpx.Invalid(httpx.FieldError{Field: "capacity", Code: "below_reserved"})
+		}
 		if e.Status != Draft {
 			// A public event must stay complete.
 			if fields := s.missing(next); len(fields) > 0 {
@@ -214,6 +222,11 @@ func (s *Service) SetStatus(ctx context.Context, id uuid.UUID, to Status) (Event
 		}
 		if err := s.repo.update(ctx, id, values); err != nil {
 			return err
+		}
+		if to == Cancelled && s.onCancel != nil {
+			if err := s.onCancel(ctx, id); err != nil {
+				return err
+			}
 		}
 		if err := s.record(ctx, e, "event.status_changed", map[string]any{"from": e.Status, "to": to}); err != nil {
 			return err
@@ -485,18 +498,35 @@ func (s *Service) FindPublic(ctx context.Context, slug, key string) (Event, erro
 
 // Public builds the data of the website. It is also used for previews.
 func (s *Service) Public(ctx context.Context, e Event) (PublicResponse, error) {
-	org, err := s.orgs.ByID(ctx, e.OrganizationID)
+	summary, organizer, err := s.Summary(ctx, e)
 	if err != nil {
 		return PublicResponse{}, err
 	}
 	program, err := s.Program(ctx, e.ID)
 	return PublicResponse{
-		PublicSummary: newPublicSummary(e),
+		PublicSummary: summary,
 		Indexable:     e.Visibility == VisibilityPublic && (e.Status == Published || e.Status == Closed || e.Status == Completed),
-		Organizer: OrganizerResponse{Name: org.Name, Description: org.Description, Email: org.Email, Phone: org.Phone,
-			Website: org.Website, LogoURL: files.URL(org.LogoKey)},
-		Program: program,
+		Organizer:     organizer,
+		Program:       program,
 	}, err
+}
+
+// Summary returns the public facts about an event and its organizer.
+func (s *Service) Summary(ctx context.Context, e Event) (PublicSummary, OrganizerResponse, error) {
+	org, err := s.orgs.ByID(ctx, e.OrganizationID)
+	return newPublicSummary(e), OrganizerResponse{Name: org.Name, Description: org.Description, Email: org.Email,
+		Phone: org.Phone, Website: org.Website, LogoURL: files.URL(org.LogoKey)}, err
+}
+
+func (s *Service) ByID(ctx context.Context, id uuid.UUID) (Event, error) { return s.repo.ByID(ctx, id) }
+
+// Lock gives the caller exclusive access to the event, its ticket types and its bookings until commit.
+// Everything that changes one of them starts here, so they are always locked in the same order.
+func (s *Service) Lock(ctx context.Context, id uuid.UUID) (Event, error) { return s.repo.Lock(ctx, id) }
+
+// AddSeats changes the number of places taken. The caller holds the lock.
+func (s *Service) AddSeats(ctx context.Context, id uuid.UUID, n int) error {
+	return s.repo.addSeats(ctx, id, n)
 }
 
 func (s *Service) discard(ctx context.Context, keys []string) {

@@ -11,6 +11,8 @@ import { Hero } from "./hero";
 import { languages } from "./languages";
 import { Agenda, Contact, Description, Speakers, Sponsors, Venue } from "./sections";
 import { bandStyle, themeStyle } from "./theme";
+import { RegisterLink, Tickets } from "./tickets";
+import { hasTickets } from "./tickets-data";
 
 const renderers: Record<SectionType, ComponentType<{ section: PageSection }>> = {
   header: Header,
@@ -18,7 +20,7 @@ const renderers: Record<SectionType, ComponentType<{ section: PageSection }>> = 
   description: Description,
   agenda: Agenda,
   speakers: Speakers,
-  tickets: () => null, // drawn with the reservations of Phase 4
+  tickets: Tickets,
   venue: Venue,
   sponsors: Sponsors,
   contact: Contact,
@@ -33,7 +35,7 @@ const hasContent = (type: SectionType, data: SiteData) => {
     case "sponsors":
       return data.program[type === "agenda" ? "sessions" : type].length > 0;
     case "tickets":
-      return false;
+      return hasTickets(data);
     case "contact":
       return !!(data.organizer.email || data.organizer.phone || data.organizer.website);
     default:
@@ -113,6 +115,7 @@ function Header({ section }: { section: PageSection }) {
             ))}
           </nav>
           <Languages />
+          <RegisterLink className="px-4 py-2" />
         </div>
       </div>
     </header>

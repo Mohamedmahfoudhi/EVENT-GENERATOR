@@ -818,6 +818,168 @@ const docTemplate = `{
                 }
             }
         },
+        "/events/{eventId}/bookings": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "List the registrations of an event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "confirmed or cancelled",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Ticket type ID",
+                        "name": "ticket_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search in names, emails and references",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size, 100 at most",
+                        "name": "per_page",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Page-bookings_Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/bookings/{bookingId}/cancel": {
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "The participant receives an email and the places are free again.",
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Cancel a registration",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Booking ID",
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-bookings_Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/bookings/{bookingId}/resend": {
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Send the confirmation email again",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Booking ID",
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/events/{eventId}/images": {
             "post": {
                 "security": [
@@ -1254,6 +1416,200 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/ticket-types": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Tickets"
+                ],
+                "summary": "List the ticket types of an event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_tickets_Response"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Tickets are free in this version. An invitation type gets a secret link.",
+                "tags": [
+                    "Tickets"
+                ],
+                "summary": "Create a ticket type",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Ticket type",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/tickets.Input"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-tickets_Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/ticket-types/{typeId}": {
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Tickets"
+                ],
+                "summary": "Replace a ticket type",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Ticket type ID",
+                        "name": "typeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Ticket type",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/tickets.Input"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-tickets_Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Tickets"
+                ],
+                "summary": "Delete a ticket type that was never booked",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Ticket type ID",
+                        "name": "typeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/httpx.ErrorBody"
                         }
@@ -2111,6 +2467,88 @@ const docTemplate = `{
                 }
             }
         },
+        "/public/bookings/{reference}": {
+            "get": {
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Open a booking with its link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Reference",
+                        "name": "reference",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Token of the link",
+                        "name": "Booking-Token",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-bookings_ParticipantResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/bookings/{reference}/cancel": {
+            "post": {
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Cancel one's own booking",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Reference",
+                        "name": "reference",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Token of the link",
+                        "name": "Booking-Token",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-bookings_ParticipantResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/public/events": {
             "get": {
                 "tags": [
@@ -2173,6 +2611,12 @@ const docTemplate = `{
                         "description": "Access key of a private event",
                         "name": "key",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Code that shows an invitation ticket",
+                        "name": "invite",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -2184,6 +2628,78 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/events/{slug}/bookings": {
+            "post": {
+                "description": "Send the same Idempotency-Key when a request is repeated: the first booking is returned and nothing is booked twice.",
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Book tickets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Slug of the event",
+                        "name": "slug",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Random text of 16 to 64 characters",
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Booking",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/bookings.CreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-bookings_CreatedResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "sold_out, event_full, sales_closed, registrations_closed, idempotency_conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/httpx.ErrorBody"
                         }
@@ -2520,6 +3036,213 @@ const docTemplate = `{
                 }
             }
         },
+        "bookings.CreateRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "full_name",
+                "items",
+                "locale"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "maxLength": 254
+                },
+                "full_name": {
+                    "type": "string",
+                    "maxLength": 120
+                },
+                "invite": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "items": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/bookings.Item"
+                    }
+                },
+                "key": {
+                    "description": "Key opens a private event, Invite an invitation ticket.",
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "locale": {
+                    "type": "string",
+                    "enum": [
+                        "en",
+                        "fr",
+                        "ar"
+                    ]
+                },
+                "phone": {
+                    "type": "string"
+                }
+            }
+        },
+        "bookings.CreatedResponse": {
+            "type": "object",
+            "properties": {
+                "reference": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "bookings.Item": {
+            "type": "object",
+            "required": [
+                "quantity",
+                "ticket_type_id"
+            ],
+            "properties": {
+                "names": {
+                    "description": "Names of the people, in order. A missing name is replaced by the one of the contact.",
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "quantity": {
+                    "type": "integer",
+                    "maximum": 50,
+                    "minimum": 1
+                },
+                "ticket_type_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "bookings.ParticipantResponse": {
+            "type": "object",
+            "properties": {
+                "can_cancel": {
+                    "type": "boolean"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "event": {
+                    "$ref": "#/definitions/events.PublicSummary"
+                },
+                "full_name": {
+                    "type": "string"
+                },
+                "online_url": {
+                    "description": "OnlineURL is only given for a confirmed booking.",
+                    "type": "string"
+                },
+                "organizer": {
+                    "$ref": "#/definitions/events.OrganizerResponse"
+                },
+                "reference": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "tickets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/bookings.ParticipantTicket"
+                    }
+                }
+            }
+        },
+        "bookings.ParticipantTicket": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "holder_name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "qr": {
+                    "description": "QR is a PNG as a data URL. It is empty when the ticket cannot be used.",
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "type_id": {
+                    "type": "string"
+                },
+                "type_name": {
+                    "$ref": "#/definitions/i18n.Text"
+                }
+            }
+        },
+        "bookings.Response": {
+            "type": "object",
+            "properties": {
+                "cancelled_at": {
+                    "type": "string"
+                },
+                "cancelled_by": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "full_name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "reference": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "tickets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/bookings.TicketResponse"
+                    }
+                }
+            }
+        },
+        "bookings.TicketResponse": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "holder_name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "type_id": {
+                    "type": "string"
+                },
+                "type_name": {
+                    "$ref": "#/definitions/i18n.Text"
+                }
+            }
+        },
         "events.AssigneeResponse": {
             "type": "object",
             "properties": {
@@ -2796,6 +3519,9 @@ const docTemplate = `{
                 },
                 "published_at": {
                     "type": "string"
+                },
+                "seats_reserved": {
+                    "type": "integer"
                 },
                 "slug": {
                     "type": "string"
@@ -3204,6 +3930,17 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Data-array_tickets_Response": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/tickets.Response"
+                    }
+                }
+            }
+        },
         "httpx.Data-auth_MeResponse": {
             "type": "object",
             "properties": {
@@ -3217,6 +3954,30 @@ const docTemplate = `{
             "properties": {
                 "data": {
                     "$ref": "#/definitions/auth.RegisterResponse"
+                }
+            }
+        },
+        "httpx.Data-bookings_CreatedResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/bookings.CreatedResponse"
+                }
+            }
+        },
+        "httpx.Data-bookings_ParticipantResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/bookings.ParticipantResponse"
+                }
+            }
+        },
+        "httpx.Data-bookings_Response": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/bookings.Response"
                 }
             }
         },
@@ -3316,6 +4077,14 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Data-tickets_Response": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/tickets.Response"
+                }
+            }
+        },
         "httpx.Data-users_Response": {
             "type": "object",
             "properties": {
@@ -3385,6 +4154,20 @@ const docTemplate = `{
                 },
                 "total": {
                     "type": "integer"
+                }
+            }
+        },
+        "httpx.Page-bookings_Response": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/bookings.Response"
+                    }
+                },
+                "meta": {
+                    "$ref": "#/definitions/httpx.Meta"
                 }
             }
         },
@@ -3732,7 +4515,10 @@ const docTemplate = `{
                 "events.publish",
                 "events.slug",
                 "events.delete",
-                "events.assign"
+                "events.assign",
+                "tickets.manage",
+                "bookings.view",
+                "bookings.manage"
             ],
             "x-enum-comments": {
                 "EventsAll": "without it, only assigned events are accessible"
@@ -3744,6 +4530,9 @@ const docTemplate = `{
                 "",
                 "",
                 "without it, only assigned events are accessible",
+                "",
+                "",
+                "",
                 "",
                 "",
                 "",
@@ -3763,7 +4552,10 @@ const docTemplate = `{
                 "EventsPublish",
                 "EventsSlug",
                 "EventsDelete",
-                "EventsAssign"
+                "EventsAssign",
+                "TicketsManage",
+                "BookingsView",
+                "BookingsManage"
             ]
         },
         "rbac.RoleKey": {
@@ -3985,6 +4777,145 @@ const docTemplate = `{
                 }
             }
         },
+        "tickets.Input": {
+            "type": "object",
+            "required": [
+                "category",
+                "max_per_booking",
+                "name",
+                "quantity"
+            ],
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "standard",
+                        "vip",
+                        "early_bird",
+                        "invitation"
+                    ]
+                },
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "max_per_booking": {
+                    "type": "integer",
+                    "maximum": 50,
+                    "minimum": 1
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "quantity": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "sales_end_at": {
+                    "type": "string"
+                },
+                "sales_start_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "tickets.Public": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "max": {
+                    "type": "integer"
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "price_millimes": {
+                    "type": "integer"
+                },
+                "sales_end_at": {
+                    "type": "string"
+                },
+                "sales_start_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/tickets.Status"
+                }
+            }
+        },
+        "tickets.Response": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "invitation_url": {
+                    "description": "InvitationURL opens the page with this ticket. Only invitation tickets have one.",
+                    "type": "string"
+                },
+                "max_per_booking": {
+                    "type": "integer"
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "price_millimes": {
+                    "type": "integer"
+                },
+                "quantity": {
+                    "type": "integer"
+                },
+                "reserved": {
+                    "type": "integer"
+                },
+                "sales_end_at": {
+                    "type": "string"
+                },
+                "sales_start_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/tickets.Status"
+                }
+            }
+        },
+        "tickets.Status": {
+            "type": "string",
+            "enum": [
+                "available",
+                "upcoming",
+                "ended",
+                "sold_out",
+                "inactive"
+            ],
+            "x-enum-varnames": [
+                "Available",
+                "Upcoming",
+                "Ended",
+                "SoldOut",
+                "Inactive"
+            ]
+        },
         "users.Response": {
             "type": "object",
             "properties": {
@@ -4088,6 +5019,12 @@ const docTemplate = `{
                 },
                 "status": {
                     "$ref": "#/definitions/events.Status"
+                },
+                "tickets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/tickets.Public"
+                    }
                 },
                 "time_zone": {
                     "type": "string"

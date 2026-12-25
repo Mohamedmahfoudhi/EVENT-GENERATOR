@@ -18,6 +18,8 @@ type Config struct {
 	LogLevel string `env:"LOG_LEVEL" envDefault:"info"`
 	// AppURL is the public origin of the web application. It is used in emails and for CSRF checks.
 	AppURL string `env:"APP_URL,required"`
+	// AppSecret signs booking links and tickets. Changing it invalidates all of them.
+	AppSecret string `env:"APP_SECRET,required"`
 
 	HTTP     HTTP
 	Database Database
@@ -90,6 +92,9 @@ func (c Config) validate() error {
 	u, err := url.Parse(c.AppURL)
 	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") || u.Path != "" {
 		errs = append(errs, errors.New("APP_URL must be an origin such as https://instantevent.tn"))
+	}
+	if len(c.AppSecret) < 32 {
+		errs = append(errs, errors.New("APP_SECRET must have at least 32 characters"))
 	}
 	if c.Mail.TLS != "mandatory" && c.Mail.TLS != "none" {
 		errs = append(errs, errors.New(`SMTP_TLS must be "mandatory" or "none"`))

@@ -2,7 +2,7 @@
 
 PostgreSQL 18. The schema only changes through the SQL files in `backend/migrations`.
 
-- Tables of **phases 1 to 3** exist today.
+- Tables of **phases 1 to 4** exist today.
 - **Planned** tables show the intended design. Each one is finalized and migrated in its own phase.
 
 ## Phase 1
@@ -187,61 +187,80 @@ erDiagram
     }
 ```
 
+## Phase 4: reservations
+
+```mermaid
+erDiagram
+    events ||--o{ ticket_types : offers
+    events ||--o{ bookings : receives
+    organizations ||--o{ bookings : owns
+    bookings ||--|{ tickets : contains
+    ticket_types ||--o{ tickets : "is issued as"
+    bookings ||--o{ notifications : announces
+
+    events {
+        uuid id PK
+        int seats_reserved "at most capacity"
+    }
+    ticket_types {
+        uuid id PK
+        uuid event_id FK
+        text category "standard, vip, early_bird, invitation"
+        jsonb name "one text per language"
+        bigint price_millimes "must be 0 in version 1"
+        int quantity
+        int reserved "between 0 and quantity"
+        int max_per_booking
+        timestamptz sales_start_at
+        timestamptz sales_end_at
+        text access_code "opens an invitation ticket"
+        bool active
+    }
+    bookings {
+        uuid id PK
+        uuid organization_id FK
+        uuid event_id FK
+        text reference UK
+        text status "confirmed, cancelled"
+        text full_name
+        text email
+        text phone
+        text idempotency_key "unique with event_id"
+        bytea request_hash
+        timestamptz cancelled_at
+        text cancelled_by "participant, organizer"
+    }
+    tickets {
+        uuid id PK
+        uuid booking_id FK
+        uuid event_id FK
+        uuid ticket_type_id FK
+        text holder_name
+        text status "valid, cancelled"
+    }
+    notifications {
+        uuid id PK
+        uuid booking_id FK "unique with kind"
+        text kind
+        text status "pending, sent, skipped, failed"
+        int attempts
+        timestamptz next_attempt_at
+    }
+```
+
+Two tables of the first design were dropped because they had nothing of their own to say. The contact of a
+booking is on `bookings` and the name of each person on `tickets`, so there is no `participants` table. The
+lines of a booking are its tickets, so there is no `booking_items` table.
+
 ## Planned
 
 ```mermaid
 erDiagram
     organizations ||--o{ subscriptions : holds
     subscription_plans ||--o{ subscriptions : defines
-    events ||--o{ ticket_types : offers
-    events ||--o{ bookings : receives
-    participants ||--o{ bookings : makes
-    bookings ||--|{ booking_items : contains
-    ticket_types ||--o{ booking_items : "is booked in"
-    booking_items ||--|{ tickets : issues
     tickets ||--o| check_ins : "is used in"
     bookings ||--o{ payments : "is paid by"
-    organizations ||--o{ notifications : triggers
 
-    ticket_types {
-        uuid id PK
-        uuid event_id FK
-        text category
-        bigint price_millimes "must be 0 in version 1"
-        int quantity
-        int reserved
-        int max_per_booking
-        timestamptz sales_start_at
-        timestamptz sales_end_at
-    }
-    participants {
-        uuid id PK
-        uuid organization_id FK
-        text full_name
-        text email
-        text phone
-    }
-    bookings {
-        uuid id PK
-        uuid event_id FK
-        uuid participant_id FK
-        text reference UK
-        text status
-        text idempotency_key "unique per event"
-        timestamptz expires_at
-    }
-    booking_items {
-        uuid id PK
-        uuid booking_id FK
-        uuid ticket_type_id FK
-        int quantity
-    }
-    tickets {
-        uuid id PK
-        uuid booking_item_id FK
-        bytea code_hash UK
-        text status
-    }
     check_ins {
         uuid id PK
         uuid ticket_id FK "unique, blocks double entry"
@@ -268,18 +287,10 @@ erDiagram
         text status
         timestamptz current_period_end
     }
-    notifications {
-        uuid id PK
-        uuid organization_id FK
-        text channel
-        text status
-    }
 ```
 
 Points already settled for later phases:
 
-- **Overselling:** one conditional `UPDATE` reserves stock
-  (`reserved + n <= quantity`) inside the booking transaction, backed by a `CHECK` constraint.
 - **Double check-in:** the unique constraint on `check_ins.ticket_id` decides, not application code.
 - **`payments`** is created with Phase 6. SaaS subscription payments will use a separate table, so the
   two financial flows never mix.

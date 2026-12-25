@@ -4,6 +4,7 @@ import { useFormat } from "@/i18n/use-format";
 import { cn } from "@/lib/cn";
 import type { PageSection } from "@/lib/types";
 import { useSite } from "./context";
+import { RegisterLink } from "./tickets";
 import { bandStyle } from "./theme";
 
 export function Hero({ section }: { section: PageSection }) {
@@ -102,6 +103,7 @@ function Facts({ className }: { className?: string }) {
   const { days, hours, oneDay } = useEventDates(data);
   const place = data.venue_type === "online" ? t("online") : [data.venue_name, data.venue_city].filter(Boolean).join(", ");
   return (
+    <>
     <dl className={cn("flex flex-wrap gap-x-10 gap-y-4 text-start", className)}>
       <div>
         <dt className="text-sm text-(--site-muted)">{t("date")}</dt>
@@ -124,5 +126,7 @@ function Facts({ className }: { className?: string }) {
         </div>
       )}
     </dl>
+    <RegisterLink className="mt-8 px-6 py-3 text-lg" />
+    </>
   );
 }

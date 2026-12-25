@@ -67,3 +67,13 @@ func (t *Text) Scan(src any) error {
 	*t = Text{}
 	return json.Unmarshal(b, t)
 }
+
+// Pick returns the text in the first language that has one, else in any language.
+func (t Text) Pick(locales ...string) string {
+	for _, l := range append(locales, Locales...) {
+		if t[l] != "" {
+			return t[l]
+		}
+	}
+	return ""
+}

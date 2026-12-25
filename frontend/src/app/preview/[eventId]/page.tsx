@@ -20,7 +20,7 @@ export default async function PreviewPage({ params }: PageProps<"/preview/[event
   return (
     <>
       {event.status === "draft" && <p className="bg-glaze px-4 py-2 text-center text-sm font-medium text-ink">{t("preview_note")}</p>}
-      <SitePage data={event} locale={pageLocale(event, locale)} query="" />
+      <SitePage data={event} locale={pageLocale(event, locale)} preview />
     </>
   );
 }

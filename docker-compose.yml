@@ -7,6 +7,7 @@ x-backend: &backend
   environment: &backend-env
     APP_ENV: ${APP_ENV}
     APP_URL: ${APP_URL}
+    APP_SECRET: ${APP_SECRET:?run "make env" first}
     LOG_LEVEL: ${LOG_LEVEL}
     HTTP_ADDR: ":8080"
     SWAGGER_ENABLED: ${SWAGGER_ENABLED}

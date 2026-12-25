@@ -8,7 +8,7 @@ import (
 func setRequired(t *testing.T) {
 	t.Helper()
 	for k, v := range map[string]string{
-		"APP_URL": "https://instantevent.tn/", "DATABASE_URL": "postgres://x", "REDIS_URL": "redis://x",
+		"APP_URL": "https://instantevent.tn/", "APP_SECRET": "0123456789abcdef0123456789abcdef", "DATABASE_URL": "postgres://x", "REDIS_URL": "redis://x",
 		"S3_ENDPOINT": "s3", "S3_BUCKET": "b", "S3_ACCESS_KEY": "k", "S3_SECRET_KEY": "s",
 		"SMTP_HOST": "smtp", "SMTP_TLS": "mandatory", "APP_ENV": "development", "MAIL_FROM": "no-reply@instantevent.tn",
 	} {

@@ -1,0 +1,20 @@
+{
+  "en": {
+    "date": "Date",
+    "place": "Place",
+    "reference": "Booking reference",
+    "online": "Link to join online"
+  },
+  "fr": {
+    "date": "Date",
+    "place": "Lieu",
+    "reference": "Référence",
+    "online": "Lien de participation en ligne"
+  },
+  "ar": {
+    "date": "التاريخ",
+    "place": "المكان",
+    "reference": "مرجع الحجز",
+    "online": "رابط المشاركة عن بعد"
+  }
+}

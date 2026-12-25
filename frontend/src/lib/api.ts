@@ -12,17 +12,17 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; signal?: AbortSignal };
+type Options = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; signal?: AbortSignal; headers?: Record<string, string> };
 
 /** Calls the API from the browser and returns the parsed body, or undefined when it is empty. */
-export async function request<T>(path: string, { method = "GET", body, signal }: Options = {}): Promise<T> {
+export async function request<T>(path: string, { method = "GET", body, signal, headers }: Options = {}): Promise<T> {
   const isForm = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
       signal,
-      headers: body && !isForm ? { "Content-Type": "application/json" } : undefined,
+      headers: { ...(body && !isForm ? { "Content-Type": "application/json" } : {}), ...headers },
       body: isForm ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch (cause) {

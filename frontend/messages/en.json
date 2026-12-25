@@ -218,7 +218,9 @@
     "gtfield": "The end must be after the start.",
     "future": "Choose a date in the future.",
     "count": "Enter a whole number from 1 to 999999.",
-    "key": "Use lowercase letters, digits and hyphens."
+    "key": "Use lowercase letters, digits and hyphens.",
+    "max_50": "Enter a whole number from 1 to 50.",
+    "below_reserved": "More places than this are already taken."
   },
   "errors": {
     "internal_error": "Something went wrong on our side. Try again in a moment.",
@@ -251,7 +253,16 @@
     "unknown_member": "Someone in this list has left the team. Reload the page.",
     "unknown_template": "This template is no longer offered. Choose another one.",
     "template_key_taken": "Another template uses this key.",
-    "last_template": "At least one template must stay available."
+    "last_template": "At least one template must stay available.",
+    "registrations_closed": "Registration is closed for this event.",
+    "event_full": "There are not enough places left at this event.",
+    "sold_out": "There are not enough tickets left. Choose fewer or another one.",
+    "sales_closed": "This ticket cannot be booked at the moment.",
+    "idempotency_conflict": "This request was already sent. Reload the page.",
+    "booking_cancelled": "This registration is cancelled.",
+    "event_started": "The event has started, so this registration can no longer be cancelled.",
+    "unknown_ticket_type": "This ticket is no longer offered. Reload the page.",
+    "ticket_type_used": "Someone has booked this ticket. Stop offering it instead."
   },
   "not_found": {
     "title": "There is no door here",
@@ -322,7 +333,9 @@
     "details": "Details",
     "program": "Programme",
     "team": "Team",
-    "website": "Website"
+    "website": "Website",
+    "tickets": "Tickets",
+    "participants": "Participants"
   },
   "event_actions": {
     "preview": "Preview",
@@ -352,7 +365,9 @@
     "missing_ends_at": "Choose dates in the future",
     "missing_venue_name": "Name the venue",
     "missing_venue_city": "Add the city of the venue",
-    "missing_online_url": "Add the online link for participants"
+    "missing_online_url": "Add the online link for participants",
+    "no_tickets": "Visitors cannot register yet.",
+    "add_tickets": "Add tickets"
   },
   "event": {
     "title": "Title",
@@ -599,6 +614,114 @@
     "session_2": "Round table",
     "session_3": "Workshops",
     "room": "Main room",
-    "sponsor": "Partner"
+    "sponsor": "Partner",
+    "ticket_1": "Standard entry",
+    "ticket_2": "VIP entry"
+  },
+  "ticket_categories": {
+    "standard": "Standard",
+    "vip": "VIP",
+    "early_bird": "Early bird",
+    "invitation": "Invitation"
+  },
+  "ticket_status": {
+    "available": "Available",
+    "upcoming": "Not open yet",
+    "ended": "Ended",
+    "sold_out": "Full",
+    "inactive": "Not offered"
+  },
+  "booking": {
+    "register": "Register",
+    "free": "Free",
+    "until": "Until {date}",
+    "opens": "Opens on {date}",
+    "ended": "Registration has ended",
+    "sold_out": "Full",
+    "quantity_of": "Number of tickets, {name}",
+    "fewer": "One less",
+    "more": "One more",
+    "form_title": "Your registration",
+    "form_body": "You do not need an account. Your tickets arrive by email.",
+    "full_name": "Full name",
+    "email": "Email address",
+    "phone": "Phone (optional)",
+    "names": "Who is coming?",
+    "names_body": "Leave a name empty to use yours.",
+    "person": "Person {n}, {name}",
+    "confirm": "{count, plural, one {Confirm my registration} other {Confirm {n} tickets}}",
+    "privacy": "Your details go to {organizer}, only to organize this event.",
+    "preview_only": "In the preview, nothing can be booked."
+  },
+  "ticket": {
+    "page_title": "My tickets",
+    "title": "{count, plural, one {Your ticket} other {Your tickets}}",
+    "registered": "You are registered. The tickets were also sent to {email}.",
+    "cancelled": "This registration is cancelled.",
+    "event_cancelled": "The organizer has cancelled this event.",
+    "date": "Date",
+    "place": "Place",
+    "online": "Online",
+    "reference": "Reference",
+    "join": "Link to join online",
+    "print": "Print",
+    "download": "Download the ticket",
+    "download_failed": "The ticket could not be downloaded. Print the page instead.",
+    "not_valid": "This ticket is no longer valid.",
+    "qr": "QR code of the ticket of {name}",
+    "show": "Show the QR code at the entrance, on your phone or printed.",
+    "event_page": "Event page",
+    "contact": "Contact the organizer",
+    "cancel": "Cancel my registration",
+    "cancel_title": "Cancel this registration?",
+    "cancel_body": "All its tickets stop working and the places go to other people. This cannot be undone.",
+    "keep": "Keep it"
+  },
+  "tickets": {
+    "add": "Add a ticket",
+    "edit": "Edit the ticket",
+    "delete": "Delete",
+    "delete_title": "Delete this ticket?",
+    "delete_body": "Only a ticket that nobody booked can be deleted.",
+    "form_body": "Tickets are free in this version.",
+    "empty": "No tickets yet",
+    "empty_body": "Add a ticket so that visitors can register on the page of the event.",
+    "seats": "Places taken: {n}",
+    "seats_of": "Places taken: {n} of {total}",
+    "reserved": "{n} of {total} booked",
+    "copy_invitation": "Copy the invitation link",
+    "actions": "Actions for {name}",
+    "category": "Category",
+    "invitation_hint": "Only people with the invitation link see this ticket. You can copy the link after saving.",
+    "name": "Name",
+    "description": "Description",
+    "quantity": "Quantity",
+    "max_per_booking": "Most per booking",
+    "sales_start_at": "Registration opens (optional)",
+    "sales_end_at": "Registration closes (optional)",
+    "sales_hint": "In the time zone of the event. Without dates, people can register until the event ends.",
+    "active": "Offer this ticket"
+  },
+  "participants": {
+    "empty": "Nobody has registered yet",
+    "empty_draft": "People can register once the event is published.",
+    "empty_body": "Share the address of the event. Registrations appear here at once.",
+    "no_match": "No registration matches",
+    "search": "Search a name, email or reference",
+    "status": "Status",
+    "ticket": "Ticket",
+    "all_statuses": "All statuses",
+    "all_tickets": "All tickets",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "cancelled_by_participant": "Cancelled by the participant",
+    "actions": "Actions for {name}",
+    "resend": "Send the tickets again",
+    "resend_done": "The tickets are on their way.",
+    "cancel": "Cancel the registration",
+    "cancel_done": "Registration cancelled",
+    "cancel_title": "Cancel the registration of {name}?",
+    "cancel_body": "The participant receives an email and the tickets stop working.",
+    "keep": "Keep it"
   }
 }

@@ -17,6 +17,9 @@ var layoutHTML string
 //go:embed texts.json
 var textsJSON []byte
 
+//go:embed labels.json
+var labelsJSON []byte
+
 type text struct {
 	Subject string `json:"subject"`
 	Title   string `json:"title"`
@@ -30,6 +33,7 @@ type Renderer struct {
 	appURL string
 	layout *template.Template
 	texts  map[string]map[Template]text
+	labels map[string]map[string]string
 }
 
 func NewRenderer(appURL string) (*Renderer, error) {
@@ -40,6 +44,9 @@ func NewRenderer(appURL string) (*Renderer, error) {
 	r := &Renderer{appURL: appURL, layout: layout}
 	if err := json.Unmarshal(textsJSON, &r.texts); err != nil {
 		return nil, fmt.Errorf("parse email texts: %w", err)
+	}
+	if err := json.Unmarshal(labelsJSON, &r.labels); err != nil {
+		return nil, fmt.Errorf("parse email labels: %w", err)
 	}
 	return r, nil
 }
@@ -63,7 +70,21 @@ func (r *Renderer) Render(e Email) (mailer.Message, error) {
 	if e.Locale == "ar" {
 		dir, align = "rtl", "right"
 	}
-	view := map[string]string{
+	var details []Detail
+	var facts strings.Builder
+	for _, d := range e.Details {
+		if d.Value != "" {
+			d.Label = r.labels[e.Locale][d.Label]
+			details = append(details, d)
+			fmt.Fprintf(&facts, "%s: %s\n", d.Label, d.Value)
+		}
+	}
+	msg := mailer.Message{To: e.To, Subject: fill(t.Subject)}
+	for _, p := range e.Pictures {
+		msg.Images = append(msg.Images, mailer.Image{ID: p.ID, PNG: p.PNG})
+	}
+	view := map[string]any{
+		"Details": details, "Pictures": e.Pictures,
 		"Lang": e.Locale, "Dir": dir, "Align": align, "Link": link, "Action": t.Action,
 		"Title": fill(t.Title), "Body": fill(t.Body), "Note": fill(t.Note),
 	}
@@ -71,6 +92,10 @@ func (r *Renderer) Render(e Email) (mailer.Message, error) {
 	if err := r.layout.Execute(&html, view); err != nil {
 		return mailer.Message{}, fmt.Errorf("execute layout: %w", err)
 	}
-	plain := fmt.Sprintf("%s\n\n%s\n\n%s\n%s\n\n%s\n", view["Title"], view["Body"], t.Action, link, view["Note"])
-	return mailer.Message{To: e.To, Subject: fill(t.Subject), HTML: html.String(), Text: plain}, nil
+	if facts.Len() > 0 {
+		facts.WriteByte('\n')
+	}
+	msg.HTML = html.String()
+	msg.Text = fmt.Sprintf("%s\n\n%s\n\n%s%s\n%s\n\n%s\n", view["Title"], view["Body"], facts.String(), t.Action, link, view["Note"])
+	return msg, nil
 }

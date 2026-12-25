@@ -32,6 +32,10 @@ const (
 	EventsSlug    Permission = "events.slug"
 	EventsDelete  Permission = "events.delete"
 	EventsAssign  Permission = "events.assign"
+
+	TicketsManage  Permission = "tickets.manage"
+	BookingsView   Permission = "bookings.view"
+	BookingsManage Permission = "bookings.manage"
 )
 
 type Role struct {

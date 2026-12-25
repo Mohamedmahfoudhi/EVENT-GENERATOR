@@ -9,6 +9,8 @@ export type Site = {
   data: SiteData;
   /** Address of the page in another language. Previews have none. */
   languageHref?: (locale: Locale) => string;
+  /** What a booking needs besides the event. Without it, as in previews, nothing can be booked. */
+  booking?: { key: string; invite: string };
 };
 
 export const SiteContext = createContext<Site | null>(null);

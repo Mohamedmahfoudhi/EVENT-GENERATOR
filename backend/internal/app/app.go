@@ -18,6 +18,7 @@ import (
 	"instantevent/internal/modules/admin"
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/auth"
+	"instantevent/internal/modules/bookings"
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/files"
 	"instantevent/internal/modules/members"
@@ -25,12 +26,14 @@ import (
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
 	"instantevent/internal/modules/templates"
+	"instantevent/internal/modules/tickets"
 	"instantevent/internal/modules/users"
 	"instantevent/internal/modules/website"
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
 	"instantevent/internal/platform/ratelimit"
+	"instantevent/internal/platform/security"
 	"instantevent/internal/platform/storage"
 )
 
@@ -38,6 +41,8 @@ const maxJSONBody = 1 << 20
 
 var (
 	generalLimit = ratelimit.Rule{Name: "general", Limit: 600, Window: time.Minute}
+	// Several people often book from the same office, so this only stops scripts.
+	bookingLimit = ratelimit.Rule{Name: "bookings", Limit: 60, Window: time.Minute}
 	authLimit    = ratelimit.Rule{Name: "auth-ip", Limit: 60, Window: 15 * time.Minute}
 )
 
@@ -49,13 +54,16 @@ type Deps struct {
 	Redis   redis.UniversalClient
 	Storage storage.Storage
 	Mail    notifications.Dispatcher
+	// Nudge asks the worker to deliver the notifications of bookings now. Without it they wait up to a minute.
+	Nudge func(ctx context.Context) error
 	// KeyPrefix separates Redis keys. Tests use a random one.
 	KeyPrefix string
 }
 
 type App struct {
-	Router *gin.Engine
-	Events *events.Service
+	Router   *gin.Engine
+	Events   *events.Service
+	Bookings *bookings.Service
 }
 
 func New(d Deps) (*App, error) {
@@ -102,7 +110,12 @@ func New(d Deps) (*App, error) {
 	eventService := events.NewService(events.Deps{Repo: events.NewRepository(d.DB), Pages: templateService, Orgs: orgRepo, Tx: tx, Audit: recorder,
 		Storage: d.Storage, AppURL: d.Config.AppURL})
 	eventHandler := events.NewHandler(eventService, guard)
-	websiteHandler := website.NewHandler(eventService, templateService)
+	ticketService := tickets.NewService(d.DB, eventService)
+	bookingService := bookings.NewService(bookings.Deps{Repo: bookings.NewRepository(d.DB), Events: eventService, Tickets: ticketService,
+		Outbox: notifications.NewOutbox(d.DB, d.Nudge), Tx: tx, Audit: recorder, Signer: security.NewSigner(d.Config.AppSecret)})
+	eventService.OnCancel(bookingService.EventCancelled)
+	bookingHandler := bookings.NewHandler(bookingService)
+	websiteHandler := website.NewHandler(eventService, templateService, ticketService)
 
 	api := r.Group("/api/v1", httpx.SecurityHeaders(), crossOrigin,
 		httpx.RateLimit(limiter, generalLimit, false),
@@ -112,6 +125,7 @@ func New(d Deps) (*App, error) {
 	files.NewHandler(d.Storage).Register(api)
 	eventHandler.RegisterPublic(api)
 	websiteHandler.RegisterPublic(api)
+	bookingHandler.RegisterPublic(api.Group("", httpx.RateLimit(limiter, bookingLimit, false)))
 
 	public := api.Group("", httpx.RateLimit(limiter, authLimit, true))
 	authHandler.RegisterPublic(public)
@@ -128,13 +142,15 @@ func New(d Deps) (*App, error) {
 	event := private.Group("/events/:eventId", eventHandler.Access())
 	eventHandler.Register(org, event)
 	websiteHandler.Register(event, guard)
+	tickets.NewHandler(ticketService).Register(event, guard)
+	bookingHandler.Register(event, guard)
 
 	superAdmin := private.Group("/admin", auth.RequireSuperAdmin)
 	templates.NewHandler(templateService).Register(private, superAdmin)
 	admin.NewHandler(&admin.Service{Orgs: orgService, OrgRepo: orgRepo, Users: userRepo, Sessions: authService,
 		Tx: tx, Audit: recorder}).Register(superAdmin)
 
-	return &App{Router: r, Events: eventService}, nil
+	return &App{Router: r, Events: eventService, Bookings: bookingService}, nil
 }
 
 // readiness checks the dependencies without which no request can succeed.

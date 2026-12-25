@@ -247,6 +247,10 @@ func (r *Repository) replaceProgram(ctx context.Context, eventID uuid.UUID, p Pr
 	return nil
 }
 
+func (r *Repository) addSeats(ctx context.Context, id uuid.UUID, n int) error {
+	return database.Conn(ctx, r.db).Exec("UPDATE events SET seats_reserved = seats_reserved + ? WHERE id = ?", n, id).Error
+}
+
 // CompleteEnded closes the life cycle of events whose end has passed.
 func (r *Repository) CompleteEnded(ctx context.Context, now time.Time) (int64, error) {
 	res := database.Conn(ctx, r.db).Exec(`

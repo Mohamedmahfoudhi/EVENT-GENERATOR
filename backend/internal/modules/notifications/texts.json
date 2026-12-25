@@ -27,6 +27,34 @@
       "body": "{inviter} invites you to join the {organization} team on Instant Event.",
       "action": "View the invitation",
       "note": "This invitation works for 7 days. If you do not know the sender, ignore this email."
+    },
+    "booking_confirmed": {
+      "subject": "Your tickets for {event}",
+      "title": "You are registered",
+      "body": "Hello {name}, your place for {event} is confirmed. Show the QR code at the entrance, on your phone or printed.",
+      "action": "View my tickets",
+      "note": "Can you no longer come? Cancel from the same page, so that someone else can take the place. This email is sent by {organizer}."
+    },
+    "booking_cancelled": {
+      "subject": "Your registration for {event} is cancelled",
+      "title": "Registration cancelled",
+      "body": "Hello {name}, your registration for {event} is cancelled. Its tickets no longer work.",
+      "action": "View my registration",
+      "note": "If you did not expect this, contact {organizer}."
+    },
+    "event_reminder": {
+      "subject": "{event} is coming up",
+      "title": "See you soon",
+      "body": "Hello {name}, {event} starts soon. Here is what you need.",
+      "action": "View my tickets",
+      "note": "Can you no longer come? Cancel from the same page, so that someone else can take the place."
+    },
+    "event_cancelled": {
+      "subject": "{event} is cancelled",
+      "title": "This event is cancelled",
+      "body": "Hello {name}, {organizer} has cancelled {event}. Your tickets no longer work and you have nothing to do.",
+      "action": "View my registration",
+      "note": "For any question, contact {organizer}."
     }
   },
   "fr": {
@@ -57,6 +85,34 @@
       "body": "{inviter} vous invite à rejoindre l'équipe de {organization} sur Instant Event.",
       "action": "Voir l'invitation",
       "note": "Cette invitation est valable 7 jours. Si vous ne connaissez pas l'expéditeur, ignorez cet e-mail."
+    },
+    "booking_confirmed": {
+      "subject": "Vos billets pour {event}",
+      "title": "Vous êtes inscrit(e)",
+      "body": "Bonjour {name}, votre place pour {event} est confirmée. Présentez le QR code à l’entrée, sur votre téléphone ou imprimé.",
+      "action": "Voir mes billets",
+      "note": "Vous ne pouvez plus venir ? Annulez depuis la même page pour libérer la place. Cet e-mail est envoyé par {organizer}."
+    },
+    "booking_cancelled": {
+      "subject": "Votre inscription à {event} est annulée",
+      "title": "Inscription annulée",
+      "body": "Bonjour {name}, votre inscription à {event} est annulée. Ses billets ne fonctionnent plus.",
+      "action": "Voir mon inscription",
+      "note": "Si vous ne vous y attendiez pas, contactez {organizer}."
+    },
+    "event_reminder": {
+      "subject": "{event}, c’est bientôt",
+      "title": "À bientôt",
+      "body": "Bonjour {name}, {event} commence bientôt. Voici ce qu’il vous faut.",
+      "action": "Voir mes billets",
+      "note": "Vous ne pouvez plus venir ? Annulez depuis la même page pour libérer la place."
+    },
+    "event_cancelled": {
+      "subject": "{event} est annulé",
+      "title": "Cet événement est annulé",
+      "body": "Bonjour {name}, {organizer} a annulé {event}. Vos billets ne fonctionnent plus et vous n’avez rien à faire.",
+      "action": "Voir mon inscription",
+      "note": "Pour toute question, contactez {organizer}."
     }
   },
   "ar": {
@@ -87,6 +143,34 @@
       "body": "يدعوك {inviter} إلى الانضمام إلى فريق {organization} على Instant Event.",
       "action": "عرض الدعوة",
       "note": "هذه الدعوة صالحة لمدة 7 أيام. إذا كنت لا تعرف المرسل، فتجاهل هذه الرسالة."
+    },
+    "booking_confirmed": {
+      "subject": "تذاكرك لحضور {event}",
+      "title": "تم تسجيلك",
+      "body": "مرحبًا {name}، تأكد حجزك لحضور {event}. قدّم رمز QR عند المدخل من هاتفك أو مطبوعًا.",
+      "action": "عرض تذاكري",
+      "note": "تعذّر عليك الحضور؟ ألغِ الحجز من الصفحة نفسها ليستفيد غيرك من المكان. أُرسلت هذه الرسالة من {organizer}."
+    },
+    "booking_cancelled": {
+      "subject": "أُلغي تسجيلك في {event}",
+      "title": "أُلغي التسجيل",
+      "body": "مرحبًا {name}، أُلغي تسجيلك في {event} ولم تعد تذاكره صالحة.",
+      "action": "عرض تسجيلي",
+      "note": "إذا لم تكن تتوقع ذلك، اتصل بـ {organizer}."
+    },
+    "event_reminder": {
+      "subject": "اقترب موعد {event}",
+      "title": "إلى اللقاء قريبًا",
+      "body": "مرحبًا {name}، تبدأ فعالية {event} قريبًا. إليك ما تحتاجه.",
+      "action": "عرض تذاكري",
+      "note": "تعذّر عليك الحضور؟ ألغِ الحجز من الصفحة نفسها ليستفيد غيرك من المكان."
+    },
+    "event_cancelled": {
+      "subject": "أُلغيت فعالية {event}",
+      "title": "أُلغيت هذه الفعالية",
+      "body": "مرحبًا {name}، ألغت {organizer} فعالية {event}. لم تعد تذاكرك صالحة ولا يلزمك فعل شيء.",
+      "action": "عرض تسجيلي",
+      "note": "لأي سؤال، اتصل بـ {organizer}."
     }
   }
 }

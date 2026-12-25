@@ -8,6 +8,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: "list",
   use: {
+    actionTimeout: 10_000,
     baseURL: process.env.E2E_BASE_URL ?? `http://localhost:${process.env.WEB_PORT ?? 3100}`,
     locale: "en-US",
     trace: "retain-on-failure",

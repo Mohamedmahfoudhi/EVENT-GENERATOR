@@ -99,3 +99,19 @@ export async function createDraft(page: Page, title: string, category = "Confere
   await page.getByRole("button", { name: "Create the draft" }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 }
+
+/** Fills in what a draft still needs, publishes it, and returns the path of its page. */
+export async function publish(page: Page) {
+  await page.getByRole("link", { name: "Name the venue" }).click();
+  await page.getByLabel("Venue").fill("Cité de la culture");
+  await page.getByLabel("City").fill("Tunis");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("The event is now: Published")).toBeVisible();
+  await openTab(page, "Overview");
+  return new URL((await page.getByRole("link", { name: "Open", exact: true }).getAttribute("href"))!).pathname;
+}
+
+export const openTab = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Event sections" }).getByRole("link", { name, exact: true }).click();

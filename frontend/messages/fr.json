@@ -218,7 +218,9 @@
     "gtfield": "La fin doit être après le début.",
     "future": "Choisissez une date à venir.",
     "count": "Saisissez un nombre entier de 1 à 999999.",
-    "key": "Utilisez des lettres minuscules, des chiffres et des tirets."
+    "key": "Utilisez des lettres minuscules, des chiffres et des tirets.",
+    "max_50": "Saisissez un nombre entier de 1 à 50.",
+    "below_reserved": "Plus de places que cela sont déjà prises."
   },
   "errors": {
     "internal_error": "Un problème est survenu de notre côté. Réessayez dans un instant.",
@@ -251,7 +253,16 @@
     "unknown_member": "Une personne de la liste a quitté l'équipe. Rechargez la page.",
     "unknown_template": "Ce modèle n'est plus proposé. Choisissez-en un autre.",
     "template_key_taken": "Un autre modèle utilise cette clé.",
-    "last_template": "Au moins un modèle doit rester disponible."
+    "last_template": "Au moins un modèle doit rester disponible.",
+    "registrations_closed": "Les inscriptions à cet événement sont closes.",
+    "event_full": "Il ne reste pas assez de places pour cet événement.",
+    "sold_out": "Il ne reste pas assez de billets. Choisissez-en moins ou un autre.",
+    "sales_closed": "Ce billet ne peut pas être réservé pour le moment.",
+    "idempotency_conflict": "Cette demande a déjà été envoyée. Rechargez la page.",
+    "booking_cancelled": "Cette inscription est annulée.",
+    "event_started": "L’événement a commencé, cette inscription ne peut plus être annulée.",
+    "unknown_ticket_type": "Ce billet n’est plus proposé. Rechargez la page.",
+    "ticket_type_used": "Ce billet a été réservé. Cessez plutôt de le proposer."
   },
   "not_found": {
     "title": "Il n'y a pas de porte ici",
@@ -322,7 +333,9 @@
     "details": "Informations",
     "program": "Programme",
     "team": "Équipe",
-    "website": "Site web"
+    "website": "Site web",
+    "tickets": "Billets",
+    "participants": "Participants"
   },
   "event_actions": {
     "preview": "Aperçu",
@@ -352,7 +365,9 @@
     "missing_ends_at": "Choisir des dates à venir",
     "missing_venue_name": "Indiquer le lieu",
     "missing_venue_city": "Ajouter la ville",
-    "missing_online_url": "Ajouter le lien en ligne pour les participants"
+    "missing_online_url": "Ajouter le lien en ligne pour les participants",
+    "no_tickets": "Les visiteurs ne peuvent pas encore s’inscrire.",
+    "add_tickets": "Ajouter des billets"
   },
   "event": {
     "title": "Titre",
@@ -599,6 +614,114 @@
     "session_2": "Table ronde",
     "session_3": "Ateliers",
     "room": "Grande salle",
-    "sponsor": "Partenaire"
+    "sponsor": "Partenaire",
+    "ticket_1": "Entrée standard",
+    "ticket_2": "Entrée VIP"
+  },
+  "ticket_categories": {
+    "standard": "Standard",
+    "vip": "VIP",
+    "early_bird": "Tarif anticipé",
+    "invitation": "Invitation"
+  },
+  "ticket_status": {
+    "available": "Disponible",
+    "upcoming": "Pas encore ouvert",
+    "ended": "Terminé",
+    "sold_out": "Complet",
+    "inactive": "Non proposé"
+  },
+  "booking": {
+    "register": "S’inscrire",
+    "free": "Gratuit",
+    "until": "Jusqu’au {date}",
+    "opens": "Ouvre le {date}",
+    "ended": "Inscriptions terminées",
+    "sold_out": "Complet",
+    "quantity_of": "Nombre de billets, {name}",
+    "fewer": "Un de moins",
+    "more": "Un de plus",
+    "form_title": "Votre inscription",
+    "form_body": "Pas besoin de compte. Vos billets arrivent par e-mail.",
+    "full_name": "Nom complet",
+    "email": "Adresse e-mail",
+    "phone": "Téléphone (facultatif)",
+    "names": "Qui vient ?",
+    "names_body": "Laissez un nom vide pour utiliser le vôtre.",
+    "person": "Personne {n}, {name}",
+    "confirm": "{count, plural, one {Confirmer mon inscription} other {Confirmer {n} billets}}",
+    "privacy": "Vos informations sont transmises à {organizer}, uniquement pour organiser cet événement.",
+    "preview_only": "Dans l’aperçu, aucune réservation n’est possible."
+  },
+  "ticket": {
+    "page_title": "Mes billets",
+    "title": "{count, plural, one {Votre billet} other {Vos billets}}",
+    "registered": "Vous êtes inscrit(e). Les billets ont aussi été envoyés à {email}.",
+    "cancelled": "Cette inscription est annulée.",
+    "event_cancelled": "L’organisateur a annulé cet événement.",
+    "date": "Date",
+    "place": "Lieu",
+    "online": "En ligne",
+    "reference": "Référence",
+    "join": "Lien de participation en ligne",
+    "print": "Imprimer",
+    "download": "Télécharger le billet",
+    "download_failed": "Le billet n’a pas pu être téléchargé. Imprimez plutôt la page.",
+    "not_valid": "Ce billet n’est plus valable.",
+    "qr": "QR code du billet de {name}",
+    "show": "Présentez le QR code à l’entrée, sur votre téléphone ou imprimé.",
+    "event_page": "Page de l’événement",
+    "contact": "Contacter l’organisateur",
+    "cancel": "Annuler mon inscription",
+    "cancel_title": "Annuler cette inscription ?",
+    "cancel_body": "Tous ses billets cessent de fonctionner et les places sont libérées. Cette action est définitive.",
+    "keep": "La garder"
+  },
+  "tickets": {
+    "add": "Ajouter un billet",
+    "edit": "Modifier le billet",
+    "delete": "Supprimer",
+    "delete_title": "Supprimer ce billet ?",
+    "delete_body": "Seul un billet que personne n’a réservé peut être supprimé.",
+    "form_body": "Les billets sont gratuits dans cette version.",
+    "empty": "Aucun billet pour le moment",
+    "empty_body": "Ajoutez un billet pour que les visiteurs puissent s’inscrire sur la page de l’événement.",
+    "seats": "Places prises : {n}",
+    "seats_of": "Places prises : {n} sur {total}",
+    "reserved": "{n} sur {total} réservés",
+    "copy_invitation": "Copier le lien d’invitation",
+    "actions": "Actions pour {name}",
+    "category": "Catégorie",
+    "invitation_hint": "Seules les personnes ayant le lien d’invitation voient ce billet. Vous pourrez copier le lien après l’enregistrement.",
+    "name": "Nom",
+    "description": "Description",
+    "quantity": "Quantité",
+    "max_per_booking": "Maximum par réservation",
+    "sales_start_at": "Ouverture des inscriptions (facultatif)",
+    "sales_end_at": "Fin des inscriptions (facultatif)",
+    "sales_hint": "Dans le fuseau horaire de l’événement. Sans dates, on peut s’inscrire jusqu’à la fin de l’événement.",
+    "active": "Proposer ce billet"
+  },
+  "participants": {
+    "empty": "Personne ne s’est encore inscrit",
+    "empty_draft": "Les inscriptions seront possibles après la publication de l’événement.",
+    "empty_body": "Partagez l’adresse de l’événement. Les inscriptions apparaissent ici aussitôt.",
+    "no_match": "Aucune inscription ne correspond",
+    "search": "Chercher un nom, un e-mail ou une référence",
+    "status": "Statut",
+    "ticket": "Billet",
+    "all_statuses": "Tous les statuts",
+    "all_tickets": "Tous les billets",
+    "confirmed": "Confirmée",
+    "cancelled": "Annulée",
+    "cancelled_by_participant": "Annulée par le participant",
+    "actions": "Actions pour {name}",
+    "resend": "Renvoyer les billets",
+    "resend_done": "Les billets sont en route.",
+    "cancel": "Annuler l’inscription",
+    "cancel_done": "Inscription annulée",
+    "cancel_title": "Annuler l’inscription de {name} ?",
+    "cancel_body": "Le participant reçoit un e-mail et ses billets cessent de fonctionner.",
+    "keep": "La garder"
   }
 }

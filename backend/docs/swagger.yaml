@@ -137,6 +137,150 @@ definitions:
     required:
     - token
     type: object
+  bookings.CreateRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      full_name:
+        maxLength: 120
+        type: string
+      invite:
+        maxLength: 64
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/bookings.Item'
+        maxItems: 10
+        minItems: 1
+        type: array
+      key:
+        description: Key opens a private event, Invite an invitation ticket.
+        maxLength: 64
+        type: string
+      locale:
+        enum:
+        - en
+        - fr
+        - ar
+        type: string
+      phone:
+        type: string
+    required:
+    - email
+    - full_name
+    - items
+    - locale
+    type: object
+  bookings.CreatedResponse:
+    properties:
+      reference:
+        type: string
+      token:
+        type: string
+    type: object
+  bookings.Item:
+    properties:
+      names:
+        description: Names of the people, in order. A missing name is replaced by
+          the one of the contact.
+        items:
+          type: string
+        maxItems: 50
+        type: array
+      quantity:
+        maximum: 50
+        minimum: 1
+        type: integer
+      ticket_type_id:
+        type: string
+    required:
+    - quantity
+    - ticket_type_id
+    type: object
+  bookings.ParticipantResponse:
+    properties:
+      can_cancel:
+        type: boolean
+      email:
+        type: string
+      event:
+        $ref: '#/definitions/events.PublicSummary'
+      full_name:
+        type: string
+      online_url:
+        description: OnlineURL is only given for a confirmed booking.
+        type: string
+      organizer:
+        $ref: '#/definitions/events.OrganizerResponse'
+      reference:
+        type: string
+      status:
+        type: string
+      tickets:
+        items:
+          $ref: '#/definitions/bookings.ParticipantTicket'
+        type: array
+    type: object
+  bookings.ParticipantTicket:
+    properties:
+      category:
+        type: string
+      holder_name:
+        type: string
+      id:
+        type: string
+      qr:
+        description: QR is a PNG as a data URL. It is empty when the ticket cannot
+          be used.
+        type: string
+      status:
+        type: string
+      type_id:
+        type: string
+      type_name:
+        $ref: '#/definitions/i18n.Text'
+    type: object
+  bookings.Response:
+    properties:
+      cancelled_at:
+        type: string
+      cancelled_by:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      phone:
+        type: string
+      reference:
+        type: string
+      status:
+        type: string
+      tickets:
+        items:
+          $ref: '#/definitions/bookings.TicketResponse'
+        type: array
+    type: object
+  bookings.TicketResponse:
+    properties:
+      category:
+        type: string
+      holder_name:
+        type: string
+      id:
+        type: string
+      status:
+        type: string
+      type_id:
+        type: string
+      type_name:
+        $ref: '#/definitions/i18n.Text'
+    type: object
   events.AssigneeResponse:
     properties:
       email:
@@ -328,6 +472,8 @@ definitions:
         type: string
       published_at:
         type: string
+      seats_reserved:
+        type: integer
       slug:
         type: string
       starts_at:
@@ -611,6 +757,13 @@ definitions:
           $ref: '#/definitions/templates.Template'
         type: array
     type: object
+  httpx.Data-array_tickets_Response:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/tickets.Response'
+        type: array
+    type: object
   httpx.Data-auth_MeResponse:
     properties:
       data:
@@ -620,6 +773,21 @@ definitions:
     properties:
       data:
         $ref: '#/definitions/auth.RegisterResponse'
+    type: object
+  httpx.Data-bookings_CreatedResponse:
+    properties:
+      data:
+        $ref: '#/definitions/bookings.CreatedResponse'
+    type: object
+  httpx.Data-bookings_ParticipantResponse:
+    properties:
+      data:
+        $ref: '#/definitions/bookings.ParticipantResponse'
+    type: object
+  httpx.Data-bookings_Response:
+    properties:
+      data:
+        $ref: '#/definitions/bookings.Response'
     type: object
   httpx.Data-events_ImageResponse:
     properties:
@@ -681,6 +849,11 @@ definitions:
       data:
         $ref: '#/definitions/templates.Template'
     type: object
+  httpx.Data-tickets_Response:
+    properties:
+      data:
+        $ref: '#/definitions/tickets.Response'
+    type: object
   httpx.Data-users_Response:
     properties:
       data:
@@ -726,6 +899,15 @@ definitions:
         type: integer
       total:
         type: integer
+    type: object
+  httpx.Page-bookings_Response:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/bookings.Response'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
     type: object
   httpx.Page-events_PublicSummary:
     properties:
@@ -962,6 +1144,9 @@ definitions:
     - events.slug
     - events.delete
     - events.assign
+    - tickets.manage
+    - bookings.view
+    - bookings.manage
     type: string
     x-enum-comments:
       EventsAll: without it, only assigned events are accessible
@@ -972,6 +1157,9 @@ definitions:
     - ""
     - ""
     - without it, only assigned events are accessible
+    - ""
+    - ""
+    - ""
     - ""
     - ""
     - ""
@@ -991,6 +1179,9 @@ definitions:
     - EventsSlug
     - EventsDelete
     - EventsAssign
+    - TicketsManage
+    - BookingsView
+    - BookingsManage
   rbac.RoleKey:
     enum:
     - organization_admin
@@ -1143,6 +1334,105 @@ definitions:
     - radius
     - text
     type: object
+  tickets.Input:
+    properties:
+      active:
+        type: boolean
+      category:
+        enum:
+        - standard
+        - vip
+        - early_bird
+        - invitation
+        type: string
+      description:
+        $ref: '#/definitions/i18n.Text'
+      max_per_booking:
+        maximum: 50
+        minimum: 1
+        type: integer
+      name:
+        $ref: '#/definitions/i18n.Text'
+      quantity:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      sales_end_at:
+        type: string
+      sales_start_at:
+        type: string
+    required:
+    - category
+    - max_per_booking
+    - name
+    - quantity
+    type: object
+  tickets.Public:
+    properties:
+      category:
+        type: string
+      description:
+        $ref: '#/definitions/i18n.Text'
+      id:
+        type: string
+      max:
+        type: integer
+      name:
+        $ref: '#/definitions/i18n.Text'
+      price_millimes:
+        type: integer
+      sales_end_at:
+        type: string
+      sales_start_at:
+        type: string
+      status:
+        $ref: '#/definitions/tickets.Status'
+    type: object
+  tickets.Response:
+    properties:
+      active:
+        type: boolean
+      category:
+        type: string
+      description:
+        $ref: '#/definitions/i18n.Text'
+      id:
+        type: string
+      invitation_url:
+        description: InvitationURL opens the page with this ticket. Only invitation
+          tickets have one.
+        type: string
+      max_per_booking:
+        type: integer
+      name:
+        $ref: '#/definitions/i18n.Text'
+      price_millimes:
+        type: integer
+      quantity:
+        type: integer
+      reserved:
+        type: integer
+      sales_end_at:
+        type: string
+      sales_start_at:
+        type: string
+      status:
+        $ref: '#/definitions/tickets.Status'
+    type: object
+  tickets.Status:
+    enum:
+    - available
+    - upcoming
+    - ended
+    - sold_out
+    - inactive
+    type: string
+    x-enum-varnames:
+    - Available
+    - Upcoming
+    - Ended
+    - SoldOut
+    - Inactive
   users.Response:
     properties:
       created_at:
@@ -1213,6 +1503,10 @@ definitions:
         type: string
       status:
         $ref: '#/definitions/events.Status'
+      tickets:
+        items:
+          $ref: '#/definitions/tickets.Public'
+        type: array
       time_zone:
         type: string
       translations:
@@ -1734,6 +2028,109 @@ paths:
       summary: Choose who works on the event
       tags:
       - Events
+  /events/{eventId}/bookings:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: confirmed or cancelled
+        in: query
+        name: status
+        type: string
+      - description: Ticket type ID
+        in: query
+        name: ticket_type
+        type: string
+      - description: Search in names, emails and references
+        in: query
+        name: q
+        type: string
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Page size, 100 at most
+        in: query
+        name: per_page
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Page-bookings_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List the registrations of an event
+      tags:
+      - Bookings
+  /events/{eventId}/bookings/{bookingId}/cancel:
+    post:
+      description: The participant receives an email and the places are free again.
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Booking ID
+        in: path
+        name: bookingId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-bookings_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Cancel a registration
+      tags:
+      - Bookings
+  /events/{eventId}/bookings/{bookingId}/resend:
+    post:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Booking ID
+        in: path
+        name: bookingId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Send the confirmation email again
+      tags:
+      - Bookings
   /events/{eventId}/images:
     post:
       consumes:
@@ -2019,6 +2416,130 @@ paths:
       summary: Publish, close, reopen, complete or cancel an event
       tags:
       - Events
+  /events/{eventId}/ticket-types:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_tickets_Response'
+      security:
+      - Session: []
+      summary: List the ticket types of an event
+      tags:
+      - Tickets
+    post:
+      description: Tickets are free in this version. An invitation type gets a secret
+        link.
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Ticket type
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/tickets.Input'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-tickets_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Create a ticket type
+      tags:
+      - Tickets
+  /events/{eventId}/ticket-types/{typeId}:
+    delete:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Ticket type ID
+        in: path
+        name: typeId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Delete a ticket type that was never booked
+      tags:
+      - Tickets
+    put:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Ticket type ID
+        in: path
+        name: typeId
+        required: true
+        type: string
+      - description: Ticket type
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/tickets.Input'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-tickets_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace a ticket type
+      tags:
+      - Tickets
   /files/{key}:
     get:
       parameters:
@@ -2554,6 +3075,60 @@ paths:
       summary: Leave the organization
       tags:
       - Members
+  /public/bookings/{reference}:
+    get:
+      parameters:
+      - description: Reference
+        in: path
+        name: reference
+        required: true
+        type: string
+      - description: Token of the link
+        in: header
+        name: Booking-Token
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-bookings_ParticipantResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Open a booking with its link
+      tags:
+      - Public
+  /public/bookings/{reference}/cancel:
+    post:
+      parameters:
+      - description: Reference
+        in: path
+        name: reference
+        required: true
+        type: string
+      - description: Token of the link
+        in: header
+        name: Booking-Token
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-bookings_ParticipantResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Cancel one's own booking
+      tags:
+      - Public
   /public/events:
     get:
       parameters:
@@ -2595,6 +3170,10 @@ paths:
         in: query
         name: key
         type: string
+      - description: Code that shows an invitation ticket
+        in: query
+        name: invite
+        type: string
       responses:
         "200":
           description: OK
@@ -2605,6 +3184,55 @@ paths:
           schema:
             $ref: '#/definitions/httpx.ErrorBody'
       summary: Get a public event page
+      tags:
+      - Public
+  /public/events/{slug}/bookings:
+    post:
+      description: 'Send the same Idempotency-Key when a request is repeated: the
+        first booking is returned and nothing is booked twice.'
+      parameters:
+      - description: Slug of the event
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: Random text of 16 to 64 characters
+        in: header
+        name: Idempotency-Key
+        required: true
+        type: string
+      - description: Booking
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/bookings.CreateRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-bookings_CreatedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: sold_out, event_full, sales_closed, registrations_closed, idempotency_conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Book tickets
       tags:
       - Public
   /roles:

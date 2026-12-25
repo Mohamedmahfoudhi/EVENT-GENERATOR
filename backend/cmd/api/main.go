@@ -73,7 +73,7 @@ func run(ctx context.Context) error {
 	}
 
 	a, err := app.New(app.Deps{Config: cfg, Log: log, DB: db, Redis: rdb, Storage: files,
-		Mail: notifications.NewAsynqDispatcher(queue), KeyPrefix: "ie"})
+		Mail: notifications.NewAsynqDispatcher(queue), Nudge: notifications.NudgeWorker(queue), KeyPrefix: "ie"})
 	if err != nil {
 		return err
 	}

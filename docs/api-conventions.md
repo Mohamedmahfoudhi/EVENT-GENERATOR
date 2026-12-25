@@ -10,6 +10,8 @@ Base path: `/api/v1`. The OpenAPI document is generated from the handlers and se
 - `PUT` replaces the editable fields of a resource. `PATCH` changes one attribute, such as a role.
 - Secrets such as one-time tokens travel in the body, never in the path, so they stay out of logs.
 - Timestamps are RFC 3339 in UTC.
+- Booking tickets needs an `Idempotency-Key` header of 16 to 64 characters. Repeat it when repeating a request.
+- A participant proves who they are with the `Booking-Token` header, taken from the link in their email.
 
 ## Responses
 

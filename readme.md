@@ -3,8 +3,8 @@
 A SaaS platform for organizations in Tunisia to publish event websites from templates and manage
 registrations, tickets and check-in. The interface is available in Arabic, French and English.
 
-**Status:** Phases 1 to 3 are implemented: accounts, organizations, teams, events, templates and public pages.
-Free reservations come in Phase 4. Paid reservations are planned for the next version.
+**Status:** Phases 1 to 4 are implemented: accounts, organizations, teams, events, templates, public pages and
+free reservations with QR tickets. Check-in comes in Phase 5. Paid reservations are planned for the next version.
 
 - [Architecture and decisions](docs/architecture.md)
 - [Database and entity relationship diagram](docs/database.md)
@@ -15,7 +15,7 @@ Free reservations come in Phase 4. Paid reservations are planned for the next ve
 You need Docker with Compose, and `make`.
 
 ```sh
-make env   # creates .env with random secrets
+make env   # creates .env with random secrets, or adds the variables that a new version needs
 make up    # builds and starts everything
 ```
 

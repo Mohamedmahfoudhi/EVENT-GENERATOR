@@ -26,7 +26,7 @@ RACE_FLAGS = -gcflags='golang.org/x/crypto/argon2=-race=false'
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
-env: ## Create .env with random secrets
+env: ## Create .env with random secrets, or add missing variables
 	@./scripts/init-env.sh
 
 up: ## Build and start everything in Docker

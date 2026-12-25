@@ -18,6 +18,7 @@ import (
 	"gorm.io/gorm"
 
 	"instantevent/internal/app"
+	"instantevent/internal/modules/bookings"
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/members"
 	"instantevent/internal/modules/organizations"
@@ -27,8 +28,9 @@ import (
 )
 
 const (
-	appURL   = "http://web.test"
-	password = "a-long-test-password"
+	appURL    = "http://web.test"
+	appSecret = "a-secret-that-is-only-used-by-tests"
+	password  = "a-long-test-password"
 )
 
 func TestMain(m *testing.M) {
@@ -38,13 +40,14 @@ func TestMain(m *testing.M) {
 }
 
 type env struct {
-	t      *testing.T
-	db     *gorm.DB
-	mail   *testutil.Outbox
-	files  *testutil.MemoryStorage
-	server *httptest.Server
-	router *gin.Engine
-	events *events.Service
+	t        *testing.T
+	db       *gorm.DB
+	mail     *testutil.Outbox
+	files    *testutil.MemoryStorage
+	server   *httptest.Server
+	router   *gin.Engine
+	events   *events.Service
+	bookings *bookings.Service
 }
 
 func newEnv(t *testing.T) *env { return newEnvWith(t, testutil.Redis(t)) }
@@ -54,7 +57,7 @@ func newEnvWith(t *testing.T, rdb *redis.Client) *env {
 	t.Parallel()
 	e := &env{t: t, db: testutil.Database(t), mail: &testutil.Outbox{}, files: testutil.NewMemoryStorage()}
 	a, err := app.New(app.Deps{
-		Config: config.Config{AppURL: appURL, HTTP: config.HTTP{TrustedProxies: []string{"127.0.0.1"}},
+		Config: config.Config{AppURL: appURL, AppSecret: appSecret, HTTP: config.HTTP{TrustedProxies: []string{"127.0.0.1"}},
 			Session: config.Session{IdleTTL: 24 * time.Hour, AbsoluteTTL: 48 * time.Hour}},
 		Log: slog.New(slog.DiscardHandler), DB: e.db, Redis: rdb, Storage: e.files, Mail: e.mail,
 		KeyPrefix: "test-" + uuid.NewString(),
@@ -62,7 +65,7 @@ func newEnvWith(t *testing.T, rdb *redis.Client) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.router, e.events = a.Router, a.Events
+	e.router, e.events, e.bookings = a.Router, a.Events, a.Bookings
 	e.server = httptest.NewServer(a.Router)
 	t.Cleanup(e.server.Close)
 	return e

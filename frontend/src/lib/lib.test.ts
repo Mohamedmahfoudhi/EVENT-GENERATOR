@@ -35,7 +35,8 @@ describe("translations", () => {
     Object.entries(tree).flatMap(([key, value]) =>
       typeof value === "string" ? [[prefix + key, value] as [string, string]] : flatten(value, `${prefix}${key}.`),
     );
-  const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+  // Languages have different plural forms, so a placeholder may appear more than once.
+  const placeholders = (text: string) => [...new Set(text.match(/\{\w+\}/g))].sort();
   const source = flatten(en);
   it.each([["fr", fr], ["ar", ar]])("%s has the same keys and placeholders as en", (_, messages) => {
     const target = new Map(flatten(messages));

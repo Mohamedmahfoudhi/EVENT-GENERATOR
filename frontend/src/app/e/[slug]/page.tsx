@@ -9,14 +9,14 @@ import type { SiteData } from "@/lib/types";
 
 type Props = PageProps<"/e/[slug]">;
 
-const load = cache(async (slug: string, key: string) => {
-  const query = key ? `?key=${encodeURIComponent(key)}` : "";
-  return (await serverGet<{ data: SiteData }>(`/public/events/${encodeURIComponent(slug)}${query}`))?.data ?? null;
+const load = cache(async (slug: string, key: string, invite: string) => {
+  const query = new URLSearchParams({ key, invite });
+  return (await serverGet<{ data: SiteData }>(`/public/events/${encodeURIComponent(slug)}?${query}`))?.data ?? null;
 });
 
 async function read({ params, searchParams }: Props) {
-  const [{ slug }, { key }] = await Promise.all([params, searchParams]);
-  const event = await load(slug, typeof key === "string" ? key : "");
+  const [{ slug }, { key, invite }] = await Promise.all([params, searchParams]);
+  const event = await load(slug, typeof key === "string" ? key : "", typeof invite === "string" ? invite : "");
   return { slug, event };
 }
 

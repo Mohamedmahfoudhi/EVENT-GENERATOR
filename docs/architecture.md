@@ -12,7 +12,7 @@ decisions behind it. The data model is in [database.md](database.md) and the HTT
 | 1 | Foundation: auth, users, organizations, roles, infrastructure | **Implemented** |
 | 2 | Events, lifecycle, slugs, public URLs | **Implemented** |
 | 3 | Template engine | **Implemented** |
-| 4 | Free reservations | Yes |
+| 4 | Free reservations | **Implemented** |
 | 5 | Check-in, notifications, exports, statistics | Yes |
 | 6 | **Paid reservations** | **No, moved to the next version** |
 | 7 | SaaS subscriptions | Yes, see the note below |
@@ -20,8 +20,8 @@ decisions behind it. The data model is in [database.md](database.md) and the HTT
 
 Moving Phase 6 out has two consequences:
 
-- Ticket types are free only in version 1. Phase 4 should enforce a price of 0 in the database, and
-  the next version lifts that constraint in a migration.
+- Ticket types are free only in version 1. The constraint `ticket_types_free_only` enforces a price of 0 in
+  the database, and the next version lifts it in a migration.
 - **Decided:** in version 1 a Super Admin activates subscriptions by hand, for example after a bank
   transfer. Online subscription payment arrives together with Phase 6.
 
@@ -47,7 +47,7 @@ binaries.
 | Binary | Role |
 |---|---|
 | `cmd/api` | Serves the REST API |
-| `cmd/worker` | Runs Asynq jobs: emails, the daily purge of expired data and unused images, completion of ended events |
+| `cmd/worker` | Runs Asynq jobs: emails, notifications of bookings, the daily purge of expired data and unused images, completion of ended events |
 | `cmd/cli` | Runs migrations and creates Super Admins |
 
 The browser only talks to one origin. Next.js forwards `/api/*` to the Go API, so the session cookie
@@ -64,13 +64,13 @@ backend/
     platform/                 technical code with no business rules
       config database httpx i18n identity images logging mailer ratelimit security storage
     modules/                  business modules
-      auth users organizations members rbac audit notifications admin events files templates website
+      auth users organizations members rbac audit notifications admin events files templates website tickets bookings
     testutil/                 throwaway databases and fakes for tests
   migrations/                 SQL migrations, embedded in the binaries
   docs/                       generated OpenAPI document
 frontend/
   src/app/                    routes only
-  src/features/               auth, organizations, members, account, events, design (editor),
+  src/features/               auth, organizations, members, account, events, bookings, design (editor),
                               site (public pages), admin
   src/components/ui/          reusable UI components
   src/components/layout/      application shell
@@ -80,7 +80,7 @@ frontend/
 docs/                         this documentation
 ```
 
-Later phases add modules next to the existing ones: `bookings`, `tickets`, `participants`, `checkin`, `reports` and `subscriptions`. `payments` comes with Phase 6.
+Later phases add modules next to the existing ones: `checkin`, `reports` and `subscriptions`. `payments` comes with Phase 6.
 
 ### Inside a module
 
@@ -159,6 +159,7 @@ Handlers check **permissions**, never role names. The mapping lives in the datab
 | `events.all` (events that are not assigned) | ✓ | | |
 | `events.create`, `events.update`, `events.publish`, `events.delete` | ✓ | ✓ | |
 | `events.slug`, `events.assign` | ✓ | | |
+| `tickets.manage`, `bookings.view`, `bookings.manage` | ✓ | ✓ | |
 
 Each phase adds its own permissions in its own migration.
 
@@ -234,6 +235,40 @@ small pictures of the template picker, so they cannot disagree.
 
 To add a section type: add it to `variants` in Go and to `renderers` and `variants` in the frontend, and
 add it to existing designs in a migration, because a design must contain every type.
+
+## Reservations and tickets
+
+**No overselling.** A booking locks the row of its event first. All bookings, cancellations and changes of
+ticket types of one event therefore run one after the other, and two events never wait for each other. The
+stock of each ticket type and the capacity of the event are checked and changed under that lock. `CHECK`
+constraints on both counters are a second barrier: if the code were wrong, the transaction would fail
+instead of selling a place twice. A test makes 40 visitors compete for the last places.
+
+*Why one lock instead of one conditional update per ticket type:* a booking can contain several types and
+also uses the capacity of the event. One lock gives every transaction the same order, so there are no
+deadlocks, and the rules read like plain code. The cost is that bookings of a single event are serial, each
+for a few milliseconds.
+
+**Idempotency.** The client sends an `Idempotency-Key`. The same key with the same content returns the first
+booking, and with another content it answers `409`. The page keeps its key when it repeats a request after a
+lost answer.
+
+**Links and QR codes are signed, not stored.** `APP_SECRET` signs the ID of a booking (its private link) and
+of a ticket (its QR code) with HMAC-SHA256, each for its own purpose. Nothing secret is in the database, a
+leak of it does not give working tickets, and an email can be composed again at any time. Changing
+`APP_SECRET` invalidates every link and ticket already sent.
+
+**Participants have no account.** The link in the confirmation email opens the booking, where people see,
+download, print and cancel their tickets. They can cancel until the event starts, organizers until it ends.
+The page is not indexed and sends no `Referer`. The online meeting link only appears there and in the emails.
+
+**Invitation tickets** only appear, and can only be booked, with the code of their invitation link.
+
+**Emails that must not be lost** use an outbox. The row in `notifications` is written in the transaction of
+the booking, so there is never a booking without its email or the reverse. The worker is woken up at once
+and also looks every minute. It skips rows that another worker holds, retries for about a day, and composes
+each email from current data: a booking cancelled in the meantime gets no confirmation. If the worker stops
+between sending an email and recording it, that email can be sent twice.
 
 ## Other decisions
 

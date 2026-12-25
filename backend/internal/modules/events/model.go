@@ -49,6 +49,7 @@ type Event struct {
 	EndsAt         time.Time
 	TimeZone       string
 	Capacity       *int
+	SeatsReserved  int
 	CoverImageID   *uuid.UUID
 	PublishedAt    *time.Time
 	CreatedBy      *uuid.UUID
@@ -57,6 +58,14 @@ type Event struct {
 
 	Translations []Translation `gorm:"foreignKey:EventID"`
 	Cover        *Image        `gorm:"foreignKey:CoverImageID"`
+}
+
+// SeatsLeft returns the free places, and whether the event has a limit at all.
+func (e Event) SeatsLeft() (left int, limited bool) {
+	if e.Capacity == nil {
+		return 0, false
+	}
+	return max(0, *e.Capacity-e.SeatsReserved), true
 }
 
 // Text returns the translation for a locale, or the one in the default language.

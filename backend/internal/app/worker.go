@@ -12,12 +12,15 @@ import (
 
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/auth"
+	"instantevent/internal/modules/bookings"
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/notifications"
 	"instantevent/internal/modules/organizations"
+	"instantevent/internal/modules/tickets"
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/mailer"
+	"instantevent/internal/platform/security"
 	"instantevent/internal/platform/storage"
 )
 
@@ -50,7 +53,19 @@ func RunWorker(ctx context.Context, d WorkerDeps) error {
 	eventService := events.NewService(events.Deps{Repo: eventRepo, Orgs: organizations.NewRepository(db),
 		Tx: database.NewTxManager(db), Audit: audit.NewRecorder(db), Storage: d.Storage, AppURL: cfg.AppURL})
 
+	bookingService := bookings.NewService(bookings.Deps{Repo: bookings.NewRepository(db), Events: eventService,
+		Tickets: tickets.NewService(db, eventService), Outbox: notifications.NewOutbox(db, nil),
+		Tx: database.NewTxManager(db), Audit: audit.NewRecorder(db), Signer: security.NewSigner(cfg.AppSecret)})
+	deliverer := notifications.NewDeliverer(db, bookingService, renderer, smtp)
+
 	mux := asynq.NewServeMux()
+	mux.HandleFunc(notifications.TaskDeliver, func(ctx context.Context, _ *asynq.Task) error {
+		n, err := deliverer.Run(ctx)
+		if n > 0 {
+			log.InfoContext(ctx, "notifications delivered", "emails", n)
+		}
+		return err
+	})
 	mux.Handle(notifications.TaskSendEmail, notifications.NewEmailHandler(renderer, smtp))
 	mux.HandleFunc(taskPurge, func(ctx context.Context, _ *asynq.Task) error {
 		now := time.Now().UTC()
@@ -84,6 +99,7 @@ func RunWorker(ctx context.Context, d WorkerDeps) error {
 		unique     time.Duration
 	}{
 		{"0 2 * * *", taskPurge, time.Hour},
+		{"* * * * *", notifications.TaskDeliver, 50 * time.Second},
 		{"*/5 * * * *", taskCompleteEvents, 4 * time.Minute},
 	} {
 		if _, err := scheduler.Register(job.cron, asynq.NewTask(job.task, nil), asynq.Unique(job.unique)); err != nil {
