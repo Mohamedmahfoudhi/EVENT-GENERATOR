@@ -1,0 +1,1326 @@
+basePath: /api/v1
+consumes:
+- application/json
+definitions:
+  admin.OrganizationStatusRequest:
+    properties:
+      status:
+        enum:
+        - active
+        - suspended
+        type: string
+    required:
+    - status
+    type: object
+  admin.UserStatusRequest:
+    properties:
+      status:
+        enum:
+        - active
+        - disabled
+        type: string
+    required:
+    - status
+    type: object
+  auth.ChangePasswordRequest:
+    properties:
+      current_password:
+        maxLength: 128
+        type: string
+      new_password:
+        maxLength: 128
+        minLength: 10
+        type: string
+    required:
+    - current_password
+    - new_password
+    type: object
+  auth.EmailRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+    required:
+    - email
+    type: object
+  auth.LoginRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      password:
+        maxLength: 128
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth.MeResponse:
+    properties:
+      organizations:
+        items:
+          $ref: '#/definitions/auth.Membership'
+        type: array
+      user:
+        $ref: '#/definitions/users.Response'
+    type: object
+  auth.Membership:
+    properties:
+      logo_url:
+        type: string
+      name:
+        type: string
+      organization_id:
+        type: string
+      permissions:
+        items:
+          $ref: '#/definitions/rbac.Permission'
+        type: array
+      role:
+        $ref: '#/definitions/rbac.RoleKey'
+      status:
+        type: string
+    type: object
+  auth.RegisterRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      full_name:
+        maxLength: 120
+        type: string
+      invitation_token:
+        description: InvitationToken skips email verification, because the token was
+          received at this address.
+        maxLength: 100
+        type: string
+      locale:
+        enum:
+        - en
+        - fr
+        - ar
+        type: string
+      password:
+        maxLength: 128
+        minLength: 10
+        type: string
+    required:
+    - email
+    - full_name
+    - locale
+    - password
+    type: object
+  auth.RegisterResponse:
+    properties:
+      status:
+        description: Status is "verification_required" or "active".
+        type: string
+    type: object
+  auth.ResetPasswordRequest:
+    properties:
+      password:
+        maxLength: 128
+        minLength: 10
+        type: string
+      token:
+        maxLength: 100
+        type: string
+    required:
+    - password
+    - token
+    type: object
+  auth.TokenRequest:
+    properties:
+      token:
+        maxLength: 100
+        type: string
+    required:
+    - token
+    type: object
+  httpx.Data-array_members_InvitationResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/members.InvitationResponse'
+        type: array
+    type: object
+  httpx.Data-array_rbac_RoleResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/rbac.RoleResponse'
+        type: array
+    type: object
+  httpx.Data-auth_MeResponse:
+    properties:
+      data:
+        $ref: '#/definitions/auth.MeResponse'
+    type: object
+  httpx.Data-auth_RegisterResponse:
+    properties:
+      data:
+        $ref: '#/definitions/auth.RegisterResponse'
+    type: object
+  httpx.Data-members_AcceptResponse:
+    properties:
+      data:
+        $ref: '#/definitions/members.AcceptResponse'
+    type: object
+  httpx.Data-members_InvitationPreview:
+    properties:
+      data:
+        $ref: '#/definitions/members.InvitationPreview'
+    type: object
+  httpx.Data-members_InvitationResponse:
+    properties:
+      data:
+        $ref: '#/definitions/members.InvitationResponse'
+    type: object
+  httpx.Data-members_MemberResponse:
+    properties:
+      data:
+        $ref: '#/definitions/members.MemberResponse'
+    type: object
+  httpx.Data-organizations_Response:
+    properties:
+      data:
+        $ref: '#/definitions/organizations.Response'
+    type: object
+  httpx.Data-users_Response:
+    properties:
+      data:
+        $ref: '#/definitions/users.Response'
+    type: object
+  httpx.ErrorBody:
+    properties:
+      error:
+        $ref: '#/definitions/httpx.ErrorDetail'
+    type: object
+  httpx.ErrorDetail:
+    properties:
+      code:
+        type: string
+      fields:
+        items:
+          $ref: '#/definitions/httpx.FieldError'
+        type: array
+      message:
+        type: string
+      request_id:
+        type: string
+    type: object
+  httpx.FieldError:
+    properties:
+      code:
+        type: string
+      field:
+        type: string
+      param:
+        type: string
+    type: object
+  httpx.Meta:
+    properties:
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+    type: object
+  httpx.Page-members_MemberResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/members.MemberResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.Page-organizations_Response:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/organizations.Response'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.Page-users_Response:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/users.Response'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  members.AcceptResponse:
+    properties:
+      organization_id:
+        type: string
+    type: object
+  members.ChangeRoleRequest:
+    properties:
+      role:
+        allOf:
+        - $ref: '#/definitions/rbac.RoleKey'
+        enum:
+        - organization_admin
+        - event_manager
+        - event_staff
+    required:
+    - role
+    type: object
+  members.InvitationPreview:
+    properties:
+      email:
+        type: string
+      expires_at:
+        type: string
+      organization_name:
+        type: string
+      role:
+        $ref: '#/definitions/rbac.RoleKey'
+    type: object
+  members.InvitationResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      expired:
+        type: boolean
+      expires_at:
+        type: string
+      id:
+        type: string
+      role:
+        $ref: '#/definitions/rbac.RoleKey'
+    type: object
+  members.InvitationTokenRequest:
+    properties:
+      token:
+        maxLength: 100
+        type: string
+    required:
+    - token
+    type: object
+  members.InviteRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      role:
+        allOf:
+        - $ref: '#/definitions/rbac.RoleKey'
+        enum:
+        - organization_admin
+        - event_manager
+        - event_staff
+    required:
+    - email
+    - role
+    type: object
+  members.MemberResponse:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      joined_at:
+        type: string
+      role:
+        $ref: '#/definitions/rbac.RoleKey'
+      user_id:
+        type: string
+    type: object
+  organizations.CreateRequest:
+    properties:
+      name:
+        maxLength: 160
+        minLength: 2
+        type: string
+      type:
+        enum:
+        - company
+        - public_administration
+        - association
+        - training_center
+        - event_organizer
+        type: string
+    required:
+    - name
+    - type
+    type: object
+  organizations.ProfileRequest:
+    properties:
+      address_line:
+        maxLength: 200
+        type: string
+      city:
+        maxLength: 100
+        type: string
+      country:
+        type: string
+      description:
+        maxLength: 2000
+        type: string
+      email:
+        maxLength: 254
+        type: string
+      name:
+        maxLength: 160
+        minLength: 2
+        type: string
+      phone:
+        type: string
+      postal_code:
+        maxLength: 12
+        type: string
+      type:
+        enum:
+        - company
+        - public_administration
+        - association
+        - training_center
+        - event_organizer
+        type: string
+      website:
+        maxLength: 300
+        type: string
+    required:
+    - country
+    - name
+    - type
+    type: object
+  organizations.Response:
+    properties:
+      address_line:
+        type: string
+      city:
+        type: string
+      country:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+      postal_code:
+        type: string
+      status:
+        type: string
+      type:
+        type: string
+      website:
+        type: string
+    type: object
+  rbac.Permission:
+    enum:
+    - organization.view
+    - organization.update
+    - members.view
+    - members.manage
+    type: string
+    x-enum-varnames:
+    - OrganizationView
+    - OrganizationUpdate
+    - MembersView
+    - MembersManage
+  rbac.RoleKey:
+    enum:
+    - organization_admin
+    - event_manager
+    - event_staff
+    type: string
+    x-enum-varnames:
+    - OrganizationAdmin
+    - EventManager
+    - EventStaff
+  rbac.RoleResponse:
+    properties:
+      key:
+        $ref: '#/definitions/rbac.RoleKey'
+      permissions:
+        items:
+          $ref: '#/definitions/rbac.Permission'
+        type: array
+    type: object
+  users.Response:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      is_super_admin:
+        type: boolean
+      last_login_at:
+        type: string
+      locale:
+        type: string
+      status:
+        type: string
+    type: object
+  users.UpdateProfileRequest:
+    properties:
+      full_name:
+        maxLength: 120
+        type: string
+      locale:
+        enum:
+        - en
+        - fr
+        - ar
+        type: string
+    required:
+    - full_name
+    - locale
+    type: object
+info:
+  contact: {}
+  description: Conventions and error codes are described in docs/api-conventions.md.
+  title: Instant Event API
+  version: "1.0"
+paths:
+  /admin/organizations:
+    get:
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Page size, 100 at most
+        in: query
+        name: per_page
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Page-organizations_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List all organizations
+      tags:
+      - Admin
+  /admin/organizations/{id}/status:
+    patch:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/admin.OrganizationStatusRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-organizations_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Suspend or reactivate an organization
+      tags:
+      - Admin
+  /admin/users:
+    get:
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Page size, 100 at most
+        in: query
+        name: per_page
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Page-users_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List all users
+      tags:
+      - Admin
+  /admin/users/{id}/status:
+    patch:
+      description: Disabling signs the user out everywhere.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/admin.UserStatusRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-users_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Disable or enable a user
+      tags:
+      - Admin
+  /auth/forgot-password:
+    post:
+      parameters:
+      - description: Address
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.EmailRequest'
+      responses:
+        "202":
+          description: Accepted
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Ask for a password reset email
+      tags:
+      - Auth
+  /auth/login:
+    post:
+      description: Sets an HttpOnly session cookie.
+      parameters:
+      - description: Credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Sign in
+      tags:
+      - Auth
+  /auth/logout:
+    post:
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Sign out
+      tags:
+      - Auth
+  /auth/me:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-auth_MeResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Get the signed-in user and their organizations
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      description: Answers 202 when an email must be confirmed, 201 when an invitation
+        already proves the address.
+      parameters:
+      - description: Account
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-auth_RegisterResponse'
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/httpx.Data-auth_RegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Create an account
+      tags:
+      - Auth
+  /auth/resend-verification:
+    post:
+      parameters:
+      - description: Address
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.EmailRequest'
+      responses:
+        "202":
+          description: Accepted
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Send the confirmation email again
+      tags:
+      - Auth
+  /auth/reset-password:
+    post:
+      parameters:
+      - description: Token and new password
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ResetPasswordRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Choose a new password
+      tags:
+      - Auth
+  /auth/verify-email:
+    post:
+      parameters:
+      - description: Token from the email
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.TokenRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Confirm an email address
+      tags:
+      - Auth
+  /files/{key}:
+    get:
+      parameters:
+      - description: File key
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - image/png
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Get a public file
+      tags:
+      - Files
+  /invitations/accept:
+    post:
+      description: The signed-in user must own the invited address.
+      parameters:
+      - description: Token from the email
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/members.InvitationTokenRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-members_AcceptResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Accept an invitation
+      tags:
+      - Invitations
+  /invitations/lookup:
+    post:
+      parameters:
+      - description: Token from the email
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/members.InvitationTokenRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-members_InvitationPreview'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Preview an invitation
+      tags:
+      - Invitations
+  /organizations:
+    post:
+      description: The creator becomes its first Organization Admin.
+      parameters:
+      - description: Organization
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/organizations.CreateRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-organizations_Response'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Create an organization
+      tags:
+      - Organizations
+  /organizations/{orgId}:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-organizations_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Get an organization
+      tags:
+      - Organizations
+    put:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Profile
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/organizations.ProfileRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-organizations_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace the organization profile
+      tags:
+      - Organizations
+  /organizations/{orgId}/invitations:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_members_InvitationResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List pending invitations
+      tags:
+      - Members
+    post:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Invitation
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/members.InviteRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-members_InvitationResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Invite someone by email
+      tags:
+      - Members
+  /organizations/{orgId}/invitations/{invitationId}:
+    delete:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Invitation ID
+        in: path
+        name: invitationId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Cancel an invitation
+      tags:
+      - Members
+  /organizations/{orgId}/invitations/{invitationId}/resend:
+    post:
+      description: The previous link stops working.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Invitation ID
+        in: path
+        name: invitationId
+        required: true
+        type: string
+      responses:
+        "202":
+          description: Accepted
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Send an invitation again
+      tags:
+      - Members
+  /organizations/{orgId}/logo:
+    delete:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-organizations_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Remove the organization logo
+      tags:
+      - Organizations
+    put:
+      consumes:
+      - multipart/form-data
+      description: PNG, JPEG or WebP, 2 MB at most. It is resized and stored as PNG.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Image
+        in: formData
+        name: file
+        required: true
+        type: file
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-organizations_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Upload the organization logo
+      tags:
+      - Organizations
+  /organizations/{orgId}/members:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Page size, 100 at most
+        in: query
+        name: per_page
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Page-members_MemberResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List team members
+      tags:
+      - Members
+  /organizations/{orgId}/members/{memberId}:
+    delete:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Remove a member
+      tags:
+      - Members
+    patch:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      - description: Role
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/members.ChangeRoleRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-members_MemberResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Change a member's role
+      tags:
+      - Members
+  /organizations/{orgId}/membership:
+    delete:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Leave the organization
+      tags:
+      - Members
+  /roles:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_rbac_RoleResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List roles and their permissions
+      tags:
+      - Roles
+  /users/me:
+    put:
+      parameters:
+      - description: Profile
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/users.UpdateProfileRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-users_Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Update my profile
+      tags:
+      - Users
+  /users/me/password:
+    post:
+      description: Signs out every other session.
+      parameters:
+      - description: Passwords
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ChangePasswordRequest'
+      responses:
+        "204":
+          description: No Content
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Change my password
+      tags:
+      - Users
+produces:
+- application/json
+securityDefinitions:
+  Session:
+    in: cookie
+    name: ie_session
+    type: apiKey
+swagger: "2.0"

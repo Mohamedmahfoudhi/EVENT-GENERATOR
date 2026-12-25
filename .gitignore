@@ -1,0 +1,8 @@
+.env
+.DS_Store
+/backend/bin/
+/backend/coverage.out
+/frontend/node_modules/
+/frontend/.next/
+/frontend/test-results/
+/frontend/playwright-report/

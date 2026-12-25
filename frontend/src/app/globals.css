@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-readex), system-ui, sans-serif;
+  --font-display: var(--font-reem), var(--font-readex), sans-serif;
+}
+
+@theme {
+  /* Whitewashed wall, blue door, ceramic glaze. */
+  --color-wall: #eef4f8;
+  --color-line: #cfdce7;
+  --color-ink: #10243e;
+  --color-muted: #4d6078;
+  --color-door: #0b57a4;
+  --color-door-deep: #083f7a;
+  --color-glaze: #f2b632;
+  --color-success: #1a6e4f;
+  --color-danger: #ae262c;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  /* Reem Kufi is a display face: it needs size to be readable, above all in Arabic. */
+  h1 {
+    @apply font-display font-semibold text-balance;
+  }
+  h2 {
+    @apply font-semibold text-balance;
+  }
+  :lang(en) .font-display,
+  :lang(fr) .font-display,
+  :lang(en) h1,
+  :lang(fr) h1 {
+    word-spacing: 0.1em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-door;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

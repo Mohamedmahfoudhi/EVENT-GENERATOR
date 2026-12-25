@@ -1,0 +1,65 @@
+import { expect, type APIRequestContext, type Browser, type Page } from "@playwright/test";
+
+const mailpit = `http://localhost:${process.env.MAILPIT_UI_PORT ?? 8025}`;
+export const password = "a-long-e2e-password";
+export const newEmail = (name: string) => `${name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.tn`;
+
+/**
+ * Opens a page as a visitor with their own address. Sign-in and registration are limited per address,
+ * so repeated runs from one machine would otherwise be refused.
+ */
+export async function visitor(browser: Browser): Promise<Page> {
+  const byte = () => Math.floor(Math.random() * 254) + 1;
+  const address = `198.18.${byte()}.${byte()}`; // range reserved for tests
+  const context = await browser.newContext({ locale: "en-US", extraHTTPHeaders: { "X-Forwarded-For": address } });
+  return context.newPage();
+}
+
+/** Reads the link of the newest email sent to an address. */
+export async function emailLink(request: APIRequestContext, to: string, path: string): Promise<string> {
+  let link = "";
+  await expect
+    .poll(
+      async () => {
+        const search = await request.get(`${mailpit}/api/v1/search`, { params: { query: `to:${to}` } });
+        for (const { ID } of (await search.json()).messages) {
+          const { Text } = await (await request.get(`${mailpit}/api/v1/message/${ID}`)).json();
+          const url = (Text as string).match(/https?:\/\/\S+/)?.[0];
+          if (url?.includes(path)) {
+            link = new URL(url).pathname + new URL(url).search;
+            return true;
+          }
+        }
+        return false;
+      },
+      { timeout: 20_000, message: `email with ${path} for ${to}` },
+    )
+    .toBe(true);
+  return link;
+}
+
+export async function register(page: Page, request: APIRequestContext, name: string, email: string) {
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill(name);
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.goto(await emailLink(request, email, "/verify-email"));
+  await page.getByRole("button", { name: "Confirm my address" }).click();
+  await expect(page.getByText("Your address is confirmed.")).toBeVisible();
+}
+
+export async function signIn(page: Page, email: string, secret = password) {
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password").fill(secret);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+export async function createOrganization(page: Page, name: string) {
+  await expect(page.getByRole("heading", { name: "Create your organization" })).toBeVisible();
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Type").selectOption("association");
+  await page.getByRole("button", { name: "Create the organization" }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+}

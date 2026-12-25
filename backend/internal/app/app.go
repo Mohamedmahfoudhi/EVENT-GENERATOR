@@ -1,0 +1,146 @@
+// Package app wires the modules together.
+package app
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
+	swaggerfiles "github.com/swaggo/files"
+	ginswagger "github.com/swaggo/gin-swagger"
+	"gorm.io/gorm"
+
+	_ "instantevent/docs" // OpenAPI document
+	"instantevent/internal/modules/admin"
+	"instantevent/internal/modules/audit"
+	"instantevent/internal/modules/auth"
+	"instantevent/internal/modules/members"
+	"instantevent/internal/modules/notifications"
+	"instantevent/internal/modules/organizations"
+	"instantevent/internal/modules/rbac"
+	"instantevent/internal/modules/users"
+	"instantevent/internal/platform/config"
+	"instantevent/internal/platform/database"
+	"instantevent/internal/platform/httpx"
+	"instantevent/internal/platform/ratelimit"
+	"instantevent/internal/platform/storage"
+)
+
+const maxJSONBody = 1 << 20
+
+var (
+	generalLimit = ratelimit.Rule{Name: "general", Limit: 600, Window: time.Minute}
+	authLimit    = ratelimit.Rule{Name: "auth-ip", Limit: 60, Window: 15 * time.Minute}
+)
+
+// Deps are the external resources of the application.
+type Deps struct {
+	Config  config.Config
+	Log     *slog.Logger
+	DB      *gorm.DB
+	Redis   redis.UniversalClient
+	Storage storage.Storage
+	Mail    notifications.Dispatcher
+	// KeyPrefix separates Redis keys. Tests use a random one.
+	KeyPrefix string
+}
+
+type App struct {
+	Router *gin.Engine
+	Auth   *auth.Service
+}
+
+func New(d Deps) (*App, error) {
+	limiter := ratelimit.New(d.Redis, d.KeyPrefix)
+	tx := database.NewTxManager(d.DB)
+	recorder := audit.NewRecorder(d.DB)
+	userRepo, orgRepo := users.NewRepository(d.DB), organizations.NewRepository(d.DB)
+	roleRepo, memberRepo := rbac.NewRepository(d.DB), members.NewRepository(d.DB)
+
+	memberService := members.NewService(members.Deps{Repo: memberRepo, Orgs: orgRepo, Roles: roleRepo, Users: userRepo,
+		Tx: tx, Audit: recorder, Mail: d.Mail, Limiter: limiter})
+	orgService := organizations.NewService(orgRepo, memberService, tx, recorder, d.Storage)
+	authService, err := auth.NewService(auth.Deps{Repo: auth.NewRepository(d.DB), Users: userRepo, Tx: tx, Audit: recorder,
+		Mail: d.Mail, Limiter: limiter, Invitations: memberService, Memberships: memberRepo, Config: d.Config.Session})
+	if err != nil {
+		return nil, err
+	}
+
+	r := gin.New()
+	r.HandleMethodNotAllowed = true
+	if err := r.SetTrustedProxies(d.Config.HTTP.TrustedProxies); err != nil {
+		return nil, fmt.Errorf("TRUSTED_PROXIES: %w", err)
+	}
+	crossOrigin, err := httpx.CrossOrigin(d.Config.AppURL)
+	if err != nil {
+		return nil, err
+	}
+	r.Use(httpx.RequestContext(), httpx.AccessLog(d.Log), httpx.Recover(d.Log))
+	r.GET("/healthz", func(c *gin.Context) { c.Status(http.StatusOK) })
+	r.GET("/readyz", readiness(d))
+	if d.Config.HTTP.SwaggerEnabled {
+		r.GET("/swagger/*any", ginswagger.WrapHandler(swaggerfiles.Handler))
+	}
+	r.NoRoute(func(c *gin.Context) { httpx.Fail(c, httpx.ErrNotFound) })
+	r.NoMethod(func(c *gin.Context) {
+		httpx.Fail(c, httpx.NewError(http.StatusMethodNotAllowed, "method_not_allowed", "This method is not supported here."))
+	})
+
+	authHandler := auth.NewHandler(authService, d.Config.SecureCookies())
+	orgHandler := organizations.NewHandler(orgService, d.Storage)
+	memberHandler := members.NewHandler(memberService)
+	guard := rbac.NewGuard(memberRepo)
+
+	api := r.Group("/api/v1", httpx.SecurityHeaders(), crossOrigin,
+		httpx.RateLimit(limiter, generalLimit, false),
+		httpx.BodyLimit(maxJSONBody, func(c *gin.Context) bool {
+			return c.FullPath() == organizations.LogoRoute && c.Request.Method == http.MethodPut
+		}))
+	orgHandler.RegisterPublic(api)
+
+	public := api.Group("", httpx.RateLimit(limiter, authLimit, true))
+	authHandler.RegisterPublic(public)
+	memberHandler.RegisterPublic(public)
+
+	private := api.Group("", authHandler.Authenticate())
+	authHandler.RegisterPrivate(private)
+	users.NewHandler(users.NewService(userRepo)).Register(private)
+	rbac.NewHandler(roleRepo).Register(private)
+
+	org := private.Group("/organizations/:orgId", guard.Membership())
+	orgHandler.Register(private, org, guard)
+	memberHandler.Register(private, org, guard)
+
+	admin.NewHandler(&admin.Service{Orgs: orgService, OrgRepo: orgRepo, Users: userRepo, Sessions: authService,
+		Tx: tx, Audit: recorder}).Register(private.Group("/admin", auth.RequireSuperAdmin))
+
+	return &App{Router: r, Auth: authService}, nil
+}
+
+// readiness checks the dependencies without which no request can succeed.
+func readiness(d Deps) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+		defer cancel()
+		checks := map[string]error{"redis": d.Redis.Ping(ctx).Err()}
+		if db, err := d.DB.DB(); err != nil {
+			checks["database"] = err
+		} else {
+			checks["database"] = db.PingContext(ctx)
+		}
+		status, body := http.StatusOK, map[string]string{}
+		for name, err := range checks {
+			body[name] = "ok"
+			if err != nil {
+				body[name] = "unavailable"
+				status = http.StatusServiceUnavailable
+				d.Log.ErrorContext(ctx, "readiness check failed", "dependency", name, "error", err)
+			}
+		}
+		c.JSON(status, body)
+	}
+}

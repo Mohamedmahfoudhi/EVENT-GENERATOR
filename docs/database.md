@@ -1,0 +1,255 @@
+# Database
+
+PostgreSQL 18. The schema only changes through the SQL files in `backend/migrations`.
+
+- **Phase 1** tables exist today.
+- **Planned** tables show the intended design. Each one is finalized and migrated in its own phase.
+
+## Phase 1
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : opens
+    users ||--o{ user_tokens : receives
+    users ||--o{ organization_members : "belongs through"
+    organizations ||--o{ organization_members : has
+    organizations ||--o{ organization_invitations : sends
+    roles ||--o{ organization_members : grants
+    roles ||--o{ organization_invitations : proposes
+    roles ||--o{ role_permissions : contains
+    permissions ||--o{ role_permissions : "granted by"
+    organizations |o--o{ audit_logs : concerns
+    users |o--o{ audit_logs : performs
+
+    users {
+        uuid id PK
+        text email UK "unique on lower(email)"
+        text password_hash
+        text full_name
+        text locale "en, fr, ar"
+        text status "active, disabled"
+        bool is_super_admin
+        timestamptz email_verified_at
+        timestamptz last_login_at
+    }
+    sessions {
+        uuid id PK
+        uuid user_id FK
+        bytea token_hash UK
+        text ip
+        text user_agent
+        timestamptz last_seen_at
+        timestamptz expires_at
+    }
+    user_tokens {
+        uuid id PK
+        uuid user_id FK
+        text purpose "email_verification, password_reset"
+        bytea token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    roles {
+        uuid id PK
+        text key UK
+    }
+    permissions {
+        text key PK
+    }
+    role_permissions {
+        uuid role_id PK, FK
+        text permission_key PK, FK
+    }
+    organizations {
+        uuid id PK
+        text name
+        text type
+        text description
+        text email
+        text phone
+        text website
+        text address_line
+        text city
+        text postal_code
+        text country
+        text logo_key
+        text status "active, suspended"
+        uuid created_by FK
+    }
+    organization_members {
+        uuid id PK
+        uuid organization_id FK "unique with user_id"
+        uuid user_id FK
+        uuid role_id FK
+    }
+    organization_invitations {
+        uuid id PK
+        uuid organization_id FK
+        text email "one pending per organization"
+        uuid role_id FK
+        bytea token_hash UK
+        uuid invited_by FK
+        timestamptz expires_at
+        timestamptz accepted_at
+        timestamptz revoked_at
+    }
+    audit_logs {
+        uuid id PK
+        uuid organization_id FK
+        uuid actor_id FK
+        text action
+        text target_type
+        uuid target_id
+        jsonb metadata
+        text ip
+    }
+```
+
+## Planned
+
+```mermaid
+erDiagram
+    organizations ||--o{ events : owns
+    organizations ||--o{ subscriptions : holds
+    subscription_plans ||--o{ subscriptions : defines
+    events ||--o{ event_translations : "is translated in"
+    events ||--o{ event_slugs : "was reachable at"
+    events ||--o{ event_assignments : "is staffed by"
+    organization_members ||--o{ event_assignments : receives
+    events ||--|| event_pages : "is rendered with"
+    templates ||--o{ event_pages : "is the base of"
+    events ||--o{ ticket_types : offers
+    events ||--o{ bookings : receives
+    participants ||--o{ bookings : makes
+    bookings ||--|{ booking_items : contains
+    ticket_types ||--o{ booking_items : "is booked in"
+    booking_items ||--|{ tickets : issues
+    tickets ||--o| check_ins : "is used in"
+    bookings ||--o{ payments : "is paid by"
+    organizations ||--o{ notifications : triggers
+
+    events {
+        uuid id PK
+        uuid organization_id FK
+        text slug UK
+        text status "draft, published, closed, completed, cancelled"
+        text visibility
+        timestamptz starts_at
+        timestamptz ends_at
+        text time_zone
+        int capacity
+    }
+    event_translations {
+        uuid event_id PK, FK
+        text locale PK
+        text title
+        text description
+        text seo_title
+        text seo_description
+    }
+    event_slugs {
+        text slug PK "old slugs, for redirects"
+        uuid event_id FK
+    }
+    event_assignments {
+        uuid event_id PK, FK
+        uuid member_id PK, FK
+    }
+    templates {
+        uuid id PK
+        text key UK
+        int version
+        jsonb config
+    }
+    event_pages {
+        uuid event_id PK, FK
+        uuid template_id FK
+        jsonb config "validated by the backend"
+    }
+    ticket_types {
+        uuid id PK
+        uuid event_id FK
+        text category
+        bigint price_millimes "must be 0 in version 1"
+        int quantity
+        int reserved
+        int max_per_booking
+        timestamptz sales_start_at
+        timestamptz sales_end_at
+    }
+    participants {
+        uuid id PK
+        uuid organization_id FK
+        text full_name
+        text email
+        text phone
+    }
+    bookings {
+        uuid id PK
+        uuid event_id FK
+        uuid participant_id FK
+        text reference UK
+        text status
+        text idempotency_key "unique per event"
+        timestamptz expires_at
+    }
+    booking_items {
+        uuid id PK
+        uuid booking_id FK
+        uuid ticket_type_id FK
+        int quantity
+    }
+    tickets {
+        uuid id PK
+        uuid booking_item_id FK
+        bytea code_hash UK
+        text status
+    }
+    check_ins {
+        uuid id PK
+        uuid ticket_id FK "unique, blocks double entry"
+        uuid checked_in_by FK
+    }
+    payments {
+        uuid id PK
+        uuid booking_id FK
+        text provider
+        text provider_reference
+        bigint amount_millimes
+        text status
+    }
+    subscription_plans {
+        uuid id PK
+        text key UK
+        jsonb limits "editable, never hardcoded"
+        bigint price_millimes
+    }
+    subscriptions {
+        uuid id PK
+        uuid organization_id FK
+        uuid plan_id FK
+        text status
+        timestamptz current_period_end
+    }
+    notifications {
+        uuid id PK
+        uuid organization_id FK
+        text channel
+        text status
+    }
+```
+
+Points already settled for later phases:
+
+- **Overselling:** one conditional `UPDATE` reserves stock
+  (`reserved + n <= quantity`) inside the booking transaction, backed by a `CHECK` constraint.
+- **Double check-in:** the unique constraint on `check_ins.ticket_id` decides, not application code.
+- **Slugs:** current and old slugs must not collide, so both are checked when a slug is assigned.
+- **`payments`** is created with Phase 6. SaaS subscription payments will use a separate table, so the
+  two financial flows never mix.
+
+## Rules for migrations
+
+- One numbered pair of `up` and `down` files per change. Never edit a migration that has shipped.
+- Reference data that the code depends on, such as roles and permissions, is part of a migration.
+- Every organization-owned table has `organization_id`, a foreign key and an index that starts with it.

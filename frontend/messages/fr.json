@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "title": "Instant Event",
+    "description": "Créez le site de votre événement, partagez son adresse et accueillez vos participants."
+  },
+  "common": {
+    "language": "Langue",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saved": "Modifications enregistrées",
+    "retry": "Réessayer",
+    "menu": "Menu",
+    "close": "Fermer",
+    "home": "Accueil Instant Event",
+    "back_to_login": "Retour à la connexion"
+  },
+  "landing": {
+    "title": "Chaque événement mérite sa propre adresse",
+    "body": "Choisissez un modèle, remplissez votre programme et publiez. Votre séminaire, votre formation ou votre forum a son site public, à une adresse facile à retenir.",
+    "cta": "Créer un compte",
+    "login": "Se connecter",
+    "dashboard": "Ouvrir mon tableau de bord",
+    "languages": "En arabe, en français et en anglais, pour les organisations en Tunisie.",
+    "plaque": "Exemple d'adresse d'événement"
+  },
+  "auth": {
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "full_name": "Nom complet",
+    "new_password": "Nouveau mot de passe",
+    "password_hint": "Au moins 10 caractères",
+    "login": {
+      "title": "Se connecter",
+      "submit": "Se connecter",
+      "forgot": "Mot de passe oublié ?",
+      "no_account": "Pas encore de compte ?",
+      "register": "Créer un compte",
+      "reset_done": "Votre mot de passe est changé. Connectez-vous avec le nouveau.",
+      "verified": "Votre adresse est confirmée. Vous pouvez vous connecter.",
+      "resend": "Renvoyer l'e-mail de confirmation",
+      "resent": "Si cette adresse attend une confirmation, un nouvel e-mail est en route."
+    },
+    "register": {
+      "title": "Créez votre compte",
+      "submit": "Créer mon compte",
+      "have_account": "Vous avez déjà un compte ?",
+      "login": "Se connecter",
+      "invited": "Vous rejoignez {organization}."
+    },
+    "check_email": {
+      "title": "Consultez vos e-mails",
+      "body": "Nous avons envoyé un message à {email}. Ouvrez le lien qu'il contient pour continuer.",
+      "hint": "Rien après quelques minutes ? Regardez dans vos courriers indésirables."
+    },
+    "verify": {
+      "title": "Confirmez votre adresse",
+      "body": "Dernière étape pour activer votre compte.",
+      "submit": "Confirmer mon adresse"
+    },
+    "forgot": {
+      "title": "Mot de passe oublié ?",
+      "body": "Saisissez votre adresse et nous vous enverrons un lien pour en choisir un nouveau.",
+      "submit": "Envoyer le lien",
+      "sent": "Si un compte utilise {email}, un lien est en route. Il est valable 1 heure."
+    },
+    "reset": {
+      "title": "Choisissez un nouveau mot de passe",
+      "submit": "Changer mon mot de passe",
+      "body": "Vous serez déconnecté de tous vos appareils."
+    },
+    "missing_token": "Ce lien est incomplet. Ouvrez-le à nouveau depuis l'e-mail.",
+    "invitation": {
+      "title": "Rejoignez {organization}",
+      "body": "Vous êtes invité avec le rôle : {role}.",
+      "accept": "Rejoindre l'équipe",
+      "for": "Cette invitation est destinée à {email}.",
+      "register": "Créer un compte",
+      "login": "J'ai déjà un compte",
+      "wrong_account": "Vous êtes connecté avec {email}, mais cette invitation est destinée à une autre adresse.",
+      "switch": "Se déconnecter et continuer"
+    }
+  },
+  "nav": {
+    "overview": "Vue d'ensemble",
+    "team": "Équipe",
+    "settings": "Organisation",
+    "account": "Mon compte",
+    "logout": "Se déconnecter",
+    "switch": "Changer d'organisation",
+    "new_organization": "Nouvelle organisation",
+    "main": "Menu principal"
+  },
+  "roles": {
+    "organization_admin": "Administrateur",
+    "event_manager": "Responsable d'événements",
+    "event_staff": "Équipe d'accueil"
+  },
+  "role_descriptions": {
+    "organization_admin": "Gère l'organisation et son équipe.",
+    "event_manager": "Prépare les événements et suit les inscriptions.",
+    "event_staff": "Accueille les participants sur place."
+  },
+  "organization_types": {
+    "company": "Entreprise",
+    "public_administration": "Administration publique",
+    "association": "Association",
+    "training_center": "Centre de formation",
+    "event_organizer": "Organisateur d'événements"
+  },
+  "organization": {
+    "create": {
+      "title": "Créez votre organisation",
+      "body": "Vos événements et votre équipe y seront rattachés. Vous pourrez compléter son profil plus tard.",
+      "submit": "Créer l'organisation"
+    },
+    "name": "Nom",
+    "type": "Type",
+    "description": "Description",
+    "email": "E-mail de contact",
+    "phone": "Téléphone",
+    "website": "Site web",
+    "address_line": "Adresse",
+    "city": "Ville",
+    "postal_code": "Code postal",
+    "country": "Pays",
+    "suspended": "Cette organisation est suspendue. Vous pouvez la consulter, mais pas la modifier.",
+    "read_only": "Seuls les administrateurs peuvent modifier ces informations.",
+    "settings": {
+      "title": "Organisation",
+      "identity": "Identité",
+      "identity_body": "La présentation de votre organisation sur vos pages d'événements.",
+      "contact": "Contact",
+      "contact_body": "Où les participants peuvent vous joindre.",
+      "address": "Adresse"
+    },
+    "logo": {
+      "title": "Logo",
+      "body": "PNG, JPEG ou WebP, 2 Mo maximum.",
+      "upload": "Choisir une image",
+      "replace": "Remplacer",
+      "remove": "Supprimer",
+      "updated": "Logo mis à jour",
+      "removed": "Logo supprimé",
+      "alt": "Logo de {name}"
+    },
+    "overview": {
+      "ready": "Préparez votre organisation",
+      "ready_body": "Les participants verront ces informations sur vos pages d'événements.",
+      "done": "Le profil de votre organisation est complet.",
+      "complete_description": "Décrire votre organisation",
+      "complete_logo": "Ajouter votre logo",
+      "complete_contact": "Ajouter un e-mail de contact",
+      "complete_address": "Ajouter votre adresse",
+      "complete_team": "Inviter votre équipe",
+      "item_done": "Fait",
+      "your_role": "Votre rôle"
+    }
+  },
+  "members": {
+    "title": "Équipe",
+    "body": "Les personnes qui peuvent travailler sur les événements de {organization}.",
+    "person": "Personne",
+    "role": "Rôle",
+    "joined": "Arrivée",
+    "actions": "Actions",
+    "you": "Vous",
+    "invite": "Inviter quelqu'un",
+    "invite_body": "Cette personne recevra un e-mail avec un lien valable 7 jours.",
+    "send": "Envoyer l'invitation",
+    "sent": "Invitation envoyée à {email}",
+    "pending": "Invitations en attente",
+    "expires": "Expire le {date}",
+    "expired": "Expirée",
+    "resend": "Renvoyer",
+    "revoke": "Annuler l'invitation",
+    "revoked": "Invitation annulée",
+    "change_role": "Rôle de {name}",
+    "role_changed": "Nouveau rôle de {name} : {role}",
+    "remove": "Retirer",
+    "remove_title": "Retirer {name} ?",
+    "remove_body": "Cette personne perd immédiatement l'accès à {organization}.",
+    "removed": "{name} ne fait plus partie de l'équipe",
+    "leave": "Quitter l'organisation",
+    "leave_title": "Quitter {organization} ?",
+    "leave_body": "Il vous faudra une nouvelle invitation pour revenir.",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {page} sur {pages}"
+  },
+  "account": {
+    "title": "Mon compte",
+    "profile": "Profil",
+    "profile_body": "Votre nom est visible par votre équipe.",
+    "password": "Mot de passe",
+    "password_body": "Le changer vous déconnecte de vos autres appareils.",
+    "current_password": "Mot de passe actuel",
+    "change_password": "Changer mon mot de passe",
+    "password_changed": "Mot de passe changé"
+  },
+  "validation": {
+    "required": "Remplissez ce champ.",
+    "notblank": "Remplissez ce champ.",
+    "email": "Saisissez une adresse comme nom@exemple.tn.",
+    "min": "Utilisez au moins 10 caractères.",
+    "too_short": "Utilisez au moins 2 caractères.",
+    "max": "Ce texte est trop long.",
+    "phone": "Saisissez un numéro comme +216 71 123 456.",
+    "http_url": "Saisissez une adresse qui commence par https://.",
+    "password_is_email": "Votre mot de passe ne peut pas être votre adresse e-mail.",
+    "wrong_password": "Ce n'est pas votre mot de passe actuel.",
+    "invalid": "Vérifiez ce champ."
+  },
+  "errors": {
+    "internal_error": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+    "network_error": "La connexion a échoué. Vérifiez votre réseau et réessayez.",
+    "service_unavailable": "Le service est momentanément indisponible. Réessayez dans quelques minutes.",
+    "validation_failed": "Vérifiez les informations saisies.",
+    "rate_limited": "Trop de tentatives. Patientez quelques minutes et réessayez.",
+    "unauthenticated": "Votre session est terminée. Reconnectez-vous.",
+    "forbidden": "Votre rôle ne permet pas cette action.",
+    "not_found": "Cet élément n'existe plus.",
+    "invalid_credentials": "L'adresse e-mail ou le mot de passe est incorrect.",
+    "email_not_verified": "Confirmez votre adresse e-mail avant de vous connecter.",
+    "account_disabled": "Ce compte est désactivé. Contactez l'assistance.",
+    "invalid_token": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
+    "invalid_invitation": "Cette invitation a expiré, a été annulée ou a déjà servi. Demandez-en une nouvelle.",
+    "invitation_for_another_address": "Cette invitation a été envoyée à une autre adresse.",
+    "email_taken": "Un compte utilise déjà cette adresse. Connectez-vous.",
+    "last_admin": "Une organisation a besoin d'au moins un administrateur. Donnez d'abord ce rôle à quelqu'un d'autre.",
+    "already_member": "Cette personne fait déjà partie de l'équipe.",
+    "already_invited": "Cette adresse a déjà une invitation en attente.",
+    "organization_suspended": "Cette organisation est suspendue et ne peut pas être modifiée.",
+    "unsupported_image": "Utilisez une image PNG, JPEG ou WebP.",
+    "image_too_large": "L'image est trop grande. La limite est de 2 Mo et 4000 pixels par côté."
+  },
+  "not_found": {
+    "title": "Il n'y a pas de porte ici",
+    "body": "Cette page n'existe pas, ou vous n'y avez pas accès.",
+    "action": "Aller au tableau de bord"
+  },
+  "error_page": {
+    "title": "Cette page n'a pas pu se charger"
+  }
+}

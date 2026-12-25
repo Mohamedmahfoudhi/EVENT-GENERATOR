@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "title": "Instant Event",
+    "description": "Create a website for your event, share its address and welcome your participants."
+  },
+  "common": {
+    "language": "Language",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saved": "Changes saved",
+    "retry": "Try again",
+    "menu": "Menu",
+    "close": "Close",
+    "home": "Instant Event home",
+    "back_to_login": "Back to sign in"
+  },
+  "landing": {
+    "title": "Every event deserves its own address",
+    "body": "Choose a template, fill in your programme and publish. Your seminar, training or forum gets a public website at an address people can remember.",
+    "cta": "Create an account",
+    "login": "Sign in",
+    "dashboard": "Open my dashboard",
+    "languages": "In Arabic, French and English, for organizations in Tunisia.",
+    "plaque": "Example of an event address"
+  },
+  "auth": {
+    "email": "Email address",
+    "password": "Password",
+    "full_name": "Full name",
+    "new_password": "New password",
+    "password_hint": "At least 10 characters",
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "no_account": "No account yet?",
+      "register": "Create an account",
+      "reset_done": "Your password is changed. Sign in with the new one.",
+      "verified": "Your address is confirmed. You can sign in.",
+      "resend": "Send the confirmation email again",
+      "resent": "If this address is waiting for confirmation, a new email is on its way."
+    },
+    "register": {
+      "title": "Create your account",
+      "submit": "Create my account",
+      "have_account": "Already have an account?",
+      "login": "Sign in",
+      "invited": "You are joining {organization}."
+    },
+    "check_email": {
+      "title": "Check your email",
+      "body": "We sent a message to {email}. Open the link in it to continue.",
+      "hint": "Nothing after a few minutes? Look in your spam folder."
+    },
+    "verify": {
+      "title": "Confirm your address",
+      "body": "One last step to activate your account.",
+      "submit": "Confirm my address"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "body": "Enter your address and we will send you a link to choose a new one.",
+      "submit": "Send the link",
+      "sent": "If an account uses {email}, a link is on its way. It works for 1 hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Change my password",
+      "body": "You will be signed out on all your devices."
+    },
+    "missing_token": "This link is incomplete. Open it again from the email.",
+    "invitation": {
+      "title": "Join {organization}",
+      "body": "You are invited as {role}.",
+      "accept": "Join the team",
+      "for": "This invitation is for {email}.",
+      "register": "Create an account",
+      "login": "I already have an account",
+      "wrong_account": "You are signed in as {email}, but this invitation is for another address.",
+      "switch": "Sign out and continue"
+    }
+  },
+  "nav": {
+    "overview": "Overview",
+    "team": "Team",
+    "settings": "Organization",
+    "account": "My account",
+    "logout": "Sign out",
+    "switch": "Switch organization",
+    "new_organization": "New organization",
+    "main": "Main menu"
+  },
+  "roles": {
+    "organization_admin": "Admin",
+    "event_manager": "Event manager",
+    "event_staff": "Event staff"
+  },
+  "role_descriptions": {
+    "organization_admin": "Manages the organization and its team.",
+    "event_manager": "Prepares events and follows registrations.",
+    "event_staff": "Welcomes participants on site."
+  },
+  "organization_types": {
+    "company": "Company",
+    "public_administration": "Public administration",
+    "association": "Association",
+    "training_center": "Training center",
+    "event_organizer": "Event organizer"
+  },
+  "organization": {
+    "create": {
+      "title": "Create your organization",
+      "body": "Your events and your team will belong to it. You can complete its profile later.",
+      "submit": "Create the organization"
+    },
+    "name": "Name",
+    "type": "Type",
+    "description": "Description",
+    "email": "Contact email",
+    "phone": "Phone",
+    "website": "Website",
+    "address_line": "Address",
+    "city": "City",
+    "postal_code": "Postal code",
+    "country": "Country",
+    "suspended": "This organization is suspended. You can view it, but not change it.",
+    "read_only": "Only admins can change this information.",
+    "settings": {
+      "title": "Organization",
+      "identity": "Identity",
+      "identity_body": "How your organization is presented on your event pages.",
+      "contact": "Contact",
+      "contact_body": "Where participants can reach you.",
+      "address": "Address"
+    },
+    "logo": {
+      "title": "Logo",
+      "body": "PNG, JPEG or WebP, 2 MB at most.",
+      "upload": "Choose an image",
+      "replace": "Replace",
+      "remove": "Remove",
+      "updated": "Logo updated",
+      "removed": "Logo removed",
+      "alt": "Logo of {name}"
+    },
+    "overview": {
+      "ready": "Get your organization ready",
+      "ready_body": "Participants will see this information on your event pages.",
+      "done": "Your organization profile is complete.",
+      "complete_description": "Describe your organization",
+      "complete_logo": "Add your logo",
+      "complete_contact": "Add a contact email",
+      "complete_address": "Add your address",
+      "complete_team": "Invite your team",
+      "item_done": "Done",
+      "your_role": "Your role"
+    }
+  },
+  "members": {
+    "title": "Team",
+    "body": "People who can work on the events of {organization}.",
+    "person": "Person",
+    "role": "Role",
+    "joined": "Joined",
+    "actions": "Actions",
+    "you": "You",
+    "invite": "Invite someone",
+    "invite_body": "They will receive an email with a link that works for 7 days.",
+    "send": "Send the invitation",
+    "sent": "Invitation sent to {email}",
+    "pending": "Pending invitations",
+    "expires": "Expires on {date}",
+    "expired": "Expired",
+    "resend": "Send again",
+    "revoke": "Cancel the invitation",
+    "revoked": "Invitation cancelled",
+    "change_role": "Role of {name}",
+    "role_changed": "{name} is now: {role}",
+    "remove": "Remove",
+    "remove_title": "Remove {name}?",
+    "remove_body": "They lose access to {organization} immediately.",
+    "removed": "{name} was removed",
+    "leave": "Leave the organization",
+    "leave_title": "Leave {organization}?",
+    "leave_body": "You will need a new invitation to come back.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}"
+  },
+  "account": {
+    "title": "My account",
+    "profile": "Profile",
+    "profile_body": "Your name is shown to your team.",
+    "password": "Password",
+    "password_body": "Changing it signs you out on your other devices.",
+    "current_password": "Current password",
+    "change_password": "Change my password",
+    "password_changed": "Password changed"
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "notblank": "Fill in this field.",
+    "email": "Enter an address such as name@example.tn.",
+    "min": "Use at least 10 characters.",
+    "too_short": "Use at least 2 characters.",
+    "max": "This text is too long.",
+    "phone": "Enter a number such as +216 71 123 456.",
+    "http_url": "Enter an address that starts with https://.",
+    "password_is_email": "Your password cannot be your email address.",
+    "wrong_password": "This is not your current password.",
+    "invalid": "Check this field."
+  },
+  "errors": {
+    "internal_error": "Something went wrong on our side. Try again in a moment.",
+    "network_error": "The connection failed. Check your network and try again.",
+    "service_unavailable": "The service is unavailable for the moment. Try again in a few minutes.",
+    "validation_failed": "Check the information you entered.",
+    "rate_limited": "Too many attempts. Wait a few minutes and try again.",
+    "unauthenticated": "Your session has ended. Sign in again.",
+    "forbidden": "Your role does not allow this.",
+    "not_found": "This item no longer exists.",
+    "invalid_credentials": "The email address or password is wrong.",
+    "email_not_verified": "Confirm your email address before signing in.",
+    "account_disabled": "This account is disabled. Contact support.",
+    "invalid_token": "This link has expired or was already used. Ask for a new one.",
+    "invalid_invitation": "This invitation has expired, was cancelled or was already used. Ask for a new one.",
+    "invitation_for_another_address": "This invitation was sent to another address.",
+    "email_taken": "An account already uses this address. Sign in instead.",
+    "last_admin": "An organization needs at least one admin. Give this role to someone else first.",
+    "already_member": "This person is already in the team.",
+    "already_invited": "This address already has a pending invitation.",
+    "organization_suspended": "This organization is suspended and cannot be changed.",
+    "unsupported_image": "Use a PNG, JPEG or WebP image.",
+    "image_too_large": "The image is too large. The limit is 2 MB and 4000 pixels per side."
+  },
+  "not_found": {
+    "title": "There is no door here",
+    "body": "This page does not exist, or you do not have access to it.",
+    "action": "Go to the dashboard"
+  },
+  "error_page": {
+    "title": "This page could not load"
+  }
+}

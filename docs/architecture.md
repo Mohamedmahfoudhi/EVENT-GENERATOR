@@ -1,0 +1,195 @@
+# Architecture
+
+Instant Event lets organizations in Tunisia publish event websites from templates and manage
+registrations, tickets and check-in. This document records the structure of the system and the
+decisions behind it. The data model is in [database.md](database.md) and the HTTP rules are in
+[api-conventions.md](api-conventions.md).
+
+## Scope of version 1
+
+| Phase | Content | Version 1 |
+|---|---|---|
+| 1 | Foundation: auth, users, organizations, roles, infrastructure | **Implemented** |
+| 2 | Events, lifecycle, slugs, public URLs | Next |
+| 3 | Template engine | Yes |
+| 4 | Free reservations | Yes |
+| 5 | Check-in, notifications, exports, statistics | Yes |
+| 6 | **Paid reservations** | **No, moved to the next version** |
+| 7 | SaaS subscriptions | Yes, see the note below |
+| 8 | Production readiness | Yes |
+
+Moving Phase 6 out has two consequences:
+
+- Ticket types are free only in version 1. Phase 4 should enforce a price of 0 in the database, and
+  the next version lifts that constraint in a migration.
+- **Decided:** in version 1 a Super Admin activates subscriptions by hand, for example after a bank
+  transfer. Online subscription payment arrives together with Phase 6.
+
+## Overview
+
+```mermaid
+flowchart LR
+    B[Browser] -->|HTML| W[Next.js]
+    B -->|/api/v1/*| W
+    W -->|proxied to| A[Go API]
+    A --> P[(PostgreSQL)]
+    A --> R[(Redis)]
+    A --> S[(S3 storage)]
+    A -->|enqueue| R
+    R -->|consume| K[Go worker]
+    K --> P
+    K -->|SMTP| M[Mail server]
+```
+
+The backend is a **modular monolith**: one Go module and one database, built into three small
+binaries.
+
+| Binary | Role |
+|---|---|
+| `cmd/api` | Serves the REST API |
+| `cmd/worker` | Runs Asynq jobs: emails and the daily purge of expired sessions and tokens |
+| `cmd/cli` | Runs migrations and creates Super Admins |
+
+The browser only talks to one origin. Next.js forwards `/api/*` to the Go API, so the session cookie
+is first-party and CORS is not needed. In production the edge proxy can route `/api/*` directly to
+Go without any code change.
+
+## Folder structure
+
+```
+backend/
+  cmd/{api,worker,cli}/       entry points
+  internal/
+    app/                      wiring: builds modules and the router
+    platform/                 technical code with no business rules
+      config database httpx identity logging mailer ratelimit security storage
+    modules/                  business modules
+      auth users organizations members rbac audit notifications admin
+    testutil/                 throwaway databases and fakes for tests
+  migrations/                 SQL migrations, embedded in the binaries
+  docs/                       generated OpenAPI document
+frontend/
+  src/app/                    routes only
+  src/features/               auth, organizations, members, account
+  src/components/ui/          reusable UI components
+  src/components/layout/      application shell
+  src/lib/                    API client, formatting, helpers
+  src/i18n/  messages/        locale handling and en, fr, ar translations
+  e2e/                        Playwright tests
+docs/                         this documentation
+```
+
+Later phases add modules next to the existing ones: `events` and `templates`, then `bookings`,
+`tickets`, `participants`, `checkin`, `reports` and `subscriptions`. `payments` comes with Phase 6.
+
+### Inside a module
+
+| File | Responsibility |
+|---|---|
+| `handler.go` | HTTP only: decode, call one service method, encode |
+| `service.go` | Business rules and transactions |
+| `repository.go` | SQL through GORM |
+| `model.go` | Database models |
+| `dto.go` | Request and response types, with validation tags |
+
+A module never queries another module's tables to change them. It calls the other module's service or
+repository. When two modules need each other, the consumer declares a small interface and
+`internal/app` connects them. For example, `organizations` declares `Memberships`, and `members`
+implements it.
+
+Transactions travel in `context.Context`. A service calls `tx.WithinTx(ctx, fn)` and every repository
+called inside `fn` joins that transaction, including the audit log.
+
+## Authentication
+
+**Decision: opaque server-side sessions in a cookie, not JWT.**
+
+- The cookie holds 256 random bits. PostgreSQL stores only their SHA-256 hash, so a database leak
+  does not expose usable sessions.
+- Logout, password change, password reset and account suspension take effect on the next request. A
+  JWT would stay valid until it expires, or need a denylist that amounts to a session store.
+- The cookie is `HttpOnly`, `SameSite=Lax` and, over HTTPS, `Secure` with the `__Host-` prefix.
+- A session ends after 7 days without activity, and after 30 days in all cases. Both are configurable.
+
+Other rules:
+
+- **Passwords** are hashed with Argon2id. The minimum length is 10 characters.
+- **Email verification** is required before the first login.
+- **Account discovery:** registration, resend and forgotten password give the same answer whether or
+  not the address exists. Login runs a hash comparison even for unknown addresses.
+- **One-time tokens** (verification, reset, invitation) are stored hashed, expire, and are consumed
+  atomically.
+- **CSRF:** state-changing requests from another origin are rejected with Go's
+  `http.CrossOriginProtection`, on top of `SameSite=Lax`.
+- **Rate limits** are kept in Redis. If Redis is down, authentication endpoints refuse requests, while
+  the general limit lets them through.
+
+### Before going to production
+
+These points belong to Phase 8, but the current code already depends on the first one:
+
+- **An edge proxy must set `X-Forwarded-For`** and be the only public entry point. Next.js forwards the
+  header it receives, so if it were exposed directly, a client could invent an address and escape the
+  limits per IP. The limits per account would still apply.
+- `TRUSTED_PROXIES` must list only the addresses of your own proxies.
+- A Content Security Policy is not set yet.
+
+## Authorization
+
+Access is decided per organization, in this order, on every request:
+
+1. The session identifies the user.
+2. The organization ID in the URL is only a claim. The API looks up the user's membership for it.
+   Without a membership the answer is `404`, so IDs cannot be probed.
+3. The role of that membership gives a set of permissions, and the route requires one of them.
+   A missing permission gives `403`.
+4. Repositories also filter by organization ID, so an ID from another tenant finds nothing.
+
+Suspended organizations become read-only.
+
+Handlers check **permissions**, never role names. The mapping lives in the database:
+
+| Permission | Organization Admin | Event Manager | Event Staff |
+|---|---|---|---|
+| `organization.view` | ✓ | ✓ | ✓ |
+| `organization.update` | ✓ | | |
+| `members.view` | ✓ | ✓ | |
+| `members.manage` | ✓ | | |
+
+Each phase adds its own permissions in its own migration. Phase 2 also adds event assignments, which
+limit Event Managers and Event Staff to the events assigned to them.
+
+**Super Admin** is a flag on the user, not an organization role. It opens `/api/v1/admin/*` only. A
+Super Admin does not silently get access to the contents of every organization. The flag can only be
+set from the CLI.
+
+**Participants** have no account in version 1.
+
+An organization always keeps at least one active admin. Role changes lock the organization row, so
+two admins cannot demote each other at the same time.
+
+## Other decisions
+
+| Decision | Reason |
+|---|---|
+| UUIDv7 primary keys | Not guessable in sequence, and ordered by time for good index locality |
+| Money will be stored as integer millimes | The dinar has three decimals, so floats and "cents" are both wrong |
+| Timestamps in UTC (`timestamptz`) | Each event will carry its own time zone for display |
+| Migrations with golang-migrate, no GORM `AutoMigrate` | Every schema change is reviewed SQL with a rollback |
+| Uploaded logos are decoded, resized and re-encoded as PNG | Removes metadata and any hidden payload. SVG is refused because it can carry scripts |
+| Files are served through the API | The bucket stays private and any S3-compatible provider works |
+| SeaweedFS for local storage | MinIO no longer publishes images on Docker Hub |
+| Locale in a cookie, not in the URL | Public event URLs must stay `/e/{slug}` |
+
+## Versions
+
+Exact versions are pinned in `backend/go.mod`, `frontend/package-lock.json` and
+`docker-compose.yml`.
+
+| Component | Version |
+|---|---|
+| Go / Gin / GORM | 1.26 / 1.12 / 1.31 |
+| Asynq / go-redis | 0.26 / 9.24 |
+| Next.js / React | 16.5 / 19.3 |
+| Tailwind CSS / TypeScript | 4.3 / 5 |
+| PostgreSQL / Redis | 18 / 8 |
