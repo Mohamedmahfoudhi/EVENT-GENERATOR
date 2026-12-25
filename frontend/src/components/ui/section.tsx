@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** A titled block of a settings page: explanation on one side, controls on the other. */
 export function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-12 gap-y-5 border-t border-line py-8 lg:grid-cols-[15rem_minmax(0,34rem)]">
+    <section className="grid gap-x-12 gap-y-5 border-t border-line py-8 first:border-t-0 first:pt-0 lg:grid-cols-[15rem_minmax(0,34rem)]">
       <div>
         <h2 className="text-lg">{title}</h2>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}

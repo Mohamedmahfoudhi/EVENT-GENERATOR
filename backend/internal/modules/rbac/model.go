@@ -23,6 +23,15 @@ const (
 	OrganizationUpdate Permission = "organization.update"
 	MembersView        Permission = "members.view"
 	MembersManage      Permission = "members.manage"
+
+	EventsView    Permission = "events.view"
+	EventsAll     Permission = "events.all" // without it, only assigned events are accessible
+	EventsCreate  Permission = "events.create"
+	EventsUpdate  Permission = "events.update"
+	EventsPublish Permission = "events.publish"
+	EventsSlug    Permission = "events.slug"
+	EventsDelete  Permission = "events.delete"
+	EventsAssign  Permission = "events.assign"
 )
 
 type Role struct {

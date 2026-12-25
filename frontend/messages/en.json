@@ -12,7 +12,13 @@
     "menu": "Menu",
     "close": "Close",
     "home": "Instant Event home",
-    "back_to_login": "Back to sign in"
+    "back_to_login": "Back to sign in",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "pagination": "Pages",
+    "back": "Back",
+    "continue": "Continue"
   },
   "landing": {
     "title": "Every event deserves its own address",
@@ -21,7 +27,8 @@
     "login": "Sign in",
     "dashboard": "Open my dashboard",
     "languages": "In Arabic, French and English, for organizations in Tunisia.",
-    "plaque": "Example of an event address"
+    "plaque": "Example of an event address",
+    "browse": "Browse events"
   },
   "auth": {
     "email": "Email address",
@@ -88,7 +95,8 @@
     "logout": "Sign out",
     "switch": "Switch organization",
     "new_organization": "New organization",
-    "main": "Main menu"
+    "main": "Main menu",
+    "events": "Events"
   },
   "roles": {
     "organization_admin": "Admin",
@@ -182,10 +190,7 @@
     "removed": "{name} was removed",
     "leave": "Leave the organization",
     "leave_title": "Leave {organization}?",
-    "leave_body": "You will need a new invitation to come back.",
-    "previous": "Previous",
-    "next": "Next",
-    "page": "Page {page} of {pages}"
+    "leave_body": "You will need a new invitation to come back."
   },
   "account": {
     "title": "My account",
@@ -208,7 +213,10 @@
     "http_url": "Enter an address that starts with https://.",
     "password_is_email": "Your password cannot be your email address.",
     "wrong_password": "This is not your current password.",
-    "invalid": "Check this field."
+    "invalid": "Check this field.",
+    "gtfield": "The end must be after the start.",
+    "future": "Choose a date in the future.",
+    "count": "Enter a whole number from 1 to 999999."
   },
   "errors": {
     "internal_error": "Something went wrong on our side. Try again in a moment.",
@@ -231,7 +239,14 @@
     "already_invited": "This address already has a pending invitation.",
     "organization_suspended": "This organization is suspended and cannot be changed.",
     "unsupported_image": "Use a PNG, JPEG or WebP image.",
-    "image_too_large": "The image is too large. The limit is 2 MB and 4000 pixels per side."
+    "image_too_large": "The image file or its dimensions are too large.",
+    "invalid_transition": "The status of this event has changed. Reload the page.",
+    "event_over": "This event is over or cancelled and cannot change.",
+    "event_not_draft": "Only a draft can be deleted. Cancel the event instead.",
+    "event_not_ready": "Some information is missing before publication.",
+    "slug_taken": "This address is already used.",
+    "unknown_image": "This image is no longer available. Upload it again.",
+    "unknown_member": "Someone in this list has left the team. Reload the page."
   },
   "not_found": {
     "title": "There is no door here",
@@ -240,5 +255,229 @@
   },
   "error_page": {
     "title": "This page could not load"
+  },
+  "image": {
+    "choose": "Choose an image",
+    "replace": "Replace",
+    "remove": "Remove the image",
+    "hint": "PNG, JPEG or WebP, 5 MB at most."
+  },
+  "event_status": {
+    "draft": "Draft",
+    "published": "Published",
+    "closed": "Registrations closed",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "changed": "The event is now: {status}"
+  },
+  "categories": {
+    "conference": "Conference",
+    "seminar": "Seminar",
+    "training": "Training",
+    "workshop": "Workshop",
+    "networking": "Networking",
+    "corporate": "Corporate event",
+    "public": "Public event",
+    "forum": "Forum or exhibition"
+  },
+  "venue_types": {
+    "in_person": "In person",
+    "online": "Online",
+    "hybrid": "In person and online"
+  },
+  "visibilities": {
+    "public": "Public: listed and found by search engines",
+    "unlisted": "Unlisted: only people with the link",
+    "private": "Private: only with the secret link"
+  },
+  "events": {
+    "title": "Events",
+    "create": "Create an event",
+    "create_body": "You start with a draft. Nothing is public until you publish it.",
+    "create_draft": "Create the draft",
+    "search": "Search by title",
+    "status": "Status",
+    "all_statuses": "All statuses",
+    "empty": "No events yet",
+    "empty_body": "Give it a title and a date to get its address. You can complete the rest afterwards.",
+    "empty_assigned": "Events appear here when an admin assigns them to you.",
+    "no_match": "No event matches your search",
+    "step": "Step {step} of {steps}",
+    "steps": {
+      "what": "What are you organizing?",
+      "when": "When and where?"
+    },
+    "title_hint": "The public address is made from it.",
+    "locale_hint": "You can add translations later."
+  },
+  "event_tabs": {
+    "label": "Event sections",
+    "home": "Overview",
+    "details": "Details",
+    "program": "Programme",
+    "team": "Team"
+  },
+  "event_actions": {
+    "preview": "Preview",
+    "publish": "Publish",
+    "more": "More actions",
+    "close": "Close registrations",
+    "close_title": "Close registrations?",
+    "close_body": "The page stays online, but nobody can register. You can reopen later.",
+    "reopen": "Reopen registrations",
+    "complete": "Mark as completed",
+    "complete_title": "Mark as completed?",
+    "complete_body": "The page stays online. The event cannot be edited or reopened.",
+    "cancel": "Cancel the event",
+    "cancel_title": "Cancel this event?",
+    "cancel_body": "The page will say that the event is cancelled. This cannot be undone.",
+    "delete": "Delete the draft",
+    "delete_title": "Delete this draft?",
+    "delete_body": "Its texts, programme and images are deleted. This cannot be undone.",
+    "deleted": "Draft deleted",
+    "keep": "Go back"
+  },
+  "event_home": {
+    "ready": "Everything needed is there. You can publish.",
+    "ready_no_right": "Everything needed is there. Someone allowed to publish can put it online.",
+    "missing": "Before you publish",
+    "missing_title": "Add a title",
+    "missing_ends_at": "Choose dates in the future",
+    "missing_venue_name": "Name the venue",
+    "missing_venue_city": "Add the city of the venue",
+    "missing_online_url": "Add the online link for participants"
+  },
+  "event": {
+    "title": "Title",
+    "summary": "Summary",
+    "summary_hint": "One or two sentences, shown under the title.",
+    "description": "Description",
+    "category": "Category",
+    "default_locale": "Main language",
+    "default_locale_hint": "Shown to visitors whose language is not available.",
+    "languages": "Languages of the event",
+    "add_language": "Add {language}",
+    "remove_language": "Remove {language}",
+    "seo": "Search engines and social networks",
+    "seo_title": "Title in search results",
+    "seo_title_hint": "Leave empty to use the title of the event.",
+    "seo_description": "Description in search results",
+    "seo_description_hint": "Leave empty to use the summary.",
+    "texts": "Texts",
+    "texts_body": "Write each language separately. Visitors see theirs when it exists.",
+    "presentation": "Presentation",
+    "cover": "Cover image",
+    "cover_hint": "Also used when the page is shared. PNG, JPEG or WebP, 5 MB at most.",
+    "dates": "Dates",
+    "starts_at": "Starts",
+    "ends_at": "Ends",
+    "time_zone": "Time zone",
+    "place": "Place",
+    "venue_type": "How people attend",
+    "venue_name": "Venue",
+    "venue_address": "Address",
+    "venue_city": "City",
+    "online_url": "Link to join online",
+    "online_url_hint": "Never shown on the public page. Only registered participants receive it.",
+    "access": "Access",
+    "visibility": "Who can see the page",
+    "capacity": "Maximum number of participants",
+    "capacity_hint": "Leave empty for no limit.",
+    "over": "This event is over or cancelled. Its content cannot change any more.",
+    "read_only": "You can view this event, but not change it."
+  },
+  "program": {
+    "speakers": "Speakers",
+    "sessions": "Agenda",
+    "sponsors": "Sponsors",
+    "add_speaker": "Add a speaker",
+    "add_session": "Add a session",
+    "add_sponsor": "Add a sponsor",
+    "no_speakers": "Add the people who will speak, then choose them in the agenda.",
+    "no_sessions": "Sessions are sorted by time automatically.",
+    "no_sponsors": "Their logos appear at the bottom of the page.",
+    "speaker_form": "Speaker",
+    "speaker_form_body": "Shown on the page of the event.",
+    "session_form": "Session",
+    "session_form_body": "Times use the time zone of the event.",
+    "sponsor_form": "Sponsor",
+    "sponsor_form_body": "Shown on the page of the event.",
+    "name": "Name",
+    "headline": "Role and organization",
+    "bio": "Biography",
+    "photo": "Photo",
+    "logo": "Logo",
+    "website": "Website",
+    "session_title": "Title",
+    "room": "Room",
+    "edit": "Edit",
+    "remove": "Remove",
+    "edit_item": "Edit {name}",
+    "remove_item": "Remove {name}",
+    "up": "Move {name} up",
+    "down": "Move {name} down"
+  },
+  "assignments": {
+    "title": "Who works on this event",
+    "body": "Admins always have access. Others only see the events you give them.",
+    "nobody": "Your team only has admins for now. Invite people from the Team page."
+  },
+  "address": {
+    "title": "Public address",
+    "label": "Public address of the event",
+    "not_live": "Reserved for your event. The page opens when you publish.",
+    "visibility_public": "Anyone can open it.",
+    "visibility_unlisted": "Anyone with this address can open it.",
+    "visibility_private": "Only the full link opens it. Copy or share it from here.",
+    "copy": "Copy",
+    "copied": "Address copied",
+    "copy_failed": "Your browser refused to copy. The address is {url}",
+    "share": "Share",
+    "open": "Open",
+    "edit": "Change the address",
+    "edit_body": "Links to the current address will keep working.",
+    "slug": "End of the address",
+    "slug_hint": "Lowercase letters without accents, digits and hyphens.",
+    "available": "This address is available.",
+    "reason_invalid": "Use 3 to 80 lowercase letters, digits and single hyphens.",
+    "reason_reserved": "This word is reserved by the platform.",
+    "reason_taken": "Another event uses or has used this address.",
+    "use": "Use {slug}",
+    "changed": "Address changed"
+  },
+  "site": {
+    "menu": "On this page",
+    "description": "About",
+    "agenda": "Programme",
+    "speakers": "Speakers",
+    "venue": "Venue",
+    "sponsors": "Sponsors",
+    "contact": "Organizer",
+    "date": "Date",
+    "place": "Place",
+    "online": "Online",
+    "also_online": "And online",
+    "online_body": "This event takes place online. Participants receive the link after they register.",
+    "hybrid_body": "You can also attend online. Participants receive the link after they register.",
+    "map": "Open the map",
+    "bio": "Biography",
+    "email": "Email",
+    "phone": "Phone",
+    "website": "Website",
+    "made_with": "Made with Instant Event",
+    "notice_cancelled": "This event is cancelled.",
+    "notice_closed": "Registrations are closed.",
+    "notice_completed": "This event is over.",
+    "preview": "Preview",
+    "preview_note": "Preview. Only your team can see this page."
+  },
+  "browse": {
+    "title": "Upcoming events",
+    "body": "Conferences, training and meetings open to the public.",
+    "search": "Search by title or city",
+    "all_categories": "All categories",
+    "submit": "Search",
+    "empty": "No upcoming events for the moment",
+    "no_match": "No event matches your search"
   }
 }

@@ -6,7 +6,10 @@ export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
   usePathname: () => "/",
-  useParams: () => ({ orgId: "org-1" }),
+  notFound: () => {
+    throw new Error("not found");
+  },
+  useParams: () => ({ orgId: "org-1", eventId: "e1" }),
 }));
 
 afterEach(() => {

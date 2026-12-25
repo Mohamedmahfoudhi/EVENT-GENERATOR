@@ -1,28 +1,22 @@
 package organizations
 
 import (
-	"errors"
-	"io"
-	"net/http"
-	"regexp"
-
 	"github.com/gin-gonic/gin"
 
 	"instantevent/internal/modules/rbac"
 	"instantevent/internal/platform/httpx"
 	"instantevent/internal/platform/identity"
-	"instantevent/internal/platform/storage"
+	"instantevent/internal/platform/images"
 )
 
 // LogoRoute is excluded from the global body limit because it applies its own.
 const LogoRoute = "/api/v1/organizations/:orgId/logo"
 
-type Handler struct {
-	service *Service
-	storage storage.Storage
-}
+const maxLogoBytes = 2 << 20
 
-func NewHandler(s *Service, st storage.Storage) *Handler { return &Handler{service: s, storage: st} }
+type Handler struct{ service *Service }
+
+func NewHandler(s *Service) *Handler { return &Handler{service: s} }
 
 // Register takes a signed-in group, and a group that also verified the membership.
 func (h *Handler) Register(private, org gin.IRoutes, g *rbac.Guard) {
@@ -31,10 +25,6 @@ func (h *Handler) Register(private, org gin.IRoutes, g *rbac.Guard) {
 	org.PUT("", g.Require(rbac.OrganizationUpdate), httpx.Handle(h.update))
 	org.PUT("/logo", g.Require(rbac.OrganizationUpdate), httpx.Handle(h.setLogo))
 	org.DELETE("/logo", g.Require(rbac.OrganizationUpdate), httpx.Handle(h.removeLogo))
-}
-
-func (h *Handler) RegisterPublic(r gin.IRoutes) {
-	r.GET("/files/*key", httpx.Handle(h.file))
 }
 
 // @Summary		Create an organization
@@ -96,7 +86,7 @@ func (h *Handler) update(c *gin.Context) error {
 }
 
 // @Summary		Upload the organization logo
-// @Description	PNG, JPEG or WebP, 2 MB at most. It is resized and stored as PNG.
+// @Description	PNG, JPEG or WebP, 2 MB at most. It is resized and encoded again.
 // @Tags			Organizations
 // @Security		Session
 // @Accept			multipart/form-data
@@ -108,21 +98,7 @@ func (h *Handler) update(c *gin.Context) error {
 // @Failure		415		{object}	httpx.ErrorBody
 // @Router			/organizations/{orgId}/logo [put]
 func (h *Handler) setLogo(c *gin.Context) error {
-	// Leave room for the multipart headers.
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, MaxLogoBytes+16<<10)
-	file, header, err := c.Request.FormFile("file")
-	if err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			return errLogoSize
-		}
-		return httpx.Invalid(httpx.FieldError{Field: "file", Code: "required"})
-	}
-	defer file.Close()
-	if header.Size > MaxLogoBytes {
-		return errLogoSize
-	}
-	data, err := io.ReadAll(file)
+	data, err := images.ReadUpload(c, maxLogoBytes)
 	if err != nil {
 		return err
 	}
@@ -146,32 +122,4 @@ func (h *Handler) removeLogo(c *gin.Context) error {
 		return err
 	}
 	return httpx.OK(c, NewResponse(org))
-}
-
-// Only logos are public. Any other key in the bucket stays unreachable.
-var publicKey = regexp.MustCompile(`^/(organizations/[0-9a-f-]{36}/logo/[0-9a-f-]{36}\.png)$`)
-
-// @Summary	Get a public file
-// @Tags		Files
-// @Produce	png
-// @Param		key	path		string	true	"File key"
-// @Success	200	{file}		file
-// @Failure	404	{object}	httpx.ErrorBody
-// @Router		/files/{key} [get]
-func (h *Handler) file(c *gin.Context) error {
-	m := publicKey.FindStringSubmatch(c.Param("key"))
-	if m == nil {
-		return httpx.ErrNotFound
-	}
-	obj, err := h.storage.Get(c.Request.Context(), m[1])
-	if errors.Is(err, storage.ErrNotFound) {
-		return httpx.ErrNotFound
-	}
-	if err != nil {
-		return err
-	}
-	defer obj.Body.Close()
-	c.Header("Cache-Control", "public, max-age=31536000, immutable")
-	c.DataFromReader(http.StatusOK, obj.Size, "image/png", obj.Body, nil)
-	return nil
 }

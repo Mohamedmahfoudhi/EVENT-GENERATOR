@@ -25,7 +25,10 @@ export function useSubmit<T extends FieldValues>(form: UseFormReturn<T>, action:
       await action(values);
     } catch (e) {
       const known = e instanceof ApiError ? e : new ApiError(0, "internal_error");
-      const fields = known.fields.filter((f) => f.field in values);
+      // "items[0].name" is written "items.0.name" by the form library.
+      const fields = known.fields
+        .map((f) => ({ ...f, field: f.field.replace(/\[(\w+)\]/g, ".$1") }))
+        .filter((f) => f.field.split(".")[0] in values);
       fields.forEach((f, i) => form.setError(f.field as Path<T>, { message: f.code }, { shouldFocus: i === 0 }));
       if (fields.length === 0) setError(known);
     }

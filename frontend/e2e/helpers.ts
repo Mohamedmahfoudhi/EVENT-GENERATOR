@@ -1,3 +1,4 @@
+import { deflateSync, crc32 } from "node:zlib";
 import { expect, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 
 const mailpit = `http://localhost:${process.env.MAILPIT_UI_PORT ?? 8025}`;
@@ -62,4 +63,23 @@ export async function createOrganization(page: Page, name: string) {
   await page.getByLabel("Type").selectOption("association");
   await page.getByRole("button", { name: "Create the organization" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+}
+
+/** A plain 64x64 PNG. */
+export function png() {
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const header = Buffer.from([0, 0, 0, 64, 0, 0, 0, 64, 8, 0, 0, 0, 0]);
+  return Buffer.concat([
+    Buffer.from("89504e470d0a1a0a", "hex"),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.alloc(65 * 64))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }

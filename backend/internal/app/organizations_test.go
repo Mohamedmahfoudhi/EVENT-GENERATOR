@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -76,6 +77,8 @@ func orgRoutes(org, memberID, invitationID string) []route {
 		{"POST", org + "/invitations/" + invitationID + "/resend", nil, rbac.MembersManage},
 		{"DELETE", org + "/invitations/" + invitationID, nil, rbac.MembersManage},
 		{"DELETE", org + "/membership", nil, ""},
+		{"GET", org + "/events", nil, rbac.EventsView},
+		{"POST", org + "/events", newEvent("Event"), rbac.EventsCreate},
 	}
 }
 
@@ -128,8 +131,8 @@ func TestTenantIsolation(t *testing.T) {
 
 func TestPermissionMatrix(t *testing.T) {
 	granted := map[rbac.RoleKey][]rbac.Permission{
-		rbac.EventManager: {rbac.OrganizationView, rbac.MembersView},
-		rbac.EventStaff:   {rbac.OrganizationView},
+		rbac.EventManager: {rbac.OrganizationView, rbac.MembersView, rbac.EventsView, rbac.EventsCreate},
+		rbac.EventStaff:   {rbac.OrganizationView, rbac.EventsView},
 	}
 	e := newEnv(t)
 	admin := e.user("admin@example.tn")
@@ -251,14 +254,14 @@ func TestConcurrentAdminsCannotBothLeave(t *testing.T) {
 	}
 }
 
-func (c *client) upload(path string, data []byte) response {
+func (c *client) upload(method, path string, data []byte) response {
 	c.e.t.Helper()
 	var body bytes.Buffer
 	w := multipart.NewWriter(&body)
 	part, _ := w.CreateFormFile("file", "logo.png")
 	_, _ = part.Write(data)
 	_ = w.Close()
-	req, _ := http.NewRequest("PUT", c.e.server.URL+"/api/v1"+path, &body)
+	req, _ := http.NewRequest(method, c.e.server.URL+"/api/v1"+path, &body)
 	req.Header.Set("Content-Type", w.FormDataContentType())
 	return c.send(req)
 }
@@ -270,24 +273,24 @@ func TestLogo(t *testing.T) {
 	var img bytes.Buffer
 	_ = png.Encode(&img, image.NewGray(image.Rect(0, 0, 900, 900)))
 
-	first := decode[organizations.Response](t, c.upload(org+"/logo", img.Bytes()))
-	second := decode[organizations.Response](t, c.upload(org+"/logo", img.Bytes()))
+	first := decode[organizations.Response](t, c.upload("PUT", org+"/logo", img.Bytes()))
+	second := decode[organizations.Response](t, c.upload("PUT", org+"/logo", img.Bytes()))
 	if first.LogoURL == "" || first.LogoURL == second.LogoURL || e.files.Len() != 1 {
 		t.Fatalf("urls %q %q, %d files", first.LogoURL, second.LogoURL, e.files.Len())
 	}
 	r := e.anonymous().do("GET", strings.TrimPrefix(second.LogoURL, "/api/v1"), nil)
-	if r.status != 200 || r.header.Get("Content-Type") != "image/png" || !strings.Contains(r.header.Get("Cache-Control"), "immutable") {
+	if r.status != 200 || r.header.Get("Content-Type") != "image/jpeg" || !strings.Contains(r.header.Get("Cache-Control"), "immutable") {
 		t.Errorf("logo: %d %v", r.status, r.header)
 	}
 	e.anonymous().want(404, "not_found", "GET", "/files/organizations/secret.txt", nil)
 	e.anonymous().want(404, "not_found", "GET", strings.TrimPrefix(first.LogoURL, "/api/v1"), nil)
-	if r := c.upload(org+"/logo", []byte("<svg/>")); r.status != 415 {
+	if r := c.upload("PUT", org+"/logo", []byte("<svg/>")); r.status != 415 {
 		t.Errorf("svg: %d %s", r.status, r.body)
 	}
-	if r := c.upload(org+"/logo", make([]byte, organizations.MaxLogoBytes+1)); r.status != 413 {
+	if r := c.upload("PUT", org+"/logo", make([]byte, 2<<20+1)); r.status != 413 {
 		t.Errorf("too large: %d %s", r.status, r.body)
 	}
-	if r := c.upload(org+"/logo", make([]byte, 3*organizations.MaxLogoBytes)); r.status != 413 {
+	if r := c.upload("PUT", org+"/logo", make([]byte, 6<<20)); r.status != 413 {
 		t.Errorf("far too large: %d %s", r.status, r.body)
 	}
 	c.want(200, "", "DELETE", org+"/logo", nil)
@@ -362,7 +365,7 @@ func TestPaginationAndRoles(t *testing.T) {
 		t.Errorf("got %+v", page)
 	}
 	roles := decode[[]rbac.RoleResponse](t, c.want(200, "", "GET", "/roles", nil))
-	if len(roles) != 3 || roles[0].Key != rbac.OrganizationAdmin || len(roles[0].Permissions) != 4 {
+	if len(roles) != 3 || roles[0].Key != rbac.OrganizationAdmin || !slices.Contains(roles[0].Permissions, rbac.MembersManage) {
 		t.Errorf("got %+v", roles)
 	}
 }

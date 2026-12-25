@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, ChevronsUpDown, LayoutDashboard, LogOut, Menu as MenuIcon, Plus, UserRound, Users, X } from "lucide-react";
+import { Building2, CalendarDays, Check, ChevronsUpDown, LayoutDashboard, LogOut, Menu as MenuIcon, Plus, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -29,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const links = current
     ? [
         { href: base, label: t("nav.overview"), icon: LayoutDashboard, show: true },
+        { href: `${base}/events`, label: t("nav.events"), icon: CalendarDays, show: can(current, "events.view") },
         { href: `${base}/members`, label: t("nav.team"), icon: Users, show: can(current, "members.view") },
         { href: `${base}/settings`, label: t("nav.settings"), icon: Building2, show: true },
       ].filter((l) => l.show)
@@ -62,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {current && <OrganizationSwitcher currentId={current.organization_id} />}
         <nav aria-label={t("nav.main")} className="grid gap-1">
           {links.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href;
+            const active = pathname === href || (href !== base && pathname.startsWith(`${href}/`));
             return (
               <Link
                 key={href}

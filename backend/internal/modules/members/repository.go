@@ -9,6 +9,7 @@ import (
 	"gorm.io/gorm/clause"
 
 	"instantevent/internal/modules/auth"
+	"instantevent/internal/modules/files"
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
 	"instantevent/internal/modules/users"
@@ -71,7 +72,7 @@ func (r *Repository) ForUser(ctx context.Context, userID uuid.UUID) ([]auth.Memb
 	for _, row := range rows {
 		if len(list) == 0 || list[len(list)-1].OrganizationID != row.OrganizationID {
 			list = append(list, auth.Membership{OrganizationID: row.OrganizationID, Name: row.Name,
-				LogoURL: organizations.LogoURL(row.LogoKey), Status: row.Status, Role: row.Role})
+				LogoURL: files.URL(row.LogoKey), Status: row.Status, Role: row.Role})
 		}
 		last := &list[len(list)-1]
 		last.Permissions = append(last.Permissions, row.PermissionKey)

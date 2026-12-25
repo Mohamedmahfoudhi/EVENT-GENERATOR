@@ -13,7 +13,12 @@ export default async function Home() {
     <div className="flex min-h-dvh flex-col overflow-hidden bg-wall">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
         <Logo />
-        <LanguageSelect />
+        <div className="flex items-center gap-4">
+          <Link href="/events" className="text-sm font-medium text-door hover:underline">
+            {t("browse")}
+          </Link>
+          <LanguageSelect />
+        </div>
       </header>
       <main className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 sm:px-8 lg:grid-cols-[1fr_30rem]">
         <div className="self-center pt-6 lg:pb-24">

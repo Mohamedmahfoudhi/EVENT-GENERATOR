@@ -4,6 +4,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"instantevent/internal/modules/files"
 )
 
 type CreateRequest struct {
@@ -46,6 +48,6 @@ func NewResponse(o Organization) Response {
 	return Response{
 		ID: o.ID, Name: o.Name, Type: o.Type, Description: o.Description, Email: o.Email, Phone: o.Phone,
 		Website: o.Website, AddressLine: o.AddressLine, City: o.City, PostalCode: o.PostalCode,
-		Country: o.Country, LogoURL: LogoURL(o.LogoKey), Status: o.Status, CreatedAt: o.CreatedAt,
+		Country: o.Country, LogoURL: files.URL(o.LogoKey), Status: o.Status, CreatedAt: o.CreatedAt,
 	}
 }

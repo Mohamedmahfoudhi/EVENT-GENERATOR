@@ -12,7 +12,10 @@ const reem = Reem_Kufi({ subsets: ["latin", "latin-ext", "arabic"], variable: "-
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
-  return { title: { default: t("title"), template: `%s | ${t("title")}` }, description: t("description") };
+  return {
+    metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
+    title: { default: t("title"), template: `%s | ${t("title")}` }, description: t("description"),
+  };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

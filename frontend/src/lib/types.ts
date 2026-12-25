@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 export type Role = "organization_admin" | "event_manager" | "event_staff";
 export const roles: Role[] = ["organization_admin", "event_manager", "event_staff"];
 
@@ -5,7 +7,15 @@ export type Permission =
   | "organization.view"
   | "organization.update"
   | "members.view"
-  | "members.manage";
+  | "members.manage"
+  | "events.view"
+  | "events.all"
+  | "events.create"
+  | "events.update"
+  | "events.publish"
+  | "events.slug"
+  | "events.delete"
+  | "events.assign";
 
 export const organizationTypes = [
   "company",
@@ -20,7 +30,7 @@ export type User = {
   id: string;
   email: string;
   full_name: string;
-  locale: "en" | "fr" | "ar";
+  locale: Locale;
   is_super_admin: boolean;
 };
 
@@ -78,3 +88,134 @@ export type InvitationPreview = {
 };
 
 export type Page<T> = { data: T[]; meta: { page: number; per_page: number; total: number } };
+
+/** A text in several languages. */
+export type Text = Partial<Record<Locale, string>>;
+
+export type Image = { id: string; url: string };
+
+export const eventStatuses = ["draft", "published", "closed", "completed", "cancelled"] as const;
+export type EventStatus = (typeof eventStatuses)[number];
+
+export const categories = [
+  "conference",
+  "seminar",
+  "training",
+  "workshop",
+  "networking",
+  "corporate",
+  "public",
+  "forum",
+] as const;
+export type Category = (typeof categories)[number];
+
+export const visibilities = ["public", "unlisted", "private"] as const;
+export type Visibility = (typeof visibilities)[number];
+
+export const venueTypes = ["in_person", "online", "hybrid"] as const;
+export type VenueType = (typeof venueTypes)[number];
+
+export type EventText = {
+  title: string;
+  summary: string;
+  description: string;
+  seo_title: string;
+  seo_description: string;
+};
+
+export type Event = {
+  id: string;
+  organization_id: string;
+  slug: string;
+  public_url: string;
+  status: EventStatus;
+  visibility: Visibility;
+  category: Category;
+  default_locale: Locale;
+  translations: Partial<Record<Locale, EventText>>;
+  venue_type: VenueType;
+  venue_name: string;
+  venue_address: string;
+  venue_city: string;
+  online_url: string;
+  starts_at: string;
+  ends_at: string;
+  time_zone: string;
+  capacity: number | null;
+  cover: Image | null;
+  published_at: string | null;
+  created_at: string;
+  missing: { field: string; code: string }[];
+};
+
+export type Speaker = { name: string; headline: Text; bio: Text; photo: Image | null };
+export type Session = {
+  starts_at: string;
+  ends_at: string;
+  title: Text;
+  description: Text;
+  room: string;
+  speakers: number[];
+};
+export type Sponsor = { name: string; website: string; logo: Image | null };
+export type Program = { speakers: Speaker[]; sessions: Session[]; sponsors: Sponsor[] };
+
+export type Assignee = { member_id: string; full_name: string; email: string; role: Role };
+
+export type PublicSummary = Pick<
+  Event,
+  | "slug"
+  | "status"
+  | "category"
+  | "default_locale"
+  | "translations"
+  | "venue_type"
+  | "venue_name"
+  | "venue_address"
+  | "venue_city"
+  | "starts_at"
+  | "ends_at"
+  | "time_zone"
+  | "cover"
+>;
+
+export type Organizer = { name: string; description: string; email: string; phone: string; website: string; logo_url: string };
+
+/** Everything the public website of an event shows. */
+export type PublicEvent = PublicSummary & { indexable: boolean; organizer: Organizer; program: Program };
+
+export const sectionTypes = [
+  "header",
+  "hero",
+  "description",
+  "agenda",
+  "speakers",
+  "venue",
+  "sponsors",
+  "contact",
+  "footer",
+] as const;
+export type SectionType = (typeof sectionTypes)[number];
+
+export type PageSection = {
+  type: SectionType;
+  visible: boolean;
+  variant: string;
+  title: Text;
+  text: Text;
+  image_id: string | null;
+};
+
+export type PageTheme = {
+  primary: string;
+  accent: string;
+  background: string;
+  text: string;
+  font: "kufi" | "readex" | "amiri" | "cairo";
+  radius: "none" | "small" | "large";
+};
+
+/** The design of an event page. It is data only: the renderer decides how to draw it. */
+export type PageConfig = { theme: PageTheme; layout: "stacked" | "columns"; sections: PageSection[] };
+
+export type SiteData = PublicEvent & { page: PageConfig; images: Record<string, Image> };

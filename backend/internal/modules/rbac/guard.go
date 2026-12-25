@@ -41,22 +41,32 @@ func (g *Guard) Membership() gin.HandlerFunc {
 			httpx.Fail(c, err)
 			return
 		}
-		access, err := g.resolver.ResolveAccess(ctx, orgID, p.UserID)
-		if errors.Is(err, database.ErrNotFound) {
-			err = httpx.ErrNotFound
-		}
+		access, err := g.Resolve(ctx, orgID, p.UserID, c.Request.Method)
 		if err != nil {
 			httpx.Fail(c, err)
 			return
 		}
-		if access.Suspended && c.Request.Method != http.MethodGet {
-			httpx.Fail(c, httpx.Forbidden("organization_suspended", "This organization is suspended and read-only."))
-			return
-		}
-		c.Set(accessKey, access)
+		SetAccess(c, access)
 		c.Next()
 	}
 }
+
+// Resolve verifies a membership. Suspended organizations are read-only.
+func (g *Guard) Resolve(ctx context.Context, orgID, userID uuid.UUID, method string) (Access, error) {
+	access, err := g.resolver.ResolveAccess(ctx, orgID, userID)
+	if errors.Is(err, database.ErrNotFound) {
+		return access, httpx.ErrNotFound
+	}
+	if err != nil {
+		return access, err
+	}
+	if access.Suspended && method != http.MethodGet {
+		return access, httpx.Forbidden("organization_suspended", "This organization is suspended and read-only.")
+	}
+	return access, nil
+}
+
+func SetAccess(c *gin.Context, a Access) { c.Set(accessKey, a) }
 
 // Require refuses members whose role lacks the permission.
 func (g *Guard) Require(p Permission) gin.HandlerFunc {

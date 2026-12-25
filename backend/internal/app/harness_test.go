@@ -18,6 +18,7 @@ import (
 	"gorm.io/gorm"
 
 	"instantevent/internal/app"
+	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/members"
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
@@ -43,6 +44,7 @@ type env struct {
 	files  *testutil.MemoryStorage
 	server *httptest.Server
 	router *gin.Engine
+	events *events.Service
 }
 
 func newEnv(t *testing.T) *env { return newEnvWith(t, testutil.Redis(t)) }
@@ -60,7 +62,7 @@ func newEnvWith(t *testing.T, rdb *redis.Client) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.router = a.Router
+	e.router, e.events = a.Router, a.Events
 	e.server = httptest.NewServer(a.Router)
 	t.Cleanup(e.server.Close)
 	return e

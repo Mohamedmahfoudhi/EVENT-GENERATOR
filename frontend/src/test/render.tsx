@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { vi } from "vitest";
 import { Providers } from "@/components/layout/providers";
 import { SessionProvider } from "@/components/layout/session";
-import type { Me, Membership } from "@/lib/types";
+import { EventContext } from "@/features/events/api";
+import type { Event, Me, Membership } from "@/lib/types";
 import messages from "../../messages/en.json";
 
 export const me = (membership: Partial<Membership> = {}): Me => ({
@@ -16,7 +17,20 @@ export const me = (membership: Partial<Membership> = {}): Me => ({
       logo_url: "",
       status: "active",
       role: "organization_admin",
-      permissions: ["organization.view", "organization.update", "members.view", "members.manage"],
+      permissions: [
+        "organization.view",
+        "organization.update",
+        "members.view",
+        "members.manage",
+        "events.view",
+        "events.all",
+        "events.create",
+        "events.update",
+        "events.publish",
+        "events.slug",
+        "events.delete",
+        "events.assign",
+      ],
       ...membership,
     },
   ],
@@ -31,6 +45,38 @@ export function renderApp(ui: ReactNode, session: Me = me()) {
     </NextIntlClientProvider>,
   );
 }
+
+export const testEvent = (event: Partial<Event> = {}): Event => ({
+  id: "e1",
+  organization_id: "org-1",
+  slug: "ai-conference",
+  public_url: "http://localhost:3100/e/ai-conference",
+  status: "draft",
+  visibility: "public",
+  category: "conference",
+  default_locale: "fr",
+  translations: {
+    fr: { title: "Conférence IA", summary: "", description: "", seo_title: "", seo_description: "" },
+    ar: { title: "مؤتمر الذكاء", summary: "", description: "", seo_title: "", seo_description: "" },
+  },
+  venue_type: "in_person",
+  venue_name: "Cité de la culture",
+  venue_address: "",
+  venue_city: "Tunis",
+  online_url: "",
+  starts_at: "2027-03-10T08:00:00Z",
+  ends_at: "2027-03-10T16:00:00Z",
+  time_zone: "Africa/Tunis",
+  capacity: null,
+  cover: null,
+  published_at: null,
+  created_at: "2026-12-01T08:00:00Z",
+  missing: [],
+  ...event,
+});
+
+export const renderEvent = (ui: ReactNode, event: Partial<Event> = {}, session?: Me) =>
+  renderApp(<EventContext value={testEvent(event)}>{ui}</EventContext>, session);
 
 type Reply = { status?: number; body?: unknown };
 

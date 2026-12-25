@@ -30,11 +30,3 @@ type Organization struct {
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }
-
-// LogoURL returns the public path of a stored logo, or an empty string.
-func LogoURL(key string) string {
-	if key == "" {
-		return ""
-	}
-	return "/api/v1/files/" + key
-}

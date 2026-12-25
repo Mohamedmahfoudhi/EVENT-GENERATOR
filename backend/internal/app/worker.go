@@ -10,16 +10,34 @@ import (
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 
+	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/auth"
+	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/notifications"
+	"instantevent/internal/modules/organizations"
 	"instantevent/internal/platform/config"
+	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/mailer"
+	"instantevent/internal/platform/storage"
 )
 
-const taskPurge = "maintenance:purge_expired"
+const (
+	taskPurge          = "maintenance:purge_expired"
+	taskCompleteEvents = "events:complete_ended"
+)
+
+// WorkerDeps are the external resources of the worker.
+type WorkerDeps struct {
+	Config  config.Config
+	Log     *slog.Logger
+	DB      *gorm.DB
+	Redis   redis.UniversalClient
+	Storage storage.Storage
+}
 
 // RunWorker processes background jobs until the context ends.
-func RunWorker(ctx context.Context, cfg config.Config, log *slog.Logger, db *gorm.DB, rdb redis.UniversalClient) error {
+func RunWorker(ctx context.Context, d WorkerDeps) error {
+	cfg, log, db, rdb := d.Config, d.Log, d.DB, d.Redis
 	renderer, err := notifications.NewRenderer(cfg.AppURL)
 	if err != nil {
 		return err
@@ -28,15 +46,26 @@ func RunWorker(ctx context.Context, cfg config.Config, log *slog.Logger, db *gor
 	if err != nil {
 		return err
 	}
-	repo := auth.NewRepository(db)
+	repo, eventRepo := auth.NewRepository(db), events.NewRepository(db)
+	eventService := events.NewService(events.Deps{Repo: eventRepo, Orgs: organizations.NewRepository(db),
+		Tx: database.NewTxManager(db), Audit: audit.NewRecorder(db), Storage: d.Storage, AppURL: cfg.AppURL})
 
 	mux := asynq.NewServeMux()
 	mux.Handle(notifications.TaskSendEmail, notifications.NewEmailHandler(renderer, smtp))
 	mux.HandleFunc(taskPurge, func(ctx context.Context, _ *asynq.Task) error {
 		now := time.Now().UTC()
 		n, err := repo.Purge(ctx, now, now.Add(-cfg.Session.IdleTTL))
-		if err == nil {
-			log.InfoContext(ctx, "expired sessions and tokens purged", "rows", n)
+		if err != nil {
+			return err
+		}
+		images, err := eventService.PurgeUnusedImages(ctx)
+		log.InfoContext(ctx, "expired data purged", "sessions_and_tokens", n, "images", images)
+		return err
+	})
+	mux.HandleFunc(taskCompleteEvents, func(ctx context.Context, _ *asynq.Task) error {
+		n, err := eventRepo.CompleteEnded(ctx, time.Now().UTC())
+		if n > 0 {
+			log.InfoContext(ctx, "ended events completed", "events", n)
 		}
 		return err
 	})
@@ -49,9 +78,17 @@ func RunWorker(ctx context.Context, cfg config.Config, log *slog.Logger, db *gor
 		}),
 	})
 	scheduler := asynq.NewSchedulerFromRedisClient(rdb, &asynq.SchedulerOpts{Location: time.UTC, LogLevel: asynq.WarnLevel})
-	// Unique keeps the job single when several workers run.
-	if _, err := scheduler.Register("0 2 * * *", asynq.NewTask(taskPurge, nil), asynq.Unique(time.Hour)); err != nil {
-		return fmt.Errorf("schedule purge: %w", err)
+	// Unique keeps each job single when several workers run.
+	for _, job := range []struct {
+		cron, task string
+		unique     time.Duration
+	}{
+		{"0 2 * * *", taskPurge, time.Hour},
+		{"*/5 * * * *", taskCompleteEvents, 4 * time.Minute},
+	} {
+		if _, err := scheduler.Register(job.cron, asynq.NewTask(job.task, nil), asynq.Unique(job.unique)); err != nil {
+			return fmt.Errorf("schedule %s: %w", job.task, err)
+		}
 	}
 
 	if err := server.Start(mux); err != nil {

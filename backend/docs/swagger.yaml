@@ -137,6 +137,450 @@ definitions:
     required:
     - token
     type: object
+  events.AssigneeResponse:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      member_id:
+        type: string
+      role:
+        type: string
+    type: object
+  events.AssignmentsRequest:
+    properties:
+      member_ids:
+        items:
+          type: string
+        maxItems: 200
+        type: array
+        uniqueItems: true
+    type: object
+  events.CreateRequest:
+    properties:
+      category:
+        enum:
+        - seminar
+        - conference
+        - training
+        - workshop
+        - networking
+        - corporate
+        - public
+        - forum
+        type: string
+      default_locale:
+        enum:
+        - en
+        - fr
+        - ar
+        type: string
+      ends_at:
+        type: string
+      starts_at:
+        type: string
+      time_zone:
+        type: string
+      title:
+        maxLength: 160
+        type: string
+      venue_type:
+        enum:
+        - in_person
+        - online
+        - hybrid
+        type: string
+    required:
+    - category
+    - default_locale
+    - ends_at
+    - starts_at
+    - time_zone
+    - title
+    - venue_type
+    type: object
+  events.ImageResponse:
+    properties:
+      id:
+        type: string
+      url:
+        type: string
+    type: object
+  events.OrganizerResponse:
+    properties:
+      description:
+        type: string
+      email:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+      website:
+        type: string
+    type: object
+  events.ProgramRequest:
+    properties:
+      sessions:
+        items:
+          $ref: '#/definitions/events.SessionInput'
+        maxItems: 200
+        type: array
+      speakers:
+        items:
+          $ref: '#/definitions/events.SpeakerInput'
+        maxItems: 100
+        type: array
+      sponsors:
+        items:
+          $ref: '#/definitions/events.SponsorInput'
+        maxItems: 100
+        type: array
+    type: object
+  events.ProgramResponse:
+    properties:
+      sessions:
+        items:
+          $ref: '#/definitions/events.SessionResponse'
+        type: array
+      speakers:
+        items:
+          $ref: '#/definitions/events.SpeakerResponse'
+        type: array
+      sponsors:
+        items:
+          $ref: '#/definitions/events.SponsorResponse'
+        type: array
+    type: object
+  events.PublicSummary:
+    properties:
+      category:
+        type: string
+      cover:
+        $ref: '#/definitions/events.ImageResponse'
+      default_locale:
+        type: string
+      ends_at:
+        type: string
+      slug:
+        type: string
+      starts_at:
+        type: string
+      status:
+        $ref: '#/definitions/events.Status'
+      time_zone:
+        type: string
+      translations:
+        additionalProperties:
+          $ref: '#/definitions/events.Translation'
+        type: object
+      venue_address:
+        type: string
+      venue_city:
+        type: string
+      venue_name:
+        type: string
+      venue_type:
+        type: string
+    type: object
+  events.PublicURLResponse:
+    properties:
+      reachable:
+        type: boolean
+      slug:
+        type: string
+      url:
+        type: string
+    type: object
+  events.Response:
+    properties:
+      capacity:
+        type: integer
+      category:
+        type: string
+      cover:
+        $ref: '#/definitions/events.ImageResponse'
+      created_at:
+        type: string
+      default_locale:
+        type: string
+      ends_at:
+        type: string
+      id:
+        type: string
+      online_url:
+        type: string
+      organization_id:
+        type: string
+      public_url:
+        type: string
+      published_at:
+        type: string
+      slug:
+        type: string
+      starts_at:
+        type: string
+      status:
+        $ref: '#/definitions/events.Status'
+      time_zone:
+        type: string
+      translations:
+        additionalProperties:
+          $ref: '#/definitions/events.Translation'
+        type: object
+      venue_address:
+        type: string
+      venue_city:
+        type: string
+      venue_name:
+        type: string
+      venue_type:
+        type: string
+      visibility:
+        type: string
+    type: object
+  events.SessionInput:
+    properties:
+      description:
+        $ref: '#/definitions/i18n.Text'
+      ends_at:
+        type: string
+      room:
+        maxLength: 100
+        type: string
+      speakers:
+        items:
+          type: integer
+        maxItems: 20
+        type: array
+        uniqueItems: true
+      starts_at:
+        type: string
+      title:
+        $ref: '#/definitions/i18n.Text'
+    required:
+    - ends_at
+    - starts_at
+    - title
+    type: object
+  events.SessionResponse:
+    properties:
+      description:
+        $ref: '#/definitions/i18n.Text'
+      ends_at:
+        type: string
+      room:
+        type: string
+      speakers:
+        items:
+          type: integer
+        type: array
+      starts_at:
+        type: string
+      title:
+        $ref: '#/definitions/i18n.Text'
+    type: object
+  events.SlugCheckResponse:
+    properties:
+      available:
+        type: boolean
+      reason:
+        description: Reason is "invalid", "reserved" or "taken".
+        type: string
+      slug:
+        type: string
+      suggestion:
+        type: string
+    type: object
+  events.SlugRequest:
+    properties:
+      slug:
+        maxLength: 80
+        type: string
+    required:
+    - slug
+    type: object
+  events.SpeakerInput:
+    properties:
+      bio:
+        $ref: '#/definitions/i18n.Text'
+      headline:
+        $ref: '#/definitions/i18n.Text'
+      name:
+        maxLength: 120
+        type: string
+      photo_id:
+        type: string
+    required:
+    - name
+    type: object
+  events.SpeakerResponse:
+    properties:
+      bio:
+        $ref: '#/definitions/i18n.Text'
+      headline:
+        $ref: '#/definitions/i18n.Text'
+      name:
+        type: string
+      photo:
+        $ref: '#/definitions/events.ImageResponse'
+    type: object
+  events.SponsorInput:
+    properties:
+      logo_id:
+        type: string
+      name:
+        maxLength: 120
+        type: string
+      website:
+        maxLength: 300
+        type: string
+    required:
+    - name
+    type: object
+  events.SponsorResponse:
+    properties:
+      logo:
+        $ref: '#/definitions/events.ImageResponse'
+      name:
+        type: string
+      website:
+        type: string
+    type: object
+  events.Status:
+    enum:
+    - draft
+    - published
+    - closed
+    - completed
+    - cancelled
+    type: string
+    x-enum-comments:
+      Closed: still visible, registrations are over
+    x-enum-descriptions:
+    - ""
+    - ""
+    - still visible, registrations are over
+    - ""
+    - ""
+    x-enum-varnames:
+    - Draft
+    - Published
+    - Closed
+    - Completed
+    - Cancelled
+  events.StatusRequest:
+    properties:
+      status:
+        allOf:
+        - $ref: '#/definitions/events.Status'
+        enum:
+        - published
+        - closed
+        - completed
+        - cancelled
+    required:
+    - status
+    type: object
+  events.Translation:
+    properties:
+      description:
+        maxLength: 10000
+        type: string
+      seo_description:
+        maxLength: 170
+        type: string
+      seo_title:
+        maxLength: 70
+        type: string
+      summary:
+        maxLength: 300
+        type: string
+      title:
+        maxLength: 160
+        type: string
+    required:
+    - title
+    type: object
+  events.UpdateRequest:
+    properties:
+      capacity:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      category:
+        enum:
+        - seminar
+        - conference
+        - training
+        - workshop
+        - networking
+        - corporate
+        - public
+        - forum
+        type: string
+      cover_image_id:
+        type: string
+      default_locale:
+        enum:
+        - en
+        - fr
+        - ar
+        type: string
+      ends_at:
+        type: string
+      online_url:
+        maxLength: 500
+        type: string
+      starts_at:
+        type: string
+      time_zone:
+        type: string
+      translations:
+        additionalProperties:
+          $ref: '#/definitions/events.Translation'
+        type: object
+      venue_address:
+        maxLength: 200
+        type: string
+      venue_city:
+        maxLength: 100
+        type: string
+      venue_name:
+        maxLength: 160
+        type: string
+      venue_type:
+        enum:
+        - in_person
+        - online
+        - hybrid
+        type: string
+      visibility:
+        enum:
+        - public
+        - unlisted
+        - private
+        type: string
+    required:
+    - category
+    - default_locale
+    - ends_at
+    - starts_at
+    - time_zone
+    - translations
+    - venue_type
+    - visibility
+    type: object
+  httpx.Data-array_events_AssigneeResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/events.AssigneeResponse'
+        type: array
+    type: object
   httpx.Data-array_members_InvitationResponse:
     properties:
       data:
@@ -160,6 +604,31 @@ definitions:
     properties:
       data:
         $ref: '#/definitions/auth.RegisterResponse'
+    type: object
+  httpx.Data-events_ImageResponse:
+    properties:
+      data:
+        $ref: '#/definitions/events.ImageResponse'
+    type: object
+  httpx.Data-events_ProgramResponse:
+    properties:
+      data:
+        $ref: '#/definitions/events.ProgramResponse'
+    type: object
+  httpx.Data-events_PublicURLResponse:
+    properties:
+      data:
+        $ref: '#/definitions/events.PublicURLResponse'
+    type: object
+  httpx.Data-events_Response:
+    properties:
+      data:
+        $ref: '#/definitions/events.Response'
+    type: object
+  httpx.Data-events_SlugCheckResponse:
+    properties:
+      data:
+        $ref: '#/definitions/events.SlugCheckResponse'
     type: object
   httpx.Data-members_AcceptResponse:
     properties:
@@ -190,6 +659,11 @@ definitions:
     properties:
       data:
         $ref: '#/definitions/users.Response'
+    type: object
+  httpx.Data-website_Response:
+    properties:
+      data:
+        $ref: '#/definitions/website.Response'
     type: object
   httpx.ErrorBody:
     properties:
@@ -227,6 +701,24 @@ definitions:
       total:
         type: integer
     type: object
+  httpx.Page-events_PublicSummary:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/events.PublicSummary'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.Page-events_Response:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/events.Response'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
   httpx.Page-members_MemberResponse:
     properties:
       data:
@@ -253,6 +745,10 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    type: object
+  i18n.Text:
+    additionalProperties:
+      type: string
     type: object
   members.AcceptResponse:
     properties:
@@ -432,12 +928,43 @@ definitions:
     - organization.update
     - members.view
     - members.manage
+    - events.view
+    - events.all
+    - events.create
+    - events.update
+    - events.publish
+    - events.slug
+    - events.delete
+    - events.assign
     type: string
+    x-enum-comments:
+      EventsAll: without it, only assigned events are accessible
+    x-enum-descriptions:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - without it, only assigned events are accessible
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
     x-enum-varnames:
     - OrganizationView
     - OrganizationUpdate
     - MembersView
     - MembersManage
+    - EventsView
+    - EventsAll
+    - EventsCreate
+    - EventsUpdate
+    - EventsPublish
+    - EventsSlug
+    - EventsDelete
+    - EventsAssign
   rbac.RoleKey:
     enum:
     - organization_admin
@@ -490,6 +1017,43 @@ definitions:
     required:
     - full_name
     - locale
+    type: object
+  website.Response:
+    properties:
+      category:
+        type: string
+      cover:
+        $ref: '#/definitions/events.ImageResponse'
+      default_locale:
+        type: string
+      ends_at:
+        type: string
+      indexable:
+        type: boolean
+      organizer:
+        $ref: '#/definitions/events.OrganizerResponse'
+      program:
+        $ref: '#/definitions/events.ProgramResponse'
+      slug:
+        type: string
+      starts_at:
+        type: string
+      status:
+        $ref: '#/definitions/events.Status'
+      time_zone:
+        type: string
+      translations:
+        additionalProperties:
+          $ref: '#/definitions/events.Translation'
+        type: object
+      venue_address:
+        type: string
+      venue_city:
+        type: string
+      venue_name:
+        type: string
+      venue_type:
+        type: string
     type: object
 info:
   contact: {}
@@ -785,6 +1349,369 @@ paths:
       summary: Confirm an email address
       tags:
       - Auth
+  /events/{eventId}:
+    delete:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Delete a draft
+      tags:
+      - Events
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Get an event
+      tags:
+      - Events
+    put:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Event
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/events.UpdateRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace the event details
+      tags:
+      - Events
+  /events/{eventId}/assignments:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_events_AssigneeResponse'
+      security:
+      - Session: []
+      summary: List who works on the event
+      tags:
+      - Events
+    put:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Members
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/events.AssignmentsRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_events_AssigneeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Choose who works on the event
+      tags:
+      - Events
+  /events/{eventId}/images:
+    post:
+      consumes:
+      - multipart/form-data
+      description: PNG, JPEG or WebP, 5 MB at most. Images that stay unused are deleted
+        after a day.
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Image
+        in: formData
+        name: file
+        required: true
+        type: file
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-events_ImageResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Upload an image for the event
+      tags:
+      - Events
+  /events/{eventId}/preview:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-website_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Preview the event page before publication
+      tags:
+      - Events
+  /events/{eventId}/program:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_ProgramResponse'
+      security:
+      - Session: []
+      summary: Get the speakers, agenda and sponsors
+      tags:
+      - Events
+    put:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Program
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/events.ProgramRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_ProgramResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace the speakers, agenda and sponsors
+      tags:
+      - Events
+  /events/{eventId}/public-url:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_PublicURLResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Get the public address of an event
+      tags:
+      - Events
+  /events/{eventId}/slug:
+    patch:
+      description: The previous address redirects to the new one.
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Slug
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/events.SlugRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Change the public address
+      tags:
+      - Events
+  /events/{eventId}/slug-check:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Slug
+        in: query
+        name: slug
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_SlugCheckResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Check whether an address is available
+      tags:
+      - Events
+  /events/{eventId}/status:
+    patch:
+      description: Publishing answers event_not_ready with the missing fields when
+        the event is incomplete.
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/events.StatusRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-events_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Publish, close, reopen, complete or cancel an event
+      tags:
+      - Events
   /files/{key}:
     get:
       parameters:
@@ -795,6 +1722,7 @@ paths:
         type: string
       produces:
       - image/png
+      - image/jpeg
       responses:
         "200":
           description: OK
@@ -804,7 +1732,7 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/httpx.ErrorBody'
-      summary: Get a public file
+      summary: Get a public picture
       tags:
       - Files
   /invitations/accept:
@@ -941,6 +1869,78 @@ paths:
       summary: Replace the organization profile
       tags:
       - Organizations
+  /organizations/{orgId}/events:
+    get:
+      description: Members without access to every event only see the ones assigned
+        to them.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Status
+        in: query
+        name: status
+        type: string
+      - description: Search in titles
+        in: query
+        name: q
+        type: string
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Page size, 100 at most
+        in: query
+        name: per_page
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Page-events_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List events
+      tags:
+      - Events
+    post:
+      description: The public address is generated from the title.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Event
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/events.CreateRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-events_Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Create a draft event
+      tags:
+      - Events
   /organizations/{orgId}/invitations:
     get:
       parameters:
@@ -1086,7 +2086,7 @@ paths:
     put:
       consumes:
       - multipart/form-data
-      description: PNG, JPEG or WebP, 2 MB at most. It is resized and stored as PNG.
+      description: PNG, JPEG or WebP, 2 MB at most. It is resized and encoded again.
       parameters:
       - description: Organization ID
         in: path
@@ -1247,6 +2247,59 @@ paths:
       summary: Leave the organization
       tags:
       - Members
+  /public/events:
+    get:
+      parameters:
+      - description: Search in titles and cities
+        in: query
+        name: q
+        type: string
+      - description: Category
+        in: query
+        name: category
+        type: string
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Page size, 100 at most
+        in: query
+        name: per_page
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Page-events_PublicSummary'
+      summary: Browse upcoming public events
+      tags:
+      - Public
+  /public/events/{slug}:
+    get:
+      description: 'An old address works too: the answer then contains the current
+        slug, to redirect to.'
+      parameters:
+      - description: Slug
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: Access key of a private event
+        in: query
+        name: key
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-website_Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Get a public event page
+      tags:
+      - Public
   /roles:
     get:
       responses:

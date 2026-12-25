@@ -18,11 +18,14 @@ import (
 	"instantevent/internal/modules/admin"
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/auth"
+	"instantevent/internal/modules/events"
+	"instantevent/internal/modules/files"
 	"instantevent/internal/modules/members"
 	"instantevent/internal/modules/notifications"
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
 	"instantevent/internal/modules/users"
+	"instantevent/internal/modules/website"
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
@@ -51,7 +54,7 @@ type Deps struct {
 
 type App struct {
 	Router *gin.Engine
-	Auth   *auth.Service
+	Events *events.Service
 }
 
 func New(d Deps) (*App, error) {
@@ -91,16 +94,22 @@ func New(d Deps) (*App, error) {
 	})
 
 	authHandler := auth.NewHandler(authService, d.Config.SecureCookies())
-	orgHandler := organizations.NewHandler(orgService, d.Storage)
+	orgHandler := organizations.NewHandler(orgService)
 	memberHandler := members.NewHandler(memberService)
 	guard := rbac.NewGuard(memberRepo)
+	eventService := events.NewService(events.Deps{Repo: events.NewRepository(d.DB), Orgs: orgRepo, Tx: tx, Audit: recorder,
+		Storage: d.Storage, AppURL: d.Config.AppURL})
+	eventHandler := events.NewHandler(eventService, guard)
+	websiteHandler := website.NewHandler(eventService)
 
 	api := r.Group("/api/v1", httpx.SecurityHeaders(), crossOrigin,
 		httpx.RateLimit(limiter, generalLimit, false),
 		httpx.BodyLimit(maxJSONBody, func(c *gin.Context) bool {
-			return c.FullPath() == organizations.LogoRoute && c.Request.Method == http.MethodPut
+			return c.FullPath() == organizations.LogoRoute || c.FullPath() == events.ImagesRoute // uploads
 		}))
-	orgHandler.RegisterPublic(api)
+	files.NewHandler(d.Storage).Register(api)
+	eventHandler.RegisterPublic(api)
+	websiteHandler.RegisterPublic(api)
 
 	public := api.Group("", httpx.RateLimit(limiter, authLimit, true))
 	authHandler.RegisterPublic(public)
@@ -114,11 +123,14 @@ func New(d Deps) (*App, error) {
 	org := private.Group("/organizations/:orgId", guard.Membership())
 	orgHandler.Register(private, org, guard)
 	memberHandler.Register(private, org, guard)
+	event := private.Group("/events/:eventId", eventHandler.Access())
+	eventHandler.Register(org, event)
+	websiteHandler.Register(event, guard)
 
 	admin.NewHandler(&admin.Service{Orgs: orgService, OrgRepo: orgRepo, Users: userRepo, Sessions: authService,
 		Tx: tx, Audit: recorder}).Register(private.Group("/admin", auth.RequireSuperAdmin))
 
-	return &App{Router: r, Auth: authService}, nil
+	return &App{Router: r, Events: eventService}, nil
 }
 
 // readiness checks the dependencies without which no request can succeed.

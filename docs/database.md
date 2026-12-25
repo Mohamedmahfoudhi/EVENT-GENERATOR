@@ -2,7 +2,7 @@
 
 PostgreSQL 18. The schema only changes through the SQL files in `backend/migrations`.
 
-- **Phase 1** tables exist today.
+- **Phase 1** and **Phase 2** tables exist today.
 - **Planned** tables show the intended design. Each one is finalized and migrated in its own phase.
 
 ## Phase 1
@@ -105,17 +105,72 @@ erDiagram
     }
 ```
 
-## Planned
+## Phase 2: events
 
 ```mermaid
 erDiagram
     organizations ||--o{ events : owns
-    organizations ||--o{ subscriptions : holds
-    subscription_plans ||--o{ subscriptions : defines
-    events ||--o{ event_translations : "is translated in"
-    events ||--o{ event_slugs : "was reachable at"
+    events ||--|{ event_translations : "is written in"
+    events ||--|{ event_slugs : "is or was reachable at"
     events ||--o{ event_assignments : "is staffed by"
     organization_members ||--o{ event_assignments : receives
+    events ||--o{ event_images : uses
+    events ||--o{ event_speakers : presents
+    events ||--o{ event_sessions : schedules
+    events ||--o{ event_sponsors : thanks
+    event_sessions ||--o{ event_session_speakers : has
+    event_speakers ||--o{ event_session_speakers : "speaks in"
+
+    events {
+        uuid id PK
+        uuid organization_id FK
+        text slug UK "format checked by the database"
+        text status "draft, published, closed, completed, cancelled"
+        text visibility "public, unlisted, private"
+        text access_key "opens a private page"
+        text category
+        text default_locale
+        text venue_type "in_person, online, hybrid"
+        timestamptz starts_at
+        timestamptz ends_at "after starts_at"
+        text time_zone
+        int capacity "empty: no limit"
+        uuid cover_image_id FK
+        timestamptz published_at
+    }
+    event_translations {
+        uuid event_id PK, FK
+        text locale PK
+        text title
+        text summary
+        text description
+        text seo_title
+        text seo_description
+    }
+    event_slugs {
+        text slug PK "current and old slugs"
+        uuid event_id FK
+    }
+    event_images {
+        uuid id PK
+        uuid event_id FK
+        text key UK
+        bigint size_bytes
+    }
+    event_sessions {
+        uuid id PK
+        int position
+        jsonb title "one text per language"
+        text room
+    }
+```
+
+## Planned
+
+```mermaid
+erDiagram
+    organizations ||--o{ subscriptions : holds
+    subscription_plans ||--o{ subscriptions : defines
     events ||--|| event_pages : "is rendered with"
     templates ||--o{ event_pages : "is the base of"
     events ||--o{ ticket_types : offers
@@ -128,33 +183,6 @@ erDiagram
     bookings ||--o{ payments : "is paid by"
     organizations ||--o{ notifications : triggers
 
-    events {
-        uuid id PK
-        uuid organization_id FK
-        text slug UK
-        text status "draft, published, closed, completed, cancelled"
-        text visibility
-        timestamptz starts_at
-        timestamptz ends_at
-        text time_zone
-        int capacity
-    }
-    event_translations {
-        uuid event_id PK, FK
-        text locale PK
-        text title
-        text description
-        text seo_title
-        text seo_description
-    }
-    event_slugs {
-        text slug PK "old slugs, for redirects"
-        uuid event_id FK
-    }
-    event_assignments {
-        uuid event_id PK, FK
-        uuid member_id PK, FK
-    }
     templates {
         uuid id PK
         text key UK
@@ -244,7 +272,6 @@ Points already settled for later phases:
 - **Overselling:** one conditional `UPDATE` reserves stock
   (`reserved + n <= quantity`) inside the booking transaction, backed by a `CHECK` constraint.
 - **Double check-in:** the unique constraint on `check_ins.ticket_id` decides, not application code.
-- **Slugs:** current and old slugs must not collide, so both are checked when a slug is assigned.
 - **`payments`** is created with Phase 6. SaaS subscription payments will use a separate table, so the
   two financial flows never mix.
 

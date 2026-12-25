@@ -12,7 +12,13 @@
     "menu": "Menu",
     "close": "Fermer",
     "home": "Accueil Instant Event",
-    "back_to_login": "Retour à la connexion"
+    "back_to_login": "Retour à la connexion",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {page} sur {pages}",
+    "pagination": "Pages",
+    "back": "Retour",
+    "continue": "Continuer"
   },
   "landing": {
     "title": "Chaque événement mérite sa propre adresse",
@@ -21,7 +27,8 @@
     "login": "Se connecter",
     "dashboard": "Ouvrir mon tableau de bord",
     "languages": "En arabe, en français et en anglais, pour les organisations en Tunisie.",
-    "plaque": "Exemple d'adresse d'événement"
+    "plaque": "Exemple d'adresse d'événement",
+    "browse": "Voir les événements"
   },
   "auth": {
     "email": "Adresse e-mail",
@@ -88,7 +95,8 @@
     "logout": "Se déconnecter",
     "switch": "Changer d'organisation",
     "new_organization": "Nouvelle organisation",
-    "main": "Menu principal"
+    "main": "Menu principal",
+    "events": "Événements"
   },
   "roles": {
     "organization_admin": "Administrateur",
@@ -182,10 +190,7 @@
     "removed": "{name} ne fait plus partie de l'équipe",
     "leave": "Quitter l'organisation",
     "leave_title": "Quitter {organization} ?",
-    "leave_body": "Il vous faudra une nouvelle invitation pour revenir.",
-    "previous": "Précédent",
-    "next": "Suivant",
-    "page": "Page {page} sur {pages}"
+    "leave_body": "Il vous faudra une nouvelle invitation pour revenir."
   },
   "account": {
     "title": "Mon compte",
@@ -208,7 +213,10 @@
     "http_url": "Saisissez une adresse qui commence par https://.",
     "password_is_email": "Votre mot de passe ne peut pas être votre adresse e-mail.",
     "wrong_password": "Ce n'est pas votre mot de passe actuel.",
-    "invalid": "Vérifiez ce champ."
+    "invalid": "Vérifiez ce champ.",
+    "gtfield": "La fin doit être après le début.",
+    "future": "Choisissez une date à venir.",
+    "count": "Saisissez un nombre entier de 1 à 999999."
   },
   "errors": {
     "internal_error": "Un problème est survenu de notre côté. Réessayez dans un instant.",
@@ -231,7 +239,14 @@
     "already_invited": "Cette adresse a déjà une invitation en attente.",
     "organization_suspended": "Cette organisation est suspendue et ne peut pas être modifiée.",
     "unsupported_image": "Utilisez une image PNG, JPEG ou WebP.",
-    "image_too_large": "L'image est trop grande. La limite est de 2 Mo et 4000 pixels par côté."
+    "image_too_large": "Le fichier ou les dimensions de l'image sont trop grands.",
+    "invalid_transition": "L'état de cet événement a changé. Rechargez la page.",
+    "event_over": "Cet événement est terminé ou annulé et ne peut plus changer.",
+    "event_not_draft": "Seul un brouillon peut être supprimé. Annulez plutôt l'événement.",
+    "event_not_ready": "Il manque des informations avant la publication.",
+    "slug_taken": "Cette adresse est déjà utilisée.",
+    "unknown_image": "Cette image n'est plus disponible. Envoyez-la à nouveau.",
+    "unknown_member": "Une personne de la liste a quitté l'équipe. Rechargez la page."
   },
   "not_found": {
     "title": "Il n'y a pas de porte ici",
@@ -240,5 +255,229 @@
   },
   "error_page": {
     "title": "Cette page n'a pas pu se charger"
+  },
+  "image": {
+    "choose": "Choisir une image",
+    "replace": "Remplacer",
+    "remove": "Retirer l'image",
+    "hint": "PNG, JPEG ou WebP, 5 Mo maximum."
+  },
+  "event_status": {
+    "draft": "Brouillon",
+    "published": "Publié",
+    "closed": "Inscriptions closes",
+    "completed": "Terminé",
+    "cancelled": "Annulé",
+    "changed": "Nouvel état : {status}"
+  },
+  "categories": {
+    "conference": "Conférence",
+    "seminar": "Séminaire",
+    "training": "Formation",
+    "workshop": "Atelier",
+    "networking": "Rencontre professionnelle",
+    "corporate": "Événement d'entreprise",
+    "public": "Événement public",
+    "forum": "Forum ou salon"
+  },
+  "venue_types": {
+    "in_person": "Sur place",
+    "online": "En ligne",
+    "hybrid": "Sur place et en ligne"
+  },
+  "visibilities": {
+    "public": "Public : listé et trouvé par les moteurs de recherche",
+    "unlisted": "Non listé : seulement avec le lien",
+    "private": "Privé : seulement avec le lien secret"
+  },
+  "events": {
+    "title": "Événements",
+    "create": "Créer un événement",
+    "create_body": "Vous commencez par un brouillon. Rien n'est public avant la publication.",
+    "create_draft": "Créer le brouillon",
+    "search": "Rechercher un titre",
+    "status": "État",
+    "all_statuses": "Tous les états",
+    "empty": "Aucun événement pour l'instant",
+    "empty_body": "Donnez un titre et une date pour obtenir son adresse. Vous compléterez le reste ensuite.",
+    "empty_assigned": "Les événements apparaissent ici quand un administrateur vous les confie.",
+    "no_match": "Aucun événement ne correspond à la recherche",
+    "step": "Étape {step} sur {steps}",
+    "steps": {
+      "what": "Qu'organisez-vous ?",
+      "when": "Quand et où ?"
+    },
+    "title_hint": "L'adresse publique est créée à partir du titre.",
+    "locale_hint": "Vous pourrez ajouter des traductions plus tard."
+  },
+  "event_tabs": {
+    "label": "Rubriques de l'événement",
+    "home": "Vue d'ensemble",
+    "details": "Informations",
+    "program": "Programme",
+    "team": "Équipe"
+  },
+  "event_actions": {
+    "preview": "Aperçu",
+    "publish": "Publier",
+    "more": "Autres actions",
+    "close": "Clore les inscriptions",
+    "close_title": "Clore les inscriptions ?",
+    "close_body": "La page reste en ligne, mais personne ne peut s'inscrire. Vous pourrez rouvrir plus tard.",
+    "reopen": "Rouvrir les inscriptions",
+    "complete": "Marquer comme terminé",
+    "complete_title": "Marquer comme terminé ?",
+    "complete_body": "La page reste en ligne. L'événement ne pourra plus être modifié ni rouvert.",
+    "cancel": "Annuler l'événement",
+    "cancel_title": "Annuler cet événement ?",
+    "cancel_body": "La page indiquera que l'événement est annulé. Cette action est définitive.",
+    "delete": "Supprimer le brouillon",
+    "delete_title": "Supprimer ce brouillon ?",
+    "delete_body": "Ses textes, son programme et ses images seront supprimés définitivement.",
+    "deleted": "Brouillon supprimé",
+    "keep": "Revenir"
+  },
+  "event_home": {
+    "ready": "Tout est prêt. Vous pouvez publier.",
+    "ready_no_right": "Tout est prêt. Une personne autorisée peut publier.",
+    "missing": "Avant de publier",
+    "missing_title": "Ajouter un titre",
+    "missing_ends_at": "Choisir des dates à venir",
+    "missing_venue_name": "Indiquer le lieu",
+    "missing_venue_city": "Ajouter la ville",
+    "missing_online_url": "Ajouter le lien en ligne pour les participants"
+  },
+  "event": {
+    "title": "Titre",
+    "summary": "Résumé",
+    "summary_hint": "Une ou deux phrases, affichées sous le titre.",
+    "description": "Description",
+    "category": "Catégorie",
+    "default_locale": "Langue principale",
+    "default_locale_hint": "Affichée aux visiteurs dont la langue n'est pas disponible.",
+    "languages": "Langues de l'événement",
+    "add_language": "Ajouter {language}",
+    "remove_language": "Retirer {language}",
+    "seo": "Moteurs de recherche et réseaux sociaux",
+    "seo_title": "Titre dans les résultats",
+    "seo_title_hint": "Laissez vide pour utiliser le titre de l'événement.",
+    "seo_description": "Description dans les résultats",
+    "seo_description_hint": "Laissez vide pour utiliser le résumé.",
+    "texts": "Textes",
+    "texts_body": "Rédigez chaque langue séparément. Les visiteurs voient la leur si elle existe.",
+    "presentation": "Présentation",
+    "cover": "Image de couverture",
+    "cover_hint": "Utilisée aussi lors des partages. PNG, JPEG ou WebP, 5 Mo maximum.",
+    "dates": "Dates",
+    "starts_at": "Début",
+    "ends_at": "Fin",
+    "time_zone": "Fuseau horaire",
+    "place": "Lieu",
+    "venue_type": "Mode de participation",
+    "venue_name": "Nom du lieu",
+    "venue_address": "Adresse",
+    "venue_city": "Ville",
+    "online_url": "Lien de participation en ligne",
+    "online_url_hint": "Jamais affiché sur la page publique. Seuls les inscrits le reçoivent.",
+    "access": "Accès",
+    "visibility": "Qui peut voir la page",
+    "capacity": "Nombre maximum de participants",
+    "capacity_hint": "Laissez vide pour ne pas limiter.",
+    "over": "Cet événement est terminé ou annulé. Son contenu ne peut plus changer.",
+    "read_only": "Vous pouvez consulter cet événement, mais pas le modifier."
+  },
+  "program": {
+    "speakers": "Intervenants",
+    "sessions": "Déroulé",
+    "sponsors": "Partenaires",
+    "add_speaker": "Ajouter un intervenant",
+    "add_session": "Ajouter une séance",
+    "add_sponsor": "Ajouter un partenaire",
+    "no_speakers": "Ajoutez les personnes qui interviendront, puis choisissez-les dans le déroulé.",
+    "no_sessions": "Les séances sont triées par horaire automatiquement.",
+    "no_sponsors": "Leurs logos apparaissent en bas de la page.",
+    "speaker_form": "Intervenant",
+    "speaker_form_body": "Affiché sur la page de l'événement.",
+    "session_form": "Séance",
+    "session_form_body": "Les horaires suivent le fuseau de l'événement.",
+    "sponsor_form": "Partenaire",
+    "sponsor_form_body": "Affiché sur la page de l'événement.",
+    "name": "Nom",
+    "headline": "Fonction et organisation",
+    "bio": "Biographie",
+    "photo": "Photo",
+    "logo": "Logo",
+    "website": "Site web",
+    "session_title": "Titre",
+    "room": "Salle",
+    "edit": "Modifier",
+    "remove": "Retirer",
+    "edit_item": "Modifier {name}",
+    "remove_item": "Retirer {name}",
+    "up": "Monter {name}",
+    "down": "Descendre {name}"
+  },
+  "assignments": {
+    "title": "Qui travaille sur cet événement",
+    "body": "Les administrateurs ont toujours accès. Les autres ne voient que les événements que vous leur confiez.",
+    "nobody": "Votre équipe ne compte que des administrateurs. Invitez des personnes depuis la page Équipe."
+  },
+  "address": {
+    "title": "Adresse publique",
+    "label": "Adresse publique de l'événement",
+    "not_live": "Réservée à votre événement. La page ouvrira à la publication.",
+    "visibility_public": "Tout le monde peut l'ouvrir.",
+    "visibility_unlisted": "Toute personne ayant cette adresse peut l'ouvrir.",
+    "visibility_private": "Seul le lien complet l'ouvre. Copiez-le ou partagez-le ici.",
+    "copy": "Copier",
+    "copied": "Adresse copiée",
+    "copy_failed": "Votre navigateur a refusé la copie. L’adresse est {url}",
+    "share": "Partager",
+    "open": "Ouvrir",
+    "edit": "Changer l'adresse",
+    "edit_body": "Les liens vers l'adresse actuelle continueront de fonctionner.",
+    "slug": "Fin de l'adresse",
+    "slug_hint": "Lettres minuscules sans accent, chiffres et tirets.",
+    "available": "Cette adresse est disponible.",
+    "reason_invalid": "Utilisez 3 à 80 lettres minuscules, chiffres et tirets simples.",
+    "reason_reserved": "Ce mot est réservé par la plateforme.",
+    "reason_taken": "Un autre événement utilise ou a utilisé cette adresse.",
+    "use": "Utiliser {slug}",
+    "changed": "Adresse changée"
+  },
+  "site": {
+    "menu": "Sur cette page",
+    "description": "À propos",
+    "agenda": "Programme",
+    "speakers": "Intervenants",
+    "venue": "Lieu",
+    "sponsors": "Partenaires",
+    "contact": "Organisateur",
+    "date": "Date",
+    "place": "Lieu",
+    "online": "En ligne",
+    "also_online": "Et en ligne",
+    "online_body": "Cet événement a lieu en ligne. Les participants reçoivent le lien après leur inscription.",
+    "hybrid_body": "Vous pouvez aussi participer en ligne. Les participants reçoivent le lien après leur inscription.",
+    "map": "Ouvrir la carte",
+    "bio": "Biographie",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "website": "Site web",
+    "made_with": "Créé avec Instant Event",
+    "notice_cancelled": "Cet événement est annulé.",
+    "notice_closed": "Les inscriptions sont closes.",
+    "notice_completed": "Cet événement est terminé.",
+    "preview": "Aperçu",
+    "preview_note": "Aperçu. Seule votre équipe voit cette page."
+  },
+  "browse": {
+    "title": "Événements à venir",
+    "body": "Conférences, formations et rencontres ouvertes au public.",
+    "search": "Rechercher un titre ou une ville",
+    "all_categories": "Toutes les catégories",
+    "submit": "Rechercher",
+    "empty": "Aucun événement à venir pour le moment",
+    "no_match": "Aucun événement ne correspond à la recherche"
   }
 }

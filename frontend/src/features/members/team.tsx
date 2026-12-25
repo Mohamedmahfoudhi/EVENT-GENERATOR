@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { can, useSession } from "@/components/layout/session";
@@ -9,14 +9,16 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { control } from "@/components/ui/field";
+import { Pagination } from "@/components/ui/pagination";
 import { PageHeader } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMembership } from "@/features/organizations/api";
 import { request } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { useFormat } from "@/i18n/use-format";
 import { useErrorMessage } from "@/lib/form";
 import { roles, type Member, type Role } from "@/lib/types";
-import { pageSize, useInvitations, useMembers, useTeamMutation } from "./api";
+import { useInvitations, useMembers, useTeamMutation } from "./api";
 import { InviteDialog } from "./invite-dialog";
 
 export function Team() {
@@ -42,7 +44,7 @@ export function Team() {
 function MemberTable({ orgId, manage, organization }: { orgId: string; manage: boolean; organization: string }) {
   const t = useTranslations("members");
   const roleName = useTranslations("roles");
-  const format = useFormatter();
+  const format = useFormat();
   const message = useErrorMessage();
   const router = useRouter();
   const { user } = useSession();
@@ -65,7 +67,6 @@ function MemberTable({ orgId, manage, organization }: { orgId: string; manage: b
   if (members.isError) return <Alert tone="danger">{message(members.error)}</Alert>;
   if (!members.data) return <Skeleton className="h-64" />;
   const { data, meta } = members.data;
-  const pages = Math.max(1, Math.ceil(meta.total / pageSize));
   const isSelf = leaving?.user_id === user.id;
 
   return (
@@ -139,17 +140,7 @@ function MemberTable({ orgId, manage, organization }: { orgId: string; manage: b
           </tbody>
         </table>
       </div>
-      {pages > 1 && (
-        <div className="mt-4 flex items-center gap-3 text-sm text-muted">
-          <Button variant="secondary" size="sm" disabled={page === 1} onClick={() => setPage(page - 1)}>
-            {t("previous")}
-          </Button>
-          {t("page", { page, pages })}
-          <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-            {t("next")}
-          </Button>
-        </div>
-      )}
+      <Pagination meta={meta} onPage={setPage} />
       <ConfirmDialog
         open={!!leaving}
         onOpenChange={(open) => !open && setLeaving(null)}
@@ -183,7 +174,7 @@ function MemberTable({ orgId, manage, organization }: { orgId: string; manage: b
 function PendingInvitations({ orgId }: { orgId: string }) {
   const t = useTranslations("members");
   const roleName = useTranslations("roles");
-  const format = useFormatter();
+  const format = useFormat();
   const message = useErrorMessage();
   const invitations = useInvitations(orgId, true);
   const act = useTeamMutation(orgId, ({ id, resend }: { id: string; resend: boolean }) =>

@@ -15,6 +15,7 @@ import (
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/logging"
+	"instantevent/internal/platform/storage"
 )
 
 func main() {
@@ -43,5 +44,9 @@ func run(ctx context.Context) error {
 	}
 	rdb := redis.NewClient(opts)
 	defer rdb.Close()
-	return app.RunWorker(ctx, cfg, log, db, rdb)
+	files, err := storage.NewS3(cfg.Storage)
+	if err != nil {
+		return err
+	}
+	return app.RunWorker(ctx, app.WorkerDeps{Config: cfg, Log: log, DB: db, Redis: rdb, Storage: files})
 }

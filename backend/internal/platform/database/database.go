@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -85,4 +86,9 @@ func NewID() uuid.UUID { return uuid.Must(uuid.NewV7()) }
 // Paginate applies a limit and offset.
 func Paginate(page, perPage int) func(*gorm.DB) *gorm.DB {
 	return func(db *gorm.DB) *gorm.DB { return db.Offset((page - 1) * perPage).Limit(perPage) }
+}
+
+// Contains builds an ILIKE pattern that matches the text literally.
+func Contains(text string) string {
+	return "%" + strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(strings.TrimSpace(text)) + "%"
 }

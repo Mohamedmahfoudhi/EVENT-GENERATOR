@@ -1,25 +1,5 @@
-import { deflateSync, crc32 } from "node:zlib";
 import { expect, test } from "@playwright/test";
-import { createOrganization, emailLink, newEmail, password, register, signIn, visitor } from "./helpers";
-
-/** A plain 64x64 PNG. */
-function png() {
-  const chunk = (type: string, data: Buffer) => {
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const out = Buffer.alloc(body.length + 8);
-    out.writeUInt32BE(data.length, 0);
-    body.copy(out, 4);
-    out.writeUInt32BE(crc32(body), body.length + 4);
-    return out;
-  };
-  const header = Buffer.from([0, 0, 0, 64, 0, 0, 0, 64, 8, 0, 0, 0, 0]);
-  return Buffer.concat([
-    Buffer.from("89504e470d0a1a0a", "hex"),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.alloc(65 * 64))),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
+import { createOrganization, emailLink, newEmail, password, png, register, signIn, visitor } from "./helpers";
 
 test("an organization is created and its team joins by invitation", async ({ request, browser }) => {
   const page = await visitor(browser);

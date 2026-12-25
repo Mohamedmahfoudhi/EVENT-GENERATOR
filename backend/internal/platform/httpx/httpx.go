@@ -16,6 +16,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 
+	"instantevent/internal/platform/i18n"
 	"instantevent/internal/platform/identity"
 )
 
@@ -116,6 +117,12 @@ func newValidator() *validator.Validate {
 	must(v.RegisterValidation("notblank", func(fl validator.FieldLevel) bool {
 		return strings.TrimSpace(fl.Field().String()) != ""
 	}))
+	// "loc=120" accepts translations in supported languages, of at most 120 characters each.
+	must(v.RegisterValidation("loc", func(fl validator.FieldLevel) bool {
+		t, ok := fl.Field().Interface().(i18n.Text)
+		limit, err := strconv.Atoi(fl.Param())
+		return ok && err == nil && t.Valid(limit)
+	}))
 	return v
 }
 
@@ -143,9 +150,15 @@ func Validate(v any) error {
 	}
 	fields := make([]FieldError, len(verrs))
 	for i, fe := range verrs {
-		fields[i] = FieldError{Field: fe.Field(), Code: fe.Tag(), Param: fe.Param()}
+		fields[i] = FieldError{Field: fieldPath(fe.Namespace()), Code: fe.Tag(), Param: fe.Param()}
 	}
 	return Invalid(fields...)
+}
+
+// fieldPath drops the struct name: "Request.items[0].name" becomes "items[0].name".
+func fieldPath(namespace string) string {
+	_, path, _ := strings.Cut(namespace, ".")
+	return path
 }
 
 func tooLarge(err error) bool {
@@ -182,4 +195,10 @@ func BindPagination(c *gin.Context) (Pagination, error) {
 		*q.dst = n
 	}
 	return p, nil
+}
+
+// Search reads the q parameter, cut to a reasonable length.
+func Search(c *gin.Context) string {
+	q := []rune(strings.TrimSpace(strings.ToValidUTF8(c.Query("q"), "")))
+	return string(q[:min(len(q), 100)])
 }

@@ -10,7 +10,7 @@ decisions behind it. The data model is in [database.md](database.md) and the HTT
 | Phase | Content | Version 1 |
 |---|---|---|
 | 1 | Foundation: auth, users, organizations, roles, infrastructure | **Implemented** |
-| 2 | Events, lifecycle, slugs, public URLs | Next |
+| 2 | Events, lifecycle, slugs, public URLs | **Implemented** |
 | 3 | Template engine | Yes |
 | 4 | Free reservations | Yes |
 | 5 | Check-in, notifications, exports, statistics | Yes |
@@ -47,7 +47,7 @@ binaries.
 | Binary | Role |
 |---|---|
 | `cmd/api` | Serves the REST API |
-| `cmd/worker` | Runs Asynq jobs: emails and the daily purge of expired sessions and tokens |
+| `cmd/worker` | Runs Asynq jobs: emails, the daily purge of expired data and unused images, completion of ended events |
 | `cmd/cli` | Runs migrations and creates Super Admins |
 
 The browser only talks to one origin. Next.js forwards `/api/*` to the Go API, so the session cookie
@@ -62,15 +62,15 @@ backend/
   internal/
     app/                      wiring: builds modules and the router
     platform/                 technical code with no business rules
-      config database httpx identity logging mailer ratelimit security storage
+      config database httpx i18n identity images logging mailer ratelimit security storage
     modules/                  business modules
-      auth users organizations members rbac audit notifications admin
+      auth users organizations members rbac audit notifications admin events files website
     testutil/                 throwaway databases and fakes for tests
   migrations/                 SQL migrations, embedded in the binaries
   docs/                       generated OpenAPI document
 frontend/
   src/app/                    routes only
-  src/features/               auth, organizations, members, account
+  src/features/               auth, organizations, members, account, events, site (public pages)
   src/components/ui/          reusable UI components
   src/components/layout/      application shell
   src/lib/                    API client, formatting, helpers
@@ -79,7 +79,7 @@ frontend/
 docs/                         this documentation
 ```
 
-Later phases add modules next to the existing ones: `events` and `templates`, then `bookings`,
+Later phases add modules next to the existing ones: `templates`, then `bookings`,
 `tickets`, `participants`, `checkin`, `reports` and `subscriptions`. `payments` comes with Phase 6.
 
 ### Inside a module
@@ -155,9 +155,17 @@ Handlers check **permissions**, never role names. The mapping lives in the datab
 | `organization.update` | ✓ | | |
 | `members.view` | ✓ | ✓ | |
 | `members.manage` | ✓ | | |
+| `events.view` | ✓ | ✓ | ✓ |
+| `events.all` (events that are not assigned) | ✓ | | |
+| `events.create`, `events.update`, `events.publish`, `events.delete` | ✓ | ✓ | |
+| `events.slug`, `events.assign` | ✓ | | |
 
-Each phase adds its own permissions in its own migration. Phase 2 also adds event assignments, which
-limit Event Managers and Event Staff to the events assigned to them.
+Each phase adds its own permissions in its own migration.
+
+Routes under `/events/{eventId}` go through one more check. Without `events.all`, the event must be
+assigned to the member, otherwise it answers `404`. People who create an event are assigned to it. One
+test calls every event route as a stranger, as an unassigned member and with each role, and fails when a
+new route is not in its list.
 
 **Super Admin** is a flag on the user, not an organization role. It opens `/api/v1/admin/*` only. A
 Super Admin does not silently get access to the contents of every organization. The flag can only be
@@ -168,6 +176,47 @@ set from the CLI.
 An organization always keeps at least one active admin. Role changes lock the organization row, so
 two admins cannot demote each other at the same time.
 
+## Events and public addresses
+
+**Life cycle.** `PATCH /events/{id}/status` is the only way to change a status:
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> published
+    published --> closed
+    closed --> published
+    published --> completed
+    closed --> completed
+    published --> cancelled
+    closed --> cancelled
+```
+
+- Publishing requires a title, future dates and a venue or an online link. The API lists what is missing
+  in `missing`, and the dashboard shows that list. A published event cannot be edited into an incomplete one.
+- The worker completes events after their end. Completed and cancelled events cannot be edited.
+- Only drafts can be deleted.
+
+**Addresses.** The slug is made in Go from the title: accents are removed, Arabic is transliterated, and a
+random suffix is added on collision. `event_slugs` keeps every slug an event has ever had, and its primary
+key guarantees that a new event never takes the old address of another one. An old address redirects
+permanently to the current one.
+
+**Visibility.** A page that may not be seen answers `404`, without saying why.
+
+| | Listed on `/events` | Search engines | Opens with |
+|---|---|---|---|
+| Draft | | | Preview, for the team |
+| Public | ✓ | ✓ | The address |
+| Unlisted | | | The address |
+| Private | | | The address and its secret key |
+
+Cancelled events stay reachable with a notice, so that people who have the link learn about it. The pages
+of a suspended organization go offline. The online meeting link is never in the public data.
+
+**Languages.** Each event has its own texts in one to three languages. The page uses `?lang=`, then the
+choice of the visitor, then the browser, and falls back to the main language of the event.
+
 ## Other decisions
 
 | Decision | Reason |
@@ -176,7 +225,7 @@ two admins cannot demote each other at the same time.
 | Money will be stored as integer millimes | The dinar has three decimals, so floats and "cents" are both wrong |
 | Timestamps in UTC (`timestamptz`) | Each event will carry its own time zone for display |
 | Migrations with golang-migrate, no GORM `AutoMigrate` | Every schema change is reviewed SQL with a rollback |
-| Uploaded logos are decoded, resized and re-encoded as PNG | Removes metadata and any hidden payload. SVG is refused because it can carry scripts |
+| Uploaded images are decoded, resized and encoded again | Removes metadata and any hidden payload. SVG is refused because it can carry scripts |
 | Files are served through the API | The bucket stays private and any S3-compatible provider works |
 | SeaweedFS for local storage | MinIO no longer publishes images on Docker Hub |
 | Locale in a cookie, not in the URL | Public event URLs must stay `/e/{slug}` |

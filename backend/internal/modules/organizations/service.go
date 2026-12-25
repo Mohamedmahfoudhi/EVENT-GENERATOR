@@ -9,6 +9,7 @@ import (
 
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/platform/database"
+	"instantevent/internal/platform/images"
 	"instantevent/internal/platform/storage"
 )
 
@@ -64,13 +65,13 @@ func (s *Service) SetStatus(ctx context.Context, id uuid.UUID, status string) (O
 }
 
 func (s *Service) SetLogo(ctx context.Context, id uuid.UUID, upload []byte) (Organization, error) {
-	logo, err := normalizeLogo(upload)
+	logo, err := images.Normalize(upload, 512)
 	if err != nil {
 		return Organization{}, err
 	}
 	// A new key per upload lets browsers cache files forever.
-	key := "organizations/" + id.String() + "/logo/" + uuid.NewString() + ".png"
-	if err := s.storage.Put(ctx, key, "image/png", logo); err != nil {
+	key := "organizations/" + id.String() + "/logo/" + uuid.NewString() + "." + logo.Ext
+	if err := s.storage.Put(ctx, key, logo.ContentType, logo.Data); err != nil {
 		return Organization{}, err
 	}
 	org, err := s.replaceLogo(ctx, id, key, "organization.logo_updated")

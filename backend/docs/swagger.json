@@ -471,15 +471,592 @@
                 }
             }
         },
+        "/events/{eventId}": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Get an event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Replace the event details",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Event",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/events.UpdateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Delete a draft",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/assignments": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "List who works on the event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_events_AssigneeResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Choose who works on the event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Members",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/events.AssignmentsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_events_AssigneeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/images": {
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "PNG, JPEG or WebP, 5 MB at most. Images that stay unused are deleted after a day.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Upload an image for the event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Image",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_ImageResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "415": {
+                        "description": "Unsupported Media Type",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/preview": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Preview the event page before publication",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-website_Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/program": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Get the speakers, agenda and sponsors",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_ProgramResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Replace the speakers, agenda and sponsors",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Program",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/events.ProgramRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_ProgramResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/public-url": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Get the public address of an event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_PublicURLResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/slug": {
+            "patch": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "The previous address redirects to the new one.",
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Change the public address",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Slug",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/events.SlugRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/slug-check": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Check whether an address is available",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Slug",
+                        "name": "slug",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_SlugCheckResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/status": {
+            "patch": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Publishing answers event_not_ready with the missing fields when the event is incomplete.",
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Publish, close, reopen, complete or cancel an event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Status",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/events.StatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/files/{key}": {
             "get": {
                 "produces": [
-                    "image/png"
+                    "image/png",
+                    "image/jpeg"
                 ],
                 "tags": [
                     "Files"
                 ],
-                "summary": "Get a public file",
+                "summary": "Get a public picture",
                 "parameters": [
                     {
                         "type": "string",
@@ -719,6 +1296,117 @@
                 }
             }
         },
+        "/organizations/{orgId}/events": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Members without access to every event only see the ones assigned to them.",
+                "tags": [
+                    "Events"
+                ],
+                "summary": "List events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Status",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search in titles",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size, 100 at most",
+                        "name": "per_page",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Page-events_Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "The public address is generated from the title.",
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Create a draft event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Event",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/events.CreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-events_Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/organizations/{orgId}/invitations": {
             "get": {
                 "security": [
@@ -916,7 +1604,7 @@
                         "Session": []
                     }
                 ],
-                "description": "PNG, JPEG or WebP, 2 MB at most. It is resized and stored as PNG.",
+                "description": "PNG, JPEG or WebP, 2 MB at most. It is resized and encoded again.",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -1196,6 +1884,86 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/events": {
+            "get": {
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Browse upcoming public events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Search in titles and cities",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Category",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size, 100 at most",
+                        "name": "per_page",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Page-events_PublicSummary"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/events/{slug}": {
+            "get": {
+                "description": "An old address works too: the answer then contains the current slug, to redirect to.",
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Get a public event page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Slug",
+                        "name": "slug",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Access key of a private event",
+                        "name": "key",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-website_Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/httpx.ErrorBody"
                         }
@@ -1511,6 +2279,646 @@
                 }
             }
         },
+        "events.AssigneeResponse": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "full_name": {
+                    "type": "string"
+                },
+                "member_id": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.AssignmentsRequest": {
+            "type": "object",
+            "properties": {
+                "member_ids": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "events.CreateRequest": {
+            "type": "object",
+            "required": [
+                "category",
+                "default_locale",
+                "ends_at",
+                "starts_at",
+                "time_zone",
+                "title",
+                "venue_type"
+            ],
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "seminar",
+                        "conference",
+                        "training",
+                        "workshop",
+                        "networking",
+                        "corporate",
+                        "public",
+                        "forum"
+                    ]
+                },
+                "default_locale": {
+                    "type": "string",
+                    "enum": [
+                        "en",
+                        "fr",
+                        "ar"
+                    ]
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "time_zone": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 160
+                },
+                "venue_type": {
+                    "type": "string",
+                    "enum": [
+                        "in_person",
+                        "online",
+                        "hybrid"
+                    ]
+                }
+            }
+        },
+        "events.ImageResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.OrganizerResponse": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "logo_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "website": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.ProgramRequest": {
+            "type": "object",
+            "properties": {
+                "sessions": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                        "$ref": "#/definitions/events.SessionInput"
+                    }
+                },
+                "speakers": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                        "$ref": "#/definitions/events.SpeakerInput"
+                    }
+                },
+                "sponsors": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                        "$ref": "#/definitions/events.SponsorInput"
+                    }
+                }
+            }
+        },
+        "events.ProgramResponse": {
+            "type": "object",
+            "properties": {
+                "sessions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/events.SessionResponse"
+                    }
+                },
+                "speakers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/events.SpeakerResponse"
+                    }
+                },
+                "sponsors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/events.SponsorResponse"
+                    }
+                }
+            }
+        },
+        "events.PublicSummary": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "cover": {
+                    "$ref": "#/definitions/events.ImageResponse"
+                },
+                "default_locale": {
+                    "type": "string"
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/events.Status"
+                },
+                "time_zone": {
+                    "type": "string"
+                },
+                "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/events.Translation"
+                    }
+                },
+                "venue_address": {
+                    "type": "string"
+                },
+                "venue_city": {
+                    "type": "string"
+                },
+                "venue_name": {
+                    "type": "string"
+                },
+                "venue_type": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.PublicURLResponse": {
+            "type": "object",
+            "properties": {
+                "reachable": {
+                    "type": "boolean"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.Response": {
+            "type": "object",
+            "properties": {
+                "capacity": {
+                    "type": "integer"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "cover": {
+                    "$ref": "#/definitions/events.ImageResponse"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "default_locale": {
+                    "type": "string"
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "online_url": {
+                    "type": "string"
+                },
+                "organization_id": {
+                    "type": "string"
+                },
+                "public_url": {
+                    "type": "string"
+                },
+                "published_at": {
+                    "type": "string"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/events.Status"
+                },
+                "time_zone": {
+                    "type": "string"
+                },
+                "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/events.Translation"
+                    }
+                },
+                "venue_address": {
+                    "type": "string"
+                },
+                "venue_city": {
+                    "type": "string"
+                },
+                "venue_name": {
+                    "type": "string"
+                },
+                "venue_type": {
+                    "type": "string"
+                },
+                "visibility": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.SessionInput": {
+            "type": "object",
+            "required": [
+                "ends_at",
+                "starts_at",
+                "title"
+            ],
+            "properties": {
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "speakers": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "title": {
+                    "$ref": "#/definitions/i18n.Text"
+                }
+            }
+        },
+        "events.SessionResponse": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "room": {
+                    "type": "string"
+                },
+                "speakers": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "title": {
+                    "$ref": "#/definitions/i18n.Text"
+                }
+            }
+        },
+        "events.SlugCheckResponse": {
+            "type": "object",
+            "properties": {
+                "available": {
+                    "type": "boolean"
+                },
+                "reason": {
+                    "description": "Reason is \"invalid\", \"reserved\" or \"taken\".",
+                    "type": "string"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "suggestion": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.SlugRequest": {
+            "type": "object",
+            "required": [
+                "slug"
+            ],
+            "properties": {
+                "slug": {
+                    "type": "string",
+                    "maxLength": 80
+                }
+            }
+        },
+        "events.SpeakerInput": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "bio": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "headline": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 120
+                },
+                "photo_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.SpeakerResponse": {
+            "type": "object",
+            "properties": {
+                "bio": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "headline": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "photo": {
+                    "$ref": "#/definitions/events.ImageResponse"
+                }
+            }
+        },
+        "events.SponsorInput": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "logo_id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 120
+                },
+                "website": {
+                    "type": "string",
+                    "maxLength": 300
+                }
+            }
+        },
+        "events.SponsorResponse": {
+            "type": "object",
+            "properties": {
+                "logo": {
+                    "$ref": "#/definitions/events.ImageResponse"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "website": {
+                    "type": "string"
+                }
+            }
+        },
+        "events.Status": {
+            "type": "string",
+            "enum": [
+                "draft",
+                "published",
+                "closed",
+                "completed",
+                "cancelled"
+            ],
+            "x-enum-comments": {
+                "Closed": "still visible, registrations are over"
+            },
+            "x-enum-descriptions": [
+                "",
+                "",
+                "still visible, registrations are over",
+                "",
+                ""
+            ],
+            "x-enum-varnames": [
+                "Draft",
+                "Published",
+                "Closed",
+                "Completed",
+                "Cancelled"
+            ]
+        },
+        "events.StatusRequest": {
+            "type": "object",
+            "required": [
+                "status"
+            ],
+            "properties": {
+                "status": {
+                    "enum": [
+                        "published",
+                        "closed",
+                        "completed",
+                        "cancelled"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/events.Status"
+                        }
+                    ]
+                }
+            }
+        },
+        "events.Translation": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string",
+                    "maxLength": 10000
+                },
+                "seo_description": {
+                    "type": "string",
+                    "maxLength": 170
+                },
+                "seo_title": {
+                    "type": "string",
+                    "maxLength": 70
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 300
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 160
+                }
+            }
+        },
+        "events.UpdateRequest": {
+            "type": "object",
+            "required": [
+                "category",
+                "default_locale",
+                "ends_at",
+                "starts_at",
+                "time_zone",
+                "translations",
+                "venue_type",
+                "visibility"
+            ],
+            "properties": {
+                "capacity": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "seminar",
+                        "conference",
+                        "training",
+                        "workshop",
+                        "networking",
+                        "corporate",
+                        "public",
+                        "forum"
+                    ]
+                },
+                "cover_image_id": {
+                    "type": "string"
+                },
+                "default_locale": {
+                    "type": "string",
+                    "enum": [
+                        "en",
+                        "fr",
+                        "ar"
+                    ]
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "online_url": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "time_zone": {
+                    "type": "string"
+                },
+                "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/events.Translation"
+                    }
+                },
+                "venue_address": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "venue_city": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "venue_name": {
+                    "type": "string",
+                    "maxLength": 160
+                },
+                "venue_type": {
+                    "type": "string",
+                    "enum": [
+                        "in_person",
+                        "online",
+                        "hybrid"
+                    ]
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "public",
+                        "unlisted",
+                        "private"
+                    ]
+                }
+            }
+        },
+        "httpx.Data-array_events_AssigneeResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/events.AssigneeResponse"
+                    }
+                }
+            }
+        },
         "httpx.Data-array_members_InvitationResponse": {
             "type": "object",
             "properties": {
@@ -1546,6 +2954,46 @@
             "properties": {
                 "data": {
                     "$ref": "#/definitions/auth.RegisterResponse"
+                }
+            }
+        },
+        "httpx.Data-events_ImageResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/events.ImageResponse"
+                }
+            }
+        },
+        "httpx.Data-events_ProgramResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/events.ProgramResponse"
+                }
+            }
+        },
+        "httpx.Data-events_PublicURLResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/events.PublicURLResponse"
+                }
+            }
+        },
+        "httpx.Data-events_Response": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/events.Response"
+                }
+            }
+        },
+        "httpx.Data-events_SlugCheckResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/events.SlugCheckResponse"
                 }
             }
         },
@@ -1594,6 +3042,14 @@
             "properties": {
                 "data": {
                     "$ref": "#/definitions/users.Response"
+                }
+            }
+        },
+        "httpx.Data-website_Response": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/website.Response"
                 }
             }
         },
@@ -1653,6 +3109,34 @@
                 }
             }
         },
+        "httpx.Page-events_PublicSummary": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/events.PublicSummary"
+                    }
+                },
+                "meta": {
+                    "$ref": "#/definitions/httpx.Meta"
+                }
+            }
+        },
+        "httpx.Page-events_Response": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/events.Response"
+                    }
+                },
+                "meta": {
+                    "$ref": "#/definitions/httpx.Meta"
+                }
+            }
+        },
         "httpx.Page-members_MemberResponse": {
             "type": "object",
             "properties": {
@@ -1693,6 +3177,12 @@
                 "meta": {
                     "$ref": "#/definitions/httpx.Meta"
                 }
+            }
+        },
+        "i18n.Text": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "string"
             }
         },
         "members.AcceptResponse": {
@@ -1955,13 +3445,46 @@
                 "organization.view",
                 "organization.update",
                 "members.view",
-                "members.manage"
+                "members.manage",
+                "events.view",
+                "events.all",
+                "events.create",
+                "events.update",
+                "events.publish",
+                "events.slug",
+                "events.delete",
+                "events.assign"
+            ],
+            "x-enum-comments": {
+                "EventsAll": "without it, only assigned events are accessible"
+            },
+            "x-enum-descriptions": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "without it, only assigned events are accessible",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
             ],
             "x-enum-varnames": [
                 "OrganizationView",
                 "OrganizationUpdate",
                 "MembersView",
-                "MembersManage"
+                "MembersManage",
+                "EventsView",
+                "EventsAll",
+                "EventsCreate",
+                "EventsUpdate",
+                "EventsPublish",
+                "EventsSlug",
+                "EventsDelete",
+                "EventsAssign"
             ]
         },
         "rbac.RoleKey": {
@@ -2038,6 +3561,62 @@
                         "fr",
                         "ar"
                     ]
+                }
+            }
+        },
+        "website.Response": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "cover": {
+                    "$ref": "#/definitions/events.ImageResponse"
+                },
+                "default_locale": {
+                    "type": "string"
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "indexable": {
+                    "type": "boolean"
+                },
+                "organizer": {
+                    "$ref": "#/definitions/events.OrganizerResponse"
+                },
+                "program": {
+                    "$ref": "#/definitions/events.ProgramResponse"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/events.Status"
+                },
+                "time_zone": {
+                    "type": "string"
+                },
+                "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/events.Translation"
+                    }
+                },
+                "venue_address": {
+                    "type": "string"
+                },
+                "venue_city": {
+                    "type": "string"
+                },
+                "venue_name": {
+                    "type": "string"
+                },
+                "venue_type": {
+                    "type": "string"
                 }
             }
         }
