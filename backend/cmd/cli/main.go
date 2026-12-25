@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -9,10 +10,13 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/caarlos0/env/v11"
+
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/users"
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
+	"instantevent/internal/platform/storage"
 )
 
 const usage = `Usage:
@@ -20,7 +24,9 @@ const usage = `Usage:
   cli migrate down [steps]   roll back migrations, 1 by default
   cli migrate version        show the current version
   cli superadmin grant EMAIL
-  cli superadmin revoke EMAIL`
+  cli superadmin revoke EMAIL
+  cli files export           write every stored file to the output, as a tar archive
+  cli files import           read such an archive from the input`
 
 func main() {
 	if err := run(context.Background(), os.Args[1:]); err != nil {
@@ -32,6 +38,9 @@ func main() {
 func run(ctx context.Context, args []string) error {
 	if len(args) < 2 {
 		return errors.New(usage)
+	}
+	if args[0] == "files" {
+		return files(ctx, args[1])
 	}
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
@@ -65,6 +74,38 @@ func run(ctx context.Context, args []string) error {
 		return setSuperAdmin(ctx, url, args[2], args[1] == "grant")
 	}
 	return errors.New(usage)
+}
+
+// files copies the bucket. Only the storage has to be configured.
+func files(ctx context.Context, action string) error {
+	cfg, err := env.ParseAs[config.Storage]()
+	if err != nil {
+		return err
+	}
+	s, err := storage.NewS3(cfg)
+	if err != nil {
+		return err
+	}
+	if err := s.EnsureBucket(ctx); err != nil {
+		return err
+	}
+	var n int
+	switch action {
+	case "export":
+		out := bufio.NewWriterSize(os.Stdout, 1<<20)
+		if n, err = s.Export(ctx, out); err == nil {
+			err = out.Flush()
+		}
+	case "import":
+		n, err = s.Import(ctx, bufio.NewReaderSize(os.Stdin, 1<<20))
+	default:
+		return errors.New(usage)
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "%d files\n", n)
+	return nil
 }
 
 func printVersion(url string) error {

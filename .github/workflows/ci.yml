@@ -1,0 +1,96 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # New vulnerabilities appear in code that has not changed.
+    - cron: "0 5 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: make env infra
+      - name: Static checks
+        working-directory: backend
+        run: go vet ./... && test -z "$(gofmt -l .)"
+      - run: make test-api
+      - name: The OpenAPI document is up to date
+        run: make docs && git diff --exit-code backend/docs
+      - name: Known vulnerabilities
+        working-directory: backend
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx next typegen && npm run typecheck
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  # Builds the images and goes through the application in a browser.
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: make env
+      - run: docker compose up -d --build --wait
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: make test-e2e
+      - if: failure()
+        run: docker compose logs --tail 200 api worker web
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: frontend/test-results
+          retention-days: 7
+
+  production-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compose, Caddy and Prometheus accept their files
+        run: |
+          ./scripts/init-env.sh .env.production
+          sed -i -e 's/^DOMAIN=.*/DOMAIN=example.tn/' -e 's/^ACME_EMAIL=.*/ACME_EMAIL=ops@example.tn/' -e 's/^SMTP_HOST=.*/SMTP_HOST=smtp.example.tn/' .env.production
+          ./scripts/production.sh --profile monitoring config -q
+          ./scripts/production.sh run --rm -T --no-deps caddy caddy validate --config /etc/caddy/Caddyfile
+          ./scripts/production.sh --profile monitoring run --rm -T --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12

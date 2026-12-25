@@ -36,6 +36,7 @@ import (
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
+	"instantevent/internal/platform/metrics"
 	"instantevent/internal/platform/ratelimit"
 	"instantevent/internal/platform/security"
 	"instantevent/internal/platform/storage"
@@ -60,6 +61,8 @@ type Deps struct {
 	Mail    notifications.Dispatcher
 	// Nudge asks the worker to deliver the notifications of bookings now. Without it they wait up to a minute.
 	Nudge func(ctx context.Context) error
+	// Metrics is optional.
+	Metrics *metrics.Metrics
 	// KeyPrefix separates Redis keys. Tests use a random one.
 	KeyPrefix string
 }
@@ -97,7 +100,11 @@ func New(d Deps) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	r.Use(httpx.RequestContext(), httpx.AccessLog(d.Log), httpx.Recover(d.Log))
+	r.Use(httpx.RequestContext())
+	if d.Metrics != nil {
+		r.Use(d.Metrics.Requests())
+	}
+	r.Use(httpx.AccessLog(d.Log), httpx.Recover(d.Log))
 	r.GET("/healthz", func(c *gin.Context) { c.Status(http.StatusOK) })
 	r.GET("/readyz", readiness(d))
 	if d.Config.HTTP.SwaggerEnabled {
@@ -119,7 +126,7 @@ func New(d Deps) (*App, error) {
 	signer := security.NewSigner(d.Config.AppSecret)
 	ticketService := tickets.NewService(d.DB, eventService, planService)
 	bookingService := bookings.NewService(bookings.Deps{Repo: bookings.NewRepository(d.DB), Events: eventService, Tickets: ticketService,
-		Outbox: notifications.NewOutbox(d.DB, d.Nudge), Tx: tx, Audit: recorder, Signer: signer})
+		Outbox: notifications.NewOutbox(d.DB, d.Nudge), Tx: tx, Audit: recorder, Signer: signer, Limiter: limiter})
 	eventService.OnCancel(bookingService.EventCancelled)
 	bookingHandler := bookings.NewHandler(bookingService)
 	checkinHandler := checkin.NewHandler(checkin.NewService(d.DB, tx, recorder, signer))

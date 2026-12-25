@@ -14,7 +14,12 @@ export async function visitor(browser: Browser): Promise<Page> {
   const byte = () => Math.floor(Math.random() * 254) + 1;
   const address = `198.18.${byte()}.${byte()}`; // range reserved for tests
   const context = await browser.newContext({ locale: "en-US", extraHTTPHeaders: { "X-Forwarded-For": address } });
-  return context.newPage();
+  const page = await context.newPage();
+  // Any error in a page fails the test, including text that differs between the server and the browser.
+  page.on("pageerror", (error) => {
+    throw new Error(`${page.url()}: ${error.message}`);
+  });
+  return page;
 }
 
 /** Reads the link of the newest email sent to an address. */

@@ -24,7 +24,7 @@ SWAG_DIRS = $$(find ./internal -name '*.go' -not -name '*_test.go' -exec dirname
 RACE_FLAGS = -gcflags='golang.org/x/crypto/argon2=-race=false'
 
 help: ## Show this help
-	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+	@grep -hE '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 env: ## Create .env with random secrets, or add missing variables
 	@./scripts/init-env.sh

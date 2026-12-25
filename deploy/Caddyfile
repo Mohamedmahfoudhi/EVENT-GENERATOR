@@ -1,0 +1,28 @@
+# The only public entry point. Caddy gets and renews the certificate of DOMAIN by itself.
+{
+	email {$ACME_EMAIL}
+	# Drops clients that send their request too slowly.
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 60s
+			idle 2m
+		}
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Caddy replaces the X-Forwarded-For that a client invents, which the limits per address rely on.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

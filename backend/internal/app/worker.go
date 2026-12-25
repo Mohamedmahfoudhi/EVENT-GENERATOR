@@ -21,6 +21,7 @@ import (
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/mailer"
+	"instantevent/internal/platform/metrics"
 	"instantevent/internal/platform/security"
 	"instantevent/internal/platform/storage"
 )
@@ -62,7 +63,22 @@ func RunWorker(ctx context.Context, d WorkerDeps) error {
 		Tx: database.NewTxManager(db), Audit: audit.NewRecorder(db), Signer: security.NewSigner(cfg.AppSecret)})
 	deliverer := notifications.NewDeliverer(db, bookingService, renderer, smtp)
 
+	pool, err := db.DB()
+	if err != nil {
+		return err
+	}
+	numbers := metrics.New(pool)
+	numbers.WatchNotifications(db)
+	numbers.Serve(ctx, cfg.HTTP.MetricsAddr)
+
 	mux := asynq.NewServeMux()
+	mux.Use(func(next asynq.Handler) asynq.Handler {
+		return asynq.HandlerFunc(func(ctx context.Context, t *asynq.Task) error {
+			err := next.ProcessTask(ctx, t)
+			numbers.Job(t.Type(), err)
+			return err
+		})
+	})
 	mux.HandleFunc(notifications.TaskDeliver, func(ctx context.Context, _ *asynq.Task) error {
 		n, err := deliverer.Run(ctx)
 		if n > 0 {

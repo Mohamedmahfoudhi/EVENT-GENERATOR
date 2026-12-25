@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,6 +20,7 @@ import (
 	"instantevent/internal/modules/tickets"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
+	"instantevent/internal/platform/ratelimit"
 	"instantevent/internal/platform/security"
 )
 
@@ -35,6 +37,9 @@ var (
 	errUnknownType = httpx.BadRequest("unknown_ticket_type", "This ticket does not exist.")
 )
 
+// byEmail protects people whose address somebody else types again and again: every booking sends an email.
+var byEmail = ratelimit.Rule{Name: "booking-email", Limit: 20, Window: time.Hour}
+
 // alreadyDone stops a transaction because the same request succeeded before.
 type alreadyDone struct{ booking Booking }
 
@@ -48,6 +53,7 @@ type Deps struct {
 	Tx      *database.TxManager
 	Audit   *audit.Recorder
 	Signer  *security.Signer
+	Limiter *ratelimit.Limiter
 }
 
 type Service struct {
@@ -77,6 +83,12 @@ func (s *Service) Create(ctx context.Context, slug, idempotencyKey string, in Cr
 	b := Booking{OrganizationID: found.OrganizationID, EventID: found.ID, Status: Confirmed, FullName: strings.TrimSpace(in.FullName),
 		Email: strings.ToLower(strings.TrimSpace(in.Email)), Phone: strings.TrimSpace(in.Phone), Locale: in.Locale,
 		IdempotencyKey: idempotencyKey, RequestHash: hash[:]}
+	// Bookings go on when Redis is down.
+	if ok, retry, err := s.Limiter.Allow(ctx, byEmail, b.Email); err != nil {
+		slog.ErrorContext(ctx, "rate limiter unavailable", "error", err)
+	} else if !ok {
+		return Booking{}, httpx.TooManyRequests(retry)
+	}
 
 	for attempt := 0; ; attempt++ {
 		b.ID, b.Reference, b.Tickets = database.NewID(), newReference(), nil

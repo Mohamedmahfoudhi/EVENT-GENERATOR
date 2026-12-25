@@ -1,4 +1,6 @@
 .env
+.env.production
+/backups/
 .DS_Store
 /backend/bin/
 /backend/coverage.out

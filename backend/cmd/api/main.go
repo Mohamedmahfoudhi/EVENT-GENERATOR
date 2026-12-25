@@ -31,10 +31,12 @@ import (
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/logging"
+	"instantevent/internal/platform/metrics"
 	"instantevent/internal/platform/storage"
 )
 
 func main() {
+	time.Local = time.UTC // dates in answers do not depend on the machine
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx); err != nil {
@@ -72,8 +74,15 @@ func run(ctx context.Context) error {
 		return err
 	}
 
+	pool, err := db.DB()
+	if err != nil {
+		return err
+	}
+	numbers := metrics.New(pool)
+	numbers.Serve(ctx, cfg.HTTP.MetricsAddr)
+
 	a, err := app.New(app.Deps{Config: cfg, Log: log, DB: db, Redis: rdb, Storage: files,
-		Mail: notifications.NewAsynqDispatcher(queue), Nudge: notifications.NudgeWorker(queue), KeyPrefix: "ie"})
+		Mail: notifications.NewAsynqDispatcher(queue), Nudge: notifications.NudgeWorker(queue), Metrics: numbers, KeyPrefix: "ie"})
 	if err != nil {
 		return err
 	}

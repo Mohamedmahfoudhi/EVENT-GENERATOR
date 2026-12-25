@@ -49,7 +49,7 @@ developers.
 | 409 | Conflict with the current state |
 | 413, 415 | Upload too large, unsupported type |
 | 422 | Validation failed |
-| 429 | Rate limited, with `Retry-After` |
+| 429 | Rate limited, with `Retry-After`. The limits are in [production.md](production.md#limits-per-visitor) |
 | 503 | A required dependency is down |
 
 Every response carries `X-Request-ID`, which also appears in the logs.

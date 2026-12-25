@@ -16,7 +16,7 @@ decisions behind it. The data model is in [database.md](database.md) and the HTT
 | 5 | Check-in, notifications, exports, statistics | **Implemented** |
 | 6 | **Paid reservations** | **No, moved to the next version** |
 | 7 | SaaS subscriptions, platform administration | **Implemented**, see the note below |
-| 8 | Production readiness | Yes |
+| 8 | Production readiness: monitoring, backups, deployment, security review | **Implemented**, see [production.md](production.md) |
 
 Moving Phase 6 out has two consequences:
 
@@ -48,11 +48,11 @@ binaries.
 |---|---|
 | `cmd/api` | Serves the REST API |
 | `cmd/worker` | Runs Asynq jobs: emails, notifications of bookings, reminders, the daily purge of expired data and unused images, completion of ended events |
-| `cmd/cli` | Runs migrations and creates Super Admins |
+| `cmd/cli` | Runs migrations, creates Super Admins, copies the stored files for backups |
 
 The browser only talks to one origin. Next.js forwards `/api/*` to the Go API, so the session cookie
-is first-party and CORS is not needed. In production the edge proxy can route `/api/*` directly to
-Go without any code change.
+is first-party and CORS is not needed. In production, Caddy sends `/api/*` directly to Go. How that runs is in
+[production.md](production.md).
 
 ## Folder structure
 
@@ -62,7 +62,7 @@ backend/
   internal/
     app/                      wiring: builds modules and the router
     platform/                 technical code with no business rules
-      config database httpx i18n identity images logging mailer ratelimit security storage xlsx
+      config database httpx i18n identity images logging mailer metrics ratelimit security storage xlsx
     modules/                  business modules
       auth users organizations members rbac audit notifications admin events files templates website tickets bookings checkin reports
                               subscriptions settings
@@ -79,6 +79,9 @@ frontend/
   src/i18n/  messages/        locale handling and en, fr, ar translations
   e2e/                        Playwright tests
 docs/                         this documentation
+deploy/                       Caddy, Prometheus and its alerts
+scripts/                      secrets, production commands, backup and restore
+.github/workflows/            the checks that run on every pull request
 ```
 
 `payments` comes next to these modules with Phase 6.
@@ -125,15 +128,15 @@ Other rules:
 - **Rate limits** are kept in Redis. If Redis is down, authentication endpoints refuse requests, while
   the general limit lets them through.
 
-### Before going to production
+### Protection of pages and addresses
 
-These points belong to Phase 8, but the current code already depends on the first one:
-
-- **An edge proxy must set `X-Forwarded-For`** and be the only public entry point. Next.js forwards the
-  header it receives, so if it were exposed directly, a client could invent an address and escape the
-  limits per IP. The limits per account would still apply.
+- **Content Security Policy.** `proxy.ts` gives every page a new random nonce, and the browser only runs scripts that
+  carry it. Text that somebody manages to inject cannot run. Inline styles stay allowed, because the colors of
+  event pages use them. Answers of the API allow nothing at all.
+- **An edge proxy must set `X-Forwarded-For`** and be the only public entry point. Next.js forwards the header it
+  receives, so if it were exposed directly, a client could invent an address and escape the limits per IP. The
+  Caddyfile does this, and it was tested.
 - `TRUSTED_PROXIES` must list only the addresses of your own proxies.
-- A Content Security Policy is not set yet.
 
 ## Authorization
 
@@ -333,6 +336,17 @@ Activating a plan answers the pending request for that plan. The history of an o
 **Platform settings** hold the support address, whether anyone can create an account, and an announcement for
 signed-in users. Invited people can create an account even when sign-ups are closed.
 
+## Monitoring
+
+The API and the worker serve numbers for Prometheus on `METRICS_ADDR`, a port of their own that Caddy never exposes:
+duration of requests by route, jobs, database connections, and the state of the outbox of emails. Route patterns are
+used as labels, never addresses with IDs. `deploy/alerts.yml` has the rules, and production.md says what to do for
+each.
+
+**Dates are written with the same spaces everywhere.** Node.js and browsers disagree on the spaces inside dates and
+numbers. React would then throw away the page of the server and draw it again, so `useFormat` makes them equal. The
+browser tests fail on any such difference.
+
 ## Other decisions
 
 | Decision | Reason |
@@ -358,3 +372,4 @@ Exact versions are pinned in `backend/go.mod`, `frontend/package-lock.json` and
 | Next.js / React | 16.5 / 19.3 |
 | Tailwind CSS / TypeScript | 4.3 / 5 |
 | PostgreSQL / Redis | 18 / 8 |
+| Caddy / Prometheus | 2.11 / 3.17 |

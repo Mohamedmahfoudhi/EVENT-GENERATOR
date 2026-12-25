@@ -34,6 +34,8 @@ type HTTP struct {
 	// TrustedProxies lists the CIDRs allowed to set X-Forwarded-For. Empty means none.
 	TrustedProxies []string `env:"TRUSTED_PROXIES"`
 	SwaggerEnabled bool     `env:"SWAGGER_ENABLED" envDefault:"false"`
+	// MetricsAddr serves numbers for Prometheus and a health check. It must not be reachable from outside. Empty means off.
+	MetricsAddr string `env:"METRICS_ADDR"`
 }
 
 type Database struct {

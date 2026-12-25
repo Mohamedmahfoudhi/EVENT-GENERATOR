@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { languages, pageLocale } from "@/features/site/languages";
+import { StructuredData } from "@/features/site/structured-data";
 import { SitePage } from "@/features/site/site-page";
 import { serverGet } from "@/lib/server-api";
 import type { SiteData } from "@/lib/types";
@@ -54,5 +55,11 @@ export default async function PublicEventPage(props: Props) {
   ).toString();
   // An old address leads to the current one.
   if (event.slug !== slug) permanentRedirect(`/e/${event.slug}${query && `?${query}`}`);
-  return <SitePage data={event} locale={pageLocale(event, await getLocale())} query={query} />;
+  const locale = pageLocale(event, await getLocale());
+  return (
+    <>
+      {event.indexable && <StructuredData event={event} locale={locale} />}
+      <SitePage data={event} locale={locale} query={query} />
+    </>
+  );
 }

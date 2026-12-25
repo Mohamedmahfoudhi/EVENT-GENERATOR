@@ -1,0 +1,117 @@
+# Added to docker-compose.yml by scripts/production.sh. Only Caddy is reachable from outside.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-app: &app
+  logging: *logging
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+x-backend: &backend
+  <<: *app
+  read_only: true
+  tmpfs: [/tmp]
+  environment: &backend-env
+    APP_ENV: production
+    APP_URL: https://${DOMAIN}
+    SWAGGER_ENABLED: "false"
+    METRICS_ADDR: ":9090"
+    S3_ENDPOINT: ${S3_ENDPOINT:-storage:8333}
+    S3_REGION: ${S3_REGION:-us-east-1}
+    S3_USE_TLS: ${S3_USE_TLS:-false}
+    SMTP_HOST: ${SMTP_HOST:?is missing}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_TLS: mandatory
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    <<: *app
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      DOMAIN: ${DOMAIN:?is missing}
+      ACME_EMAIL: ${ACME_EMAIL:?is missing}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+
+  postgres:
+    logging: *logging
+    ports: !reset []
+    networks: [data]
+
+  redis:
+    logging: *logging
+    ports: !reset []
+    networks: [data]
+
+  storage:
+    logging: *logging
+    ports: !reset []
+    networks: [data]
+
+  # Real emails go through SMTP_HOST.
+  mailpit:
+    profiles: [never]
+
+  migrate:
+    <<: *backend
+    networks: [data]
+
+  api:
+    <<: *backend
+    ports: !reset []
+    networks: [edge, data]
+
+  worker:
+    <<: *backend
+    networks: [edge, data]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  web:
+    <<: *app
+    environment:
+      APP_URL: https://${DOMAIN}
+    ports: !reset []
+    networks: [edge]
+
+  # Started only with: scripts/production.sh --profile monitoring up -d
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    <<: *app
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=30d"]
+    # Read it through an SSH tunnel: ssh -L 9090:127.0.0.1:9090 server
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    networks: [edge]
+
+networks:
+  edge:
+  # The data services cannot reach the internet, and the web server cannot reach them.
+  data:
+    internal: true
+
+volumes:
+  caddy-data:
+  caddy-config:
+  prometheus-data:

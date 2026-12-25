@@ -1,0 +1,38 @@
+groups:
+  - name: instantevent
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "The {{ $labels.job }} does not answer." }
+      - alert: ServerErrors
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(http_request_duration_seconds_count[5m])) > 0.02
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "More than 2% of the requests fail." }
+      - alert: SlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "One request in twenty takes more than a second." }
+      - alert: EmailsLate
+        expr: notifications_oldest_seconds > 900
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "Emails of bookings have been waiting for more than 15 minutes. Check the worker and the mail server." }
+      - alert: EmailsLost
+        expr: notifications_failed > 0
+        labels: { severity: warning }
+        annotations: { summary: "{{ $value }} emails were given up in the last two days." }
+      - alert: JobsFail
+        expr: sum by (type) (increase(jobs_total{result="failed"}[30m])) > 3
+        labels: { severity: warning }
+        annotations: { summary: "Jobs of type {{ $labels.type }} keep failing." }
+      - alert: DatabasePoolFull
+        expr: rate(go_sql_wait_duration_seconds_total[5m]) > 0.5
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Requests of the {{ $labels.job }} wait for a database connection." }

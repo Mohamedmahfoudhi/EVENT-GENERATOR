@@ -3,6 +3,7 @@ package app_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -160,8 +161,10 @@ func TestConcurrentBookingsNeverOversell(t *testing.T) {
 			start := make(chan struct{})
 			for i, v := range visitors {
 				wg.Go(func() {
+					in := booking(types[i%2].ID, 1)
+					in["email"] = fmt.Sprintf("visitor%d@example.tn", i)
 					<-start
-					switch r := v.book(ev, uuid.NewString(), booking(types[i%2].ID, 1)); {
+					switch r := v.book(ev, uuid.NewString(), in); {
 					case r.status == 201:
 						sold.Add(1)
 					case r.code() == "sold_out" || r.code() == "event_full":
@@ -280,6 +283,22 @@ func TestBookingRules(t *testing.T) {
 	visitor.refuse(404, "not_found", draft, booking(admin.createType(draft, ticketType("Seat", 3)).ID, 1))
 	admin.want(200, "", "PATCH", path(ev)+"/status", obj{"status": "closed"})
 	visitor.refuse(409, "registrations_closed", ev, booking(seat.ID, 1))
+}
+
+// Every booking sends an email, so nobody can use the form to flood somebody else.
+func TestOneAddressCannotBookWithoutEnd(t *testing.T) {
+	e := newEnv(t)
+	admin := e.user("admin@example.tn")
+	ev := admin.publish(admin.createOrg("Org"), "Forum")
+	seat := admin.createType(ev, ticketType("Seat", 100))
+	for range 20 {
+		e.anonymous().mustBook(ev, booking(seat.ID, 1))
+	}
+	in := booking(seat.ID, 1)
+	in["email"] = "amira@example.TN"
+	e.anonymous().refuse(429, "rate_limited", ev, in)
+	in["email"] = "sami@example.tn"
+	e.anonymous().mustBook(ev, in)
 }
 
 func TestPrivateEventNeedsItsKeyToBook(t *testing.T) {

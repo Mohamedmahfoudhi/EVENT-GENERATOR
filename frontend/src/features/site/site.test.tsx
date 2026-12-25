@@ -9,6 +9,7 @@ import { defaultPage } from "@/test/page";
 import { testEvent } from "@/test/render";
 import { EventSite } from "./event-site";
 import { pageLocale } from "./languages";
+import { eventData, StructuredData } from "./structured-data";
 import { bandStyle, contrast, readableOn } from "./theme";
 
 const data = (change: Partial<SiteData> = {}): SiteData => ({
@@ -88,4 +89,30 @@ it("always finds readable text for a color", () => {
   for (const color of ["#0b57a4", "#f2b632", "#777777", "#757575", "#ffffff", "#000000"]) {
     expect(contrast(color, readableOn(color))).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+describe("structured data", () => {
+  it("describes the event without the link for participants", () => {
+    const site = data({
+      venue_type: "hybrid",
+      cover: { id: "c", url: "/api/v1/files/c.png" },
+      tickets: [{ id: "k", category: "standard", name: { fr: "Entrée" }, description: {}, price_millimes: 0, sales_start_at: null, sales_end_at: null, status: "sold_out", max: 0 }],
+    });
+    const found = eventData(site, "fr", "https://ie.tn");
+    expect(found).toMatchObject({
+      name: "Conférence IA",
+      image: ["https://ie.tn/api/v1/files/c.png"],
+      eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+      location: [{ "@type": "Place" }, { "@type": "VirtualLocation", url: "https://ie.tn/e/ai-conference" }],
+      offers: [{ name: "Entrée", price: 0, priceCurrency: "TND", availability: "https://schema.org/SoldOut" }],
+    });
+  });
+
+  it("cannot be closed by a title", () => {
+    const site = data();
+    site.translations = { fr: { ...site.translations.fr!, title: "</script><script>alert(1)</script>" } };
+    const { container } = render(<StructuredData event={site} locale="fr" />);
+    expect(container.innerHTML.match(/<\/script>/g)).toHaveLength(1);
+    expect(JSON.parse(container.textContent!).name).toBe("</script><script>alert(1)</script>");
+  });
 });
