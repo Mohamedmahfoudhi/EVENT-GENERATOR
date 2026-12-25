@@ -30,6 +30,7 @@ var (
 	errReused      = httpx.Conflict("idempotency_conflict", "This key was already used for a different request.")
 	errCancelled   = httpx.Conflict("booking_cancelled", "This booking is cancelled.")
 	errStarted     = httpx.Conflict("event_started", "The event has started, so this booking cannot be cancelled any more.")
+	errUsed        = httpx.Conflict("booking_used", "Somebody already entered with a ticket of this booking.")
 	errNoKey       = httpx.BadRequest("idempotency_key_required", "Send an Idempotency-Key header of 16 to 64 characters.")
 	errUnknownType = httpx.BadRequest("unknown_ticket_type", "This ticket does not exist.")
 )
@@ -180,6 +181,11 @@ func (s *Service) Cancel(ctx context.Context, eventID, id uuid.UUID, by string) 
 		if by == ByParticipant && !now.Before(e.StartsAt) || !now.Before(e.EndsAt) {
 			return errStarted
 		}
+		if used, err := s.Repo.entered(ctx, b.ID); err != nil {
+			return err
+		} else if used {
+			return errUsed
+		}
 		perType := map[uuid.UUID]int{}
 		for _, t := range b.Tickets {
 			perType[t.TicketTypeID]++
@@ -217,6 +223,16 @@ func (s *Service) Cancel(ctx context.Context, eventID, id uuid.UUID, by string) 
 func (s *Service) EventCancelled(ctx context.Context, eventID uuid.UUID) error {
 	_, err := s.Outbox.AddForEvent(ctx, eventID, notifications.EventCancelled)
 	return err
+}
+
+// reminderLead is how long before the start people are reminded.
+const reminderLead = 24 * time.Hour
+
+// PlanReminders writes the reminders of the events that start soon. The people who registered in the last
+// day just received their tickets, so they get none.
+func (s *Service) PlanReminders(ctx context.Context) (int64, error) {
+	now := s.now()
+	return s.Outbox.AddReminders(ctx, now, now.Add(reminderLead), reminderLead)
 }
 
 // Resend sends the confirmation again, to the address of the booking only.

@@ -18,7 +18,10 @@ export type Permission =
   | "events.assign"
   | "tickets.manage"
   | "bookings.view"
-  | "bookings.manage";
+  | "bookings.manage"
+  | "checkin.scan"
+  | "checkin.undo"
+  | "reports.view";
 
 export const organizationTypes = [
   "company",
@@ -259,6 +262,46 @@ export type Ticket = {
   type_name: Text;
   category: TicketCategory;
   status: "valid" | "cancelled";
+  checked_in_at: string | null;
+};
+
+export type ScannedTicket = Omit<Ticket, "type_id"> & { reference: string };
+export type ScanResult = "accepted" | "already" | "cancelled" | "wrong_event" | "unknown";
+export type Scan = { result: ScanResult; ticket: ScannedTicket | null };
+
+export type Day = { day: string; tickets: number };
+
+export type EventStats = {
+  bookings: number;
+  cancelled_bookings: number;
+  tickets: number;
+  checked_in: number;
+  capacity: number | null;
+  types: { id: string; name: Text; quantity: number; tickets: number; checked_in: number }[];
+  daily: Day[];
+  arrivals: { hour: string; arrivals: number }[];
+};
+
+export type EventLine = {
+  id: string;
+  title: Text;
+  default_locale: Locale;
+  status: EventStatus;
+  starts_at: string;
+  time_zone: string;
+  tickets: number;
+  checked_in: number;
+};
+
+export type OrganizationStats = {
+  events: number;
+  upcoming: number;
+  tickets: number;
+  past_tickets: number;
+  past_checked_in: number;
+  daily: Day[];
+  next: EventLine[];
+  past: EventLine[];
 };
 
 export type BookingStatus = "confirmed" | "cancelled";

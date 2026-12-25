@@ -56,5 +56,13 @@ type Ticket struct {
 	Status       string
 	CreatedAt    time.Time
 
-	Type *tickets.Type `gorm:"foreignKey:TicketTypeID"`
+	Type    *tickets.Type `gorm:"foreignKey:TicketTypeID"`
+	CheckIn *CheckIn      `gorm:"foreignKey:TicketID"`
+}
+
+// CheckIn records that a ticket entered. The checkin module writes it.
+type CheckIn struct {
+	TicketID    uuid.UUID `gorm:"primaryKey"`
+	CheckedInBy *uuid.UUID
+	CreatedAt   time.Time
 }

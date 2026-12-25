@@ -81,6 +81,17 @@ func (o *Outbox) AddForEvent(ctx context.Context, eventID uuid.UUID, kind Templa
 	return res.RowsAffected, res.Error
 }
 
+// AddReminders plans a reminder for the events that start between two moments, except for bookings made less
+// than lead before the start.
+func (o *Outbox) AddReminders(ctx context.Context, from, to time.Time, lead time.Duration) (int64, error) {
+	res := database.Conn(ctx, o.db).Exec(`INSERT INTO notifications (organization_id, booking_id, kind)
+		SELECT b.organization_id, b.id, ? FROM bookings b JOIN events e ON e.id = b.event_id
+		WHERE e.status IN ('published', 'closed') AND e.starts_at > ? AND e.starts_at <= ?
+			AND b.status = 'confirmed' AND b.created_at < e.starts_at - ? * interval '1 second'
+		ON CONFLICT (booking_id, kind) DO NOTHING`, EventReminder, from, to, int(lead.Seconds()))
+	return res.RowsAffected, res.Error
+}
+
 // Nudge asks for a delivery now. Call it after the commit.
 func (o *Outbox) Nudge(ctx context.Context) {
 	if o.nudge == nil {

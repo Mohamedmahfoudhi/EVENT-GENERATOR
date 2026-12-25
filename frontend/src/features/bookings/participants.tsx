@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal, Search } from "lucide-react";
+import { Download, MoreHorizontal, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -27,11 +27,13 @@ export function Participants() {
   const message = useErrorMessage();
   const text = useEventText();
   const { event } = useEvent();
-  const [filter, setFilter] = useState({ page: 1, q: "", status: "", ticket_type: "" });
+  const [filter, setFilter] = useState({ page: 1, q: "", status: "", ticket_type: "", attendance: "" });
   const q = useDebounced(filter.q);
   const bookings = useBookings(event.id, { ...filter, q });
   const types = useTicketTypes(event.id);
-  const unfiltered = !q && !filter.status && !filter.ticket_type;
+  const unfiltered = !q && !filter.status && !filter.ticket_type && !filter.attendance;
+  const locale = useLocale();
+  const exported = new URLSearchParams({ q, status: filter.status, ticket_type: filter.ticket_type, attendance: filter.attendance, locale });
   const none = bookings.data?.meta.total === 0;
   if (bookings.isError) return <Alert tone="danger">{message(bookings.error)}</Alert>;
   if (!bookings.data) return <Skeleton className="h-64" />;
@@ -39,7 +41,7 @@ export function Participants() {
   return (
     <>
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative min-w-56 flex-1">
+        <div className="relative basis-full">
           <Search aria-hidden className="absolute start-3 top-3 size-5 text-muted" />
           <input
             type="search"
@@ -60,6 +62,16 @@ export function Participants() {
           <option value="confirmed">{t("confirmed")}</option>
           <option value="cancelled">{t("cancelled")}</option>
         </select>
+        <select
+          aria-label={t("attendance")}
+          value={filter.attendance}
+          onChange={(e) => setFilter({ ...filter, page: 1, attendance: e.target.value })}
+          className={cn(control, "h-11 w-auto")}
+        >
+          <option value="">{t("everyone")}</option>
+          <option value="in">{t("arrived")}</option>
+          <option value="out">{t("expected")}</option>
+        </select>
         {(types.data?.length ?? 0) > 1 && (
           <select
             aria-label={t("ticket")}
@@ -75,6 +87,12 @@ export function Participants() {
             ))}
           </select>
         )}
+        <Button asChild variant="secondary" className="sm:ms-auto">
+          <a href={`/api/v1/events/${event.id}/bookings/export?${exported}`} download>
+            <Download aria-hidden className="size-4" />
+            {t("export")}
+          </a>
+        </Button>
       </div>
       {none ? (
         <Empty title={t("no_match")} />
@@ -137,6 +155,11 @@ function Row({ booking }: { booking: Booking }) {
         {booking.tickets.map((ticket) => (
           <li key={ticket.id}>
             {ticket.holder_name} <span className="text-muted">({text(ticket.type_name)})</span>
+            {ticket.checked_in_at && (
+              <span className="block text-success">
+                {t("arrived_at", { date: format.dateTime(new Date(ticket.checked_in_at), { dateStyle: "medium", timeStyle: "short", timeZone: event.time_zone }) })}
+              </span>
+            )}
           </li>
         ))}
       </ul>

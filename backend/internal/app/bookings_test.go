@@ -29,7 +29,7 @@ func (c *client) createType(ev events.Response, in obj) tickets.Response {
 	return decode[tickets.Response](c.e.t, c.want(201, "", "POST", path(ev)+"/ticket-types", in))
 }
 
-func booking(typeID uuid.UUID, quantity int) obj {
+func booking(typeID any, quantity int) obj {
 	return obj{"items": []obj{{"ticket_type_id": typeID, "quantity": quantity}}, "full_name": "Amira Ben Salah",
 		"email": "Amira@Example.tn", "locale": "fr"}
 }

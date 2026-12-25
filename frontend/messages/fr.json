@@ -262,7 +262,10 @@
     "booking_cancelled": "Cette inscription est annulée.",
     "event_started": "L’événement a commencé, cette inscription ne peut plus être annulée.",
     "unknown_ticket_type": "Ce billet n’est plus proposé. Rechargez la page.",
-    "ticket_type_used": "Ce billet a été réservé. Cessez plutôt de le proposer."
+    "ticket_type_used": "Ce billet a été réservé. Cessez plutôt de le proposer.",
+    "booking_used": "Quelqu’un est déjà entré avec un billet de cette inscription.",
+    "checkin_closed": "L’accueil est fermé pour cet événement.",
+    "code_required": "Scannez à nouveau le code."
   },
   "not_found": {
     "title": "Il n'y a pas de porte ici",
@@ -335,7 +338,9 @@
     "team": "Équipe",
     "website": "Site web",
     "tickets": "Billets",
-    "participants": "Participants"
+    "participants": "Participants",
+    "check_in": "Accueil",
+    "statistics": "Statistiques"
   },
   "event_actions": {
     "preview": "Aperçu",
@@ -722,6 +727,65 @@
     "cancel_done": "Inscription annulée",
     "cancel_title": "Annuler l’inscription de {name} ?",
     "cancel_body": "Le participant reçoit un e-mail et ses billets cessent de fonctionner.",
-    "keep": "La garder"
+    "keep": "La garder",
+    "attendance": "Présence",
+    "everyone": "Tout le monde",
+    "arrived": "Arrivés",
+    "expected": "Encore attendus",
+    "arrived_at": "Entrée : {date}",
+    "export": "Télécharger pour Excel"
+  },
+  "charts": {
+    "explore": "{title}. Utilisez les flèches pour lire chaque valeur.",
+    "table": "Afficher en tableau"
+  },
+  "check_in": {
+    "scan": "Scanner les billets",
+    "progress": "{n} personnes arrivées sur {total}",
+    "start": "Démarrer la caméra",
+    "stop": "Arrêter",
+    "camera": "Caméra",
+    "aim": "Placez le QR code dans le cadre.",
+    "camera_refused": "La caméra est bloquée. Autorisez-la pour ce site dans les réglages du navigateur, ou cherchez les personnes par nom.",
+    "camera_missing": "Aucune caméra n’a pu démarrer. Cherchez plutôt les personnes par nom.",
+    "camera_insecure": "La caméra ne fonctionne qu’avec une connexion sécurisée. Ouvrez cette page avec une adresse en https.",
+    "event_cancelled": "Cet événement est annulé. L’accueil est fermé.",
+    "accepted": "Bienvenue",
+    "already": "Déjà utilisé",
+    "cancelled": "Ce billet est annulé",
+    "wrong_event": "Ce billet est pour un autre événement",
+    "unknown": "Ce n’est pas un billet valable",
+    "entered_at": "Entrée le {time}",
+    "undo": "Annuler",
+    "undone": "L’entrée a été annulée",
+    "by_name": "Chercher par nom",
+    "by_name_body": "Pour les personnes qui ne peuvent pas montrer leur QR code.",
+    "search": "Nom, e-mail ou référence",
+    "nobody": "Personne ne correspond.",
+    "enter": "Faire entrer",
+    "enter_name": "Faire entrer {name}"
+  },
+  "statistics": {
+    "period": "Période",
+    "last_days": "{n} derniers jours",
+    "daily": "Billets réservés par jour",
+    "tickets_unit": "billets",
+    "people_unit": "personnes",
+    "tickets": "Billets réservés",
+    "of_capacity": "{share} des {n} places",
+    "bookings": "Inscriptions",
+    "cancelled": "Annulées",
+    "arrived": "Personnes arrivées",
+    "of_tickets": "{share} des billets",
+    "by_type": "Par billet",
+    "type_line": "{n} sur {total} réservés, {arrived} arrivés",
+    "arrivals": "Arrivées par heure",
+    "upcoming": "Événements à venir",
+    "attendance": "Taux de présence",
+    "attendance_note": "Aux événements terminés",
+    "next_events": "Prochainement",
+    "past_events": "Récemment terminés",
+    "registered": "{count, plural, one {{n} personne inscrite} other {{n} personnes inscrites}}",
+    "came": "{n} présents sur {total}"
   }
 }

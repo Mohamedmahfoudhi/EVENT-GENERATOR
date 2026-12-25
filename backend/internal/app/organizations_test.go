@@ -78,6 +78,7 @@ func orgRoutes(org, memberID, invitationID string) []route {
 		{"DELETE", org + "/invitations/" + invitationID, nil, rbac.MembersManage},
 		{"DELETE", org + "/membership", nil, ""},
 		{"GET", org + "/events", nil, rbac.EventsView},
+		{"GET", org + "/statistics", nil, rbac.ReportsView},
 		{"POST", org + "/events", newEvent("Event"), rbac.EventsCreate},
 	}
 }
@@ -131,7 +132,7 @@ func TestTenantIsolation(t *testing.T) {
 
 func TestPermissionMatrix(t *testing.T) {
 	granted := map[rbac.RoleKey][]rbac.Permission{
-		rbac.EventManager: {rbac.OrganizationView, rbac.MembersView, rbac.EventsView, rbac.EventsCreate},
+		rbac.EventManager: {rbac.OrganizationView, rbac.MembersView, rbac.EventsView, rbac.EventsCreate, rbac.ReportsView},
 		rbac.EventStaff:   {rbac.OrganizationView, rbac.EventsView},
 	}
 	e := newEnv(t)

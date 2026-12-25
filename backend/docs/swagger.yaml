@@ -226,6 +226,9 @@ definitions:
     properties:
       category:
         type: string
+      checked_in_at:
+        description: CheckedInAt is the time of entry.
+        type: string
       holder_name:
         type: string
       id:
@@ -270,6 +273,9 @@ definitions:
     properties:
       category:
         type: string
+      checked_in_at:
+        description: CheckedInAt is the time of entry.
+        type: string
       holder_name:
         type: string
       id:
@@ -277,6 +283,64 @@ definitions:
       status:
         type: string
       type_id:
+        type: string
+      type_name:
+        $ref: '#/definitions/i18n.Text'
+    type: object
+  checkin.Progress:
+    properties:
+      checked_in:
+        type: integer
+      expected:
+        type: integer
+    type: object
+  checkin.Request:
+    properties:
+      code:
+        description: Code is the content of a QR code. Without it, TicketID names
+          a ticket found by its holder.
+        maxLength: 300
+        type: string
+      ticket_id:
+        type: string
+    type: object
+  checkin.Result:
+    enum:
+    - accepted
+    - already
+    - cancelled
+    - wrong_event
+    - unknown
+    type: string
+    x-enum-varnames:
+    - Accepted
+    - Already
+    - Cancelled
+    - WrongEvent
+    - Unknown
+  checkin.ScanResponse:
+    properties:
+      result:
+        $ref: '#/definitions/checkin.Result'
+      ticket:
+        allOf:
+        - $ref: '#/definitions/checkin.Ticket'
+        description: Ticket is empty when the code is unknown or belongs to another
+          event.
+    type: object
+  checkin.Ticket:
+    properties:
+      category:
+        type: string
+      checked_in_at:
+        type: string
+      holder_name:
+        type: string
+      id:
+        type: string
+      reference:
+        type: string
+      status:
         type: string
       type_name:
         $ref: '#/definitions/i18n.Text'
@@ -729,6 +793,13 @@ definitions:
     - venue_type
     - visibility
     type: object
+  httpx.Data-array_checkin_Ticket:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/checkin.Ticket'
+        type: array
+    type: object
   httpx.Data-array_events_AssigneeResponse:
     properties:
       data:
@@ -789,6 +860,16 @@ definitions:
       data:
         $ref: '#/definitions/bookings.Response'
     type: object
+  httpx.Data-checkin_Progress:
+    properties:
+      data:
+        $ref: '#/definitions/checkin.Progress'
+    type: object
+  httpx.Data-checkin_ScanResponse:
+    properties:
+      data:
+        $ref: '#/definitions/checkin.ScanResponse'
+    type: object
   httpx.Data-events_ImageResponse:
     properties:
       data:
@@ -838,6 +919,16 @@ definitions:
     properties:
       data:
         $ref: '#/definitions/organizations.Response'
+    type: object
+  httpx.Data-reports_EventStats:
+    properties:
+      data:
+        $ref: '#/definitions/reports.EventStats'
+    type: object
+  httpx.Data-reports_OrganizationStats:
+    properties:
+      data:
+        $ref: '#/definitions/reports.OrganizationStats'
     type: object
   httpx.Data-templates_Page:
     properties:
@@ -1147,6 +1238,9 @@ definitions:
     - tickets.manage
     - bookings.view
     - bookings.manage
+    - checkin.scan
+    - checkin.undo
+    - reports.view
     type: string
     x-enum-comments:
       EventsAll: without it, only assigned events are accessible
@@ -1157,6 +1251,9 @@ definitions:
     - ""
     - ""
     - without it, only assigned events are accessible
+    - ""
+    - ""
+    - ""
     - ""
     - ""
     - ""
@@ -1182,6 +1279,9 @@ definitions:
     - TicketsManage
     - BookingsView
     - BookingsManage
+    - CheckinScan
+    - CheckinUndo
+    - ReportsView
   rbac.RoleKey:
     enum:
     - organization_admin
@@ -1200,6 +1300,105 @@ definitions:
         items:
           $ref: '#/definitions/rbac.Permission'
         type: array
+    type: object
+  reports.Day:
+    properties:
+      day:
+        type: string
+      tickets:
+        type: integer
+    type: object
+  reports.EventLine:
+    properties:
+      checked_in:
+        type: integer
+      default_locale:
+        type: string
+      id:
+        type: string
+      starts_at:
+        type: string
+      status:
+        $ref: '#/definitions/events.Status'
+      tickets:
+        type: integer
+      time_zone:
+        type: string
+      title:
+        $ref: '#/definitions/i18n.Text'
+    type: object
+  reports.EventStats:
+    properties:
+      arrivals:
+        items:
+          $ref: '#/definitions/reports.Hour'
+        type: array
+      bookings:
+        type: integer
+      cancelled_bookings:
+        type: integer
+      capacity:
+        type: integer
+      checked_in:
+        type: integer
+      daily:
+        items:
+          $ref: '#/definitions/reports.Day'
+        type: array
+      tickets:
+        type: integer
+      types:
+        items:
+          $ref: '#/definitions/reports.TypeStats'
+        type: array
+    type: object
+  reports.Hour:
+    properties:
+      arrivals:
+        type: integer
+      hour:
+        description: clock of the event, such as 2027-03-18T09:00
+        type: string
+    type: object
+  reports.OrganizationStats:
+    properties:
+      daily:
+        items:
+          $ref: '#/definitions/reports.Day'
+        type: array
+      events:
+        type: integer
+      next:
+        items:
+          $ref: '#/definitions/reports.EventLine'
+        type: array
+      past:
+        items:
+          $ref: '#/definitions/reports.EventLine'
+        type: array
+      past_checked_in:
+        type: integer
+      past_tickets:
+        description: 'Attendance is measured on events that are over: the others have
+          not had their chance yet.'
+        type: integer
+      tickets:
+        type: integer
+      upcoming:
+        type: integer
+    type: object
+  reports.TypeStats:
+    properties:
+      checked_in:
+        type: integer
+      id:
+        type: string
+      name:
+        $ref: '#/definitions/i18n.Text'
+      quantity:
+        type: integer
+      tickets:
+        type: integer
     type: object
   templates.Config:
     properties:
@@ -2044,6 +2243,10 @@ paths:
         in: query
         name: ticket_type
         type: string
+      - description: in or out
+        in: query
+        name: attendance
+        type: string
       - description: Search in names, emails and references
         in: query
         name: q
@@ -2131,6 +2334,150 @@ paths:
       summary: Send the confirmation email again
       tags:
       - Bookings
+  /events/{eventId}/bookings/export:
+    get:
+      description: One row per ticket, with the same filters as the list.
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: en, fr or ar
+        in: query
+        name: locale
+        type: string
+      - description: confirmed or cancelled
+        in: query
+        name: status
+        type: string
+      - description: Ticket type ID
+        in: query
+        name: ticket_type
+        type: string
+      - description: in or out
+        in: query
+        name: attendance
+        type: string
+      - description: Search in names, emails and references
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Download the participants as an Excel file
+      tags:
+      - Bookings
+  /events/{eventId}/check-ins:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-checkin_Progress'
+      security:
+      - Session: []
+      summary: Count expected and admitted participants
+      tags:
+      - Check-in
+    post:
+      description: 'Answers 200 for every scan. The result tells whether the person
+        may enter: accepted, already, cancelled, wrong_event or unknown.'
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: QR code or ticket ID
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/checkin.Request'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-checkin_ScanResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Check a ticket in
+      tags:
+      - Check-in
+  /events/{eventId}/check-ins/{ticketId}:
+    delete:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Ticket ID
+        in: path
+        name: ticketId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Undo a check-in
+      tags:
+      - Check-in
+  /events/{eventId}/check-ins/search:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Text to find
+        in: query
+        name: q
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_checkin_Ticket'
+      security:
+      - Session: []
+      summary: Find valid tickets by name, email or reference
+      tags:
+      - Check-in
   /events/{eventId}/images:
     post:
       consumes:
@@ -2382,6 +2729,32 @@ paths:
       summary: Check whether an address is available
       tags:
       - Events
+  /events/{eventId}/statistics:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: 7, 30 or 90 days of registrations
+        in: query
+        name: days
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-reports_EventStats'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Statistics of an event
+      tags:
+      - Statistics
   /events/{eventId}/status:
     patch:
       description: Publishing answers event_not_ready with the missing fields when
@@ -3075,6 +3448,34 @@ paths:
       summary: Leave the organization
       tags:
       - Members
+  /organizations/{orgId}/statistics:
+    get:
+      description: Members who only see their assigned events get the statistics of
+        those.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: 7, 30 or 90 days of registrations
+        in: query
+        name: days
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-reports_OrganizationStats'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Statistics of the events of an organization
+      tags:
+      - Statistics
   /public/bookings/{reference}:
     get:
       parameters:

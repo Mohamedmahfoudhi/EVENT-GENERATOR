@@ -13,7 +13,7 @@ decisions behind it. The data model is in [database.md](database.md) and the HTT
 | 2 | Events, lifecycle, slugs, public URLs | **Implemented** |
 | 3 | Template engine | **Implemented** |
 | 4 | Free reservations | **Implemented** |
-| 5 | Check-in, notifications, exports, statistics | Yes |
+| 5 | Check-in, notifications, exports, statistics | **Implemented** |
 | 6 | **Paid reservations** | **No, moved to the next version** |
 | 7 | SaaS subscriptions | Yes, see the note below |
 | 8 | Production readiness | Yes |
@@ -47,7 +47,7 @@ binaries.
 | Binary | Role |
 |---|---|
 | `cmd/api` | Serves the REST API |
-| `cmd/worker` | Runs Asynq jobs: emails, notifications of bookings, the daily purge of expired data and unused images, completion of ended events |
+| `cmd/worker` | Runs Asynq jobs: emails, notifications of bookings, reminders, the daily purge of expired data and unused images, completion of ended events |
 | `cmd/cli` | Runs migrations and creates Super Admins |
 
 The browser only talks to one origin. Next.js forwards `/api/*` to the Go API, so the session cookie
@@ -62,15 +62,15 @@ backend/
   internal/
     app/                      wiring: builds modules and the router
     platform/                 technical code with no business rules
-      config database httpx i18n identity images logging mailer ratelimit security storage
+      config database httpx i18n identity images logging mailer ratelimit security storage xlsx
     modules/                  business modules
-      auth users organizations members rbac audit notifications admin events files templates website tickets bookings
+      auth users organizations members rbac audit notifications admin events files templates website tickets bookings checkin reports
     testutil/                 throwaway databases and fakes for tests
   migrations/                 SQL migrations, embedded in the binaries
   docs/                       generated OpenAPI document
 frontend/
   src/app/                    routes only
-  src/features/               auth, organizations, members, account, events, bookings, design (editor),
+  src/features/               auth, organizations, members, account, events, bookings, checkin, reports, design (editor),
                               site (public pages), admin
   src/components/ui/          reusable UI components
   src/components/layout/      application shell
@@ -80,7 +80,7 @@ frontend/
 docs/                         this documentation
 ```
 
-Later phases add modules next to the existing ones: `checkin`, `reports` and `subscriptions`. `payments` comes with Phase 6.
+Later phases add modules next to the existing ones: `subscriptions`. `payments` comes with Phase 6.
 
 ### Inside a module
 
@@ -160,6 +160,8 @@ Handlers check **permissions**, never role names. The mapping lives in the datab
 | `events.create`, `events.update`, `events.publish`, `events.delete` | ✓ | ✓ | |
 | `events.slug`, `events.assign` | ✓ | | |
 | `tickets.manage`, `bookings.view`, `bookings.manage` | ✓ | ✓ | |
+| `checkin.scan` | ✓ | ✓ | ✓ |
+| `checkin.undo`, `reports.view` | ✓ | ✓ | |
 
 Each phase adds its own permissions in its own migration.
 
@@ -269,6 +271,31 @@ the booking, so there is never a booking without its email or the reverse. The w
 and also looks every minute. It skips rows that another worker holds, retries for about a day, and composes
 each email from current data: a booking cancelled in the meantime gets no confirmation. If the worker stops
 between sending an email and recording it, that email can be sent twice.
+
+## Check-in, exports and statistics
+
+**One entry per ticket.** `check_ins` has the ticket as its primary key, so the database decides which of two
+devices was first. A scan always answers `200` with a result (`accepted`, `already`, `cancelled`,
+`wrong_event`, `unknown`), because each one is something the person at the door must see. Check-in and
+cancellation lock the same ticket rows: a person cannot enter with a ticket that is being cancelled, and a
+booking that somebody has used cannot be cancelled.
+
+**Staff see little.** They find people by name, email or reference, but only see names, ticket types and
+references. Managers can undo a check-in, which is recorded in the audit log.
+
+**The scanner** reads the camera in the browser with `jsqr`, which works the same way on every phone. Browsers
+only give the camera to pages served over HTTPS, or on `localhost`. It needs a connection: there is no offline
+mode, because an offline device cannot know that a ticket was already used.
+
+**The export is an Excel file**, not CSV. Every cell is text, so a participant called `=1+1` cannot run a
+formula, and accents, Arabic and separators need no settings. Rows are streamed in pages.
+
+**Statistics are computed on demand** from the tables, without counters to keep in step. Days follow the time
+zone of the event, and `Africa/Tunis` for an organization. Members without `events.all` only get the numbers
+of their assigned events.
+
+**Reminders** are planned every ten minutes for events that start within 24 hours. People who registered
+during those last 24 hours get none, because they have just received their tickets.
 
 ## Other decisions
 

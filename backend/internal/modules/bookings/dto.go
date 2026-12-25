@@ -43,12 +43,17 @@ type TicketResponse struct {
 	TypeName   i18n.Text `json:"type_name"`
 	Category   string    `json:"category"`
 	Status     string    `json:"status"`
+	// CheckedInAt is the time of entry.
+	CheckedInAt *time.Time `json:"checked_in_at"`
 }
 
 func newTicket(t Ticket) TicketResponse {
 	out := TicketResponse{ID: t.ID, HolderName: t.HolderName, TypeID: t.TicketTypeID, Status: t.Status}
 	if t.Type != nil {
 		out.TypeName, out.Category = t.Type.Name, t.Type.Category
+	}
+	if t.CheckIn != nil {
+		out.CheckedInAt = &t.CheckIn.CreatedAt
 	}
 	return out
 }

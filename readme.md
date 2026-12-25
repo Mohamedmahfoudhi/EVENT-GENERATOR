@@ -3,8 +3,8 @@
 A SaaS platform for organizations in Tunisia to publish event websites from templates and manage
 registrations, tickets and check-in. The interface is available in Arabic, French and English.
 
-**Status:** Phases 1 to 4 are implemented: accounts, organizations, teams, events, templates, public pages and
-free reservations with QR tickets. Check-in comes in Phase 5. Paid reservations are planned for the next version.
+**Status:** Phases 1 to 5 are implemented: accounts, organizations, teams, events, templates, public pages, free
+reservations with QR tickets, check-in, exports and statistics. Subscriptions come in Phase 7. Paid reservations are planned for the next version.
 
 - [Architecture and decisions](docs/architecture.md)
 - [Database and entity relationship diagram](docs/database.md)

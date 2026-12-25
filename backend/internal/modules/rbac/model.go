@@ -36,6 +36,10 @@ const (
 	TicketsManage  Permission = "tickets.manage"
 	BookingsView   Permission = "bookings.view"
 	BookingsManage Permission = "bookings.manage"
+
+	CheckinScan Permission = "checkin.scan"
+	CheckinUndo Permission = "checkin.undo"
+	ReportsView Permission = "reports.view"
 )
 
 type Role struct {

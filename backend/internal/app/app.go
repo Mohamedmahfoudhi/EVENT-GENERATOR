@@ -19,12 +19,14 @@ import (
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/auth"
 	"instantevent/internal/modules/bookings"
+	"instantevent/internal/modules/checkin"
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/files"
 	"instantevent/internal/modules/members"
 	"instantevent/internal/modules/notifications"
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
+	"instantevent/internal/modules/reports"
 	"instantevent/internal/modules/templates"
 	"instantevent/internal/modules/tickets"
 	"instantevent/internal/modules/users"
@@ -110,11 +112,13 @@ func New(d Deps) (*App, error) {
 	eventService := events.NewService(events.Deps{Repo: events.NewRepository(d.DB), Pages: templateService, Orgs: orgRepo, Tx: tx, Audit: recorder,
 		Storage: d.Storage, AppURL: d.Config.AppURL})
 	eventHandler := events.NewHandler(eventService, guard)
+	signer := security.NewSigner(d.Config.AppSecret)
 	ticketService := tickets.NewService(d.DB, eventService)
 	bookingService := bookings.NewService(bookings.Deps{Repo: bookings.NewRepository(d.DB), Events: eventService, Tickets: ticketService,
-		Outbox: notifications.NewOutbox(d.DB, d.Nudge), Tx: tx, Audit: recorder, Signer: security.NewSigner(d.Config.AppSecret)})
+		Outbox: notifications.NewOutbox(d.DB, d.Nudge), Tx: tx, Audit: recorder, Signer: signer})
 	eventService.OnCancel(bookingService.EventCancelled)
 	bookingHandler := bookings.NewHandler(bookingService)
+	checkinHandler := checkin.NewHandler(checkin.NewService(d.DB, tx, recorder, signer))
 	websiteHandler := website.NewHandler(eventService, templateService, ticketService)
 
 	api := r.Group("/api/v1", httpx.SecurityHeaders(), crossOrigin,
@@ -144,6 +148,8 @@ func New(d Deps) (*App, error) {
 	websiteHandler.Register(event, guard)
 	tickets.NewHandler(ticketService).Register(event, guard)
 	bookingHandler.Register(event, guard)
+	checkinHandler.Register(event, guard)
+	reports.NewHandler(reports.NewService(d.DB)).Register(org, event, guard)
 
 	superAdmin := private.Group("/admin", auth.RequireSuperAdmin)
 	templates.NewHandler(templateService).Register(private, superAdmin)

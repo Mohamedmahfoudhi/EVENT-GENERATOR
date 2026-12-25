@@ -262,7 +262,10 @@
     "booking_cancelled": "This registration is cancelled.",
     "event_started": "The event has started, so this registration can no longer be cancelled.",
     "unknown_ticket_type": "This ticket is no longer offered. Reload the page.",
-    "ticket_type_used": "Someone has booked this ticket. Stop offering it instead."
+    "ticket_type_used": "Someone has booked this ticket. Stop offering it instead.",
+    "booking_used": "Somebody already entered with a ticket of this registration.",
+    "checkin_closed": "Check-in is closed for this event.",
+    "code_required": "Scan the code again."
   },
   "not_found": {
     "title": "There is no door here",
@@ -335,7 +338,9 @@
     "team": "Team",
     "website": "Website",
     "tickets": "Tickets",
-    "participants": "Participants"
+    "participants": "Participants",
+    "check_in": "Check-in",
+    "statistics": "Statistics"
   },
   "event_actions": {
     "preview": "Preview",
@@ -722,6 +727,65 @@
     "cancel_done": "Registration cancelled",
     "cancel_title": "Cancel the registration of {name}?",
     "cancel_body": "The participant receives an email and the tickets stop working.",
-    "keep": "Keep it"
+    "keep": "Keep it",
+    "attendance": "Attendance",
+    "everyone": "Everyone",
+    "arrived": "Arrived",
+    "expected": "Still expected",
+    "arrived_at": "Arrived {date}",
+    "export": "Download for Excel"
+  },
+  "charts": {
+    "explore": "{title}. Use the arrow keys to read each value.",
+    "table": "Show as a table"
+  },
+  "check_in": {
+    "scan": "Scan tickets",
+    "progress": "{n} of {total} people have arrived",
+    "start": "Start the camera",
+    "stop": "Stop",
+    "camera": "Camera",
+    "aim": "Hold the QR code inside the frame.",
+    "camera_refused": "The camera is blocked. Allow it for this site in the settings of your browser, or find people by name.",
+    "camera_missing": "No camera could be started. Find people by name instead.",
+    "camera_insecure": "The camera only works over a secure connection. Open this page with an address that starts with https.",
+    "event_cancelled": "This event is cancelled. Nobody can be checked in.",
+    "accepted": "Welcome",
+    "already": "Already used",
+    "cancelled": "This ticket is cancelled",
+    "wrong_event": "This ticket is for another event",
+    "unknown": "This is not a valid ticket",
+    "entered_at": "Entered {time}",
+    "undo": "Undo",
+    "undone": "The check-in was undone",
+    "by_name": "Find by name",
+    "by_name_body": "For people who cannot show their QR code.",
+    "search": "Name, email or reference",
+    "nobody": "Nobody matches.",
+    "enter": "Check in",
+    "enter_name": "Check in {name}"
+  },
+  "statistics": {
+    "period": "Period",
+    "last_days": "Last {n} days",
+    "daily": "Tickets booked per day",
+    "tickets_unit": "tickets",
+    "people_unit": "people",
+    "tickets": "Tickets booked",
+    "of_capacity": "{share} of {n} places",
+    "bookings": "Registrations",
+    "cancelled": "Cancelled",
+    "arrived": "People arrived",
+    "of_tickets": "{share} of the tickets",
+    "by_type": "By ticket",
+    "type_line": "{n} of {total} booked, {arrived} arrived",
+    "arrivals": "Arrivals per hour",
+    "upcoming": "Upcoming events",
+    "attendance": "Attendance",
+    "attendance_note": "At events that are over",
+    "next_events": "Coming next",
+    "past_events": "Recently over",
+    "registered": "{count, plural, one {{n} person registered} other {{n} people registered}}",
+    "came": "{n} of {total} came"
   }
 }

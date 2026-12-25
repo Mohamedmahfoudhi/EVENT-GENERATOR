@@ -1,12 +1,15 @@
 package bookings
 
 import (
+	"log/slog"
+
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/rbac"
 	"instantevent/internal/platform/httpx"
+	"instantevent/internal/platform/i18n"
 )
 
 type Handler struct{ service *Service }
@@ -22,6 +25,7 @@ func (h *Handler) RegisterPublic(r gin.IRoutes) {
 // Register expects a group that verified access to the event.
 func (h *Handler) Register(event gin.IRoutes, g *rbac.Guard) {
 	event.GET("/bookings", g.Require(rbac.BookingsView), httpx.Handle(h.list))
+	event.GET("/bookings/export", g.Require(rbac.BookingsView), httpx.Handle(h.export))
 	event.POST("/bookings/:bookingId/cancel", g.Require(rbac.BookingsManage), httpx.Handle(h.cancel))
 	event.POST("/bookings/:bookingId/resend", g.Require(rbac.BookingsManage), httpx.Handle(h.resend))
 }
@@ -104,6 +108,7 @@ func (h *Handler) answer(c *gin.Context, b Booking) error {
 // @Param    eventId path string true "Event ID"
 // @Param    status query string false "confirmed or cancelled"
 // @Param    ticket_type query string false "Ticket type ID"
+// @Param    attendance query string false "in or out"
 // @Param    q query string false "Search in names, emails and references"
 // @Param    page query int false "Page"
 // @Param    per_page query int false "Page size, 100 at most"
@@ -115,10 +120,8 @@ func (h *Handler) list(c *gin.Context) error {
 	if err != nil {
 		return err
 	}
-	f := Filter{EventID: events.From(c).ID, Status: c.Query("status"), Search: httpx.Search(c), Page: p.Page, PerPage: p.PerPage}
-	if id, err := uuid.Parse(c.Query("ticket_type")); err == nil {
-		f.TicketTypeID = &id
-	}
+	f := filter(c)
+	f.Page, f.PerPage = p.Page, p.PerPage
 	list, total, err := h.service.Repo.list(c.Request.Context(), f)
 	if err != nil {
 		return err
@@ -128,6 +131,48 @@ func (h *Handler) list(c *gin.Context) error {
 		out[i] = newResponse(b)
 	}
 	return httpx.List(c, out, p, total)
+}
+
+func filter(c *gin.Context) Filter {
+	f := Filter{EventID: events.From(c).ID, Status: c.Query("status"), Attendance: c.Query("attendance"), Search: httpx.Search(c)}
+	if id, err := uuid.Parse(c.Query("ticket_type")); err == nil {
+		f.TicketTypeID = &id
+	}
+	return f
+}
+
+// @Summary  Download the participants as an Excel file
+// @Description One row per ticket, with the same filters as the list.
+// @Tags     Bookings
+// @Security Session
+// @Produce  application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+// @Param    eventId path string true "Event ID"
+// @Param    locale query string false "en, fr or ar"
+// @Param    status query string false "confirmed or cancelled"
+// @Param    ticket_type query string false "Ticket type ID"
+// @Param    attendance query string false "in or out"
+// @Param    q query string false "Search in names, emails and references"
+// @Success  200 {file} file
+// @Failure  403 {object} httpx.ErrorBody
+// @Router   /events/{eventId}/bookings/export [get]
+func (h *Handler) export(c *gin.Context) error {
+	e, locale := events.From(c), c.Query("locale")
+	if !i18n.Supported(locale) {
+		locale = e.DefaultLocale
+	}
+	c.Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	c.Header("Content-Disposition", `attachment; filename="`+e.Slug+`.xlsx"`)
+	c.Header("Cache-Control", "no-store")
+	if err := h.service.Export(c.Request.Context(), c.Writer, e, filter(c), locale); err != nil {
+		if !c.Writer.Written() {
+			c.Writer.Header().Del("Content-Type")
+			c.Writer.Header().Del("Content-Disposition")
+			return err
+		}
+		// Part of the file has left. It is an unfinished archive, which Excel refuses to open.
+		slog.ErrorContext(c.Request.Context(), "export interrupted", "event_id", e.ID, "error", err)
+	}
+	return nil
 }
 
 // @Summary  Cancel a registration

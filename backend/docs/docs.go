@@ -851,6 +851,12 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "in or out",
+                        "name": "attendance",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "Search in names, emails and references",
                         "name": "q",
                         "in": "query"
@@ -873,6 +879,76 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/httpx.Page-bookings_Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/bookings/export": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "One row per ticket, with the same filters as the list.",
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Download the participants as an Excel file",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "en, fr or ar",
+                        "name": "locale",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "confirmed or cancelled",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Ticket type ID",
+                        "name": "ticket_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "in or out",
+                        "name": "attendance",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search in names, emails and references",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
                         }
                     },
                     "403": {
@@ -973,6 +1049,163 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/check-ins": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Check-in"
+                ],
+                "summary": "Count expected and admitted participants",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-checkin_Progress"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Answers 200 for every scan. The result tells whether the person may enter: accepted, already, cancelled, wrong_event or unknown.",
+                "tags": [
+                    "Check-in"
+                ],
+                "summary": "Check a ticket in",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "QR code or ticket ID",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/checkin.Request"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-checkin_ScanResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/check-ins/search": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Check-in"
+                ],
+                "summary": "Find valid tickets by name, email or reference",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Text to find",
+                        "name": "q",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_checkin_Ticket"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/check-ins/{ticketId}": {
+            "delete": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Check-in"
+                ],
+                "summary": "Undo a check-in",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Ticket ID",
+                        "name": "ticketId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/httpx.ErrorBody"
                         }
@@ -1366,6 +1599,48 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/httpx.Data-events_SlugCheckResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/statistics": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Statistics"
+                ],
+                "summary": "Statistics of an event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "7, 30 or 90 days of registrations",
+                        "name": "days",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-reports_EventStats"
                         }
                     },
                     "403": {
@@ -2467,6 +2742,49 @@ const docTemplate = `{
                 }
             }
         },
+        "/organizations/{orgId}/statistics": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Members who only see their assigned events get the statistics of those.",
+                "tags": [
+                    "Statistics"
+                ],
+                "summary": "Statistics of the events of an organization",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "7, 30 or 90 days of registrations",
+                        "name": "days",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-reports_OrganizationStats"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/public/bookings/{reference}": {
             "get": {
                 "tags": [
@@ -3161,6 +3479,10 @@ const docTemplate = `{
                 "category": {
                     "type": "string"
                 },
+                "checked_in_at": {
+                    "description": "CheckedInAt is the time of entry.",
+                    "type": "string"
+                },
                 "holder_name": {
                     "type": "string"
                 },
@@ -3226,6 +3548,10 @@ const docTemplate = `{
                 "category": {
                     "type": "string"
                 },
+                "checked_in_at": {
+                    "description": "CheckedInAt is the time of entry.",
+                    "type": "string"
+                },
                 "holder_name": {
                     "type": "string"
                 },
@@ -3236,6 +3562,89 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "type_id": {
+                    "type": "string"
+                },
+                "type_name": {
+                    "$ref": "#/definitions/i18n.Text"
+                }
+            }
+        },
+        "checkin.Progress": {
+            "type": "object",
+            "properties": {
+                "checked_in": {
+                    "type": "integer"
+                },
+                "expected": {
+                    "type": "integer"
+                }
+            }
+        },
+        "checkin.Request": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "description": "Code is the content of a QR code. Without it, TicketID names a ticket found by its holder.",
+                    "type": "string",
+                    "maxLength": 300
+                },
+                "ticket_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "checkin.Result": {
+            "type": "string",
+            "enum": [
+                "accepted",
+                "already",
+                "cancelled",
+                "wrong_event",
+                "unknown"
+            ],
+            "x-enum-varnames": [
+                "Accepted",
+                "Already",
+                "Cancelled",
+                "WrongEvent",
+                "Unknown"
+            ]
+        },
+        "checkin.ScanResponse": {
+            "type": "object",
+            "properties": {
+                "result": {
+                    "$ref": "#/definitions/checkin.Result"
+                },
+                "ticket": {
+                    "description": "Ticket is empty when the code is unknown or belongs to another event.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/checkin.Ticket"
+                        }
+                    ]
+                }
+            }
+        },
+        "checkin.Ticket": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "checked_in_at": {
+                    "type": "string"
+                },
+                "holder_name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "reference": {
+                    "type": "string"
+                },
+                "status": {
                     "type": "string"
                 },
                 "type_name": {
@@ -3886,6 +4295,17 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Data-array_checkin_Ticket": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/checkin.Ticket"
+                    }
+                }
+            }
+        },
         "httpx.Data-array_events_AssigneeResponse": {
             "type": "object",
             "properties": {
@@ -3981,6 +4401,22 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Data-checkin_Progress": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/checkin.Progress"
+                }
+            }
+        },
+        "httpx.Data-checkin_ScanResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/checkin.ScanResponse"
+                }
+            }
+        },
         "httpx.Data-events_ImageResponse": {
             "type": "object",
             "properties": {
@@ -4058,6 +4494,22 @@ const docTemplate = `{
             "properties": {
                 "data": {
                     "$ref": "#/definitions/organizations.Response"
+                }
+            }
+        },
+        "httpx.Data-reports_EventStats": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/reports.EventStats"
+                }
+            }
+        },
+        "httpx.Data-reports_OrganizationStats": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/reports.OrganizationStats"
                 }
             }
         },
@@ -4518,7 +4970,10 @@ const docTemplate = `{
                 "events.assign",
                 "tickets.manage",
                 "bookings.view",
-                "bookings.manage"
+                "bookings.manage",
+                "checkin.scan",
+                "checkin.undo",
+                "reports.view"
             ],
             "x-enum-comments": {
                 "EventsAll": "without it, only assigned events are accessible"
@@ -4530,6 +4985,9 @@ const docTemplate = `{
                 "",
                 "",
                 "without it, only assigned events are accessible",
+                "",
+                "",
+                "",
                 "",
                 "",
                 "",
@@ -4555,7 +5013,10 @@ const docTemplate = `{
                 "EventsAssign",
                 "TicketsManage",
                 "BookingsView",
-                "BookingsManage"
+                "BookingsManage",
+                "CheckinScan",
+                "CheckinUndo",
+                "ReportsView"
             ]
         },
         "rbac.RoleKey": {
@@ -4582,6 +5043,155 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/rbac.Permission"
                     }
+                }
+            }
+        },
+        "reports.Day": {
+            "type": "object",
+            "properties": {
+                "day": {
+                    "type": "string"
+                },
+                "tickets": {
+                    "type": "integer"
+                }
+            }
+        },
+        "reports.EventLine": {
+            "type": "object",
+            "properties": {
+                "checked_in": {
+                    "type": "integer"
+                },
+                "default_locale": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/events.Status"
+                },
+                "tickets": {
+                    "type": "integer"
+                },
+                "time_zone": {
+                    "type": "string"
+                },
+                "title": {
+                    "$ref": "#/definitions/i18n.Text"
+                }
+            }
+        },
+        "reports.EventStats": {
+            "type": "object",
+            "properties": {
+                "arrivals": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.Hour"
+                    }
+                },
+                "bookings": {
+                    "type": "integer"
+                },
+                "cancelled_bookings": {
+                    "type": "integer"
+                },
+                "capacity": {
+                    "type": "integer"
+                },
+                "checked_in": {
+                    "type": "integer"
+                },
+                "daily": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.Day"
+                    }
+                },
+                "tickets": {
+                    "type": "integer"
+                },
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.TypeStats"
+                    }
+                }
+            }
+        },
+        "reports.Hour": {
+            "type": "object",
+            "properties": {
+                "arrivals": {
+                    "type": "integer"
+                },
+                "hour": {
+                    "description": "clock of the event, such as 2027-03-18T09:00",
+                    "type": "string"
+                }
+            }
+        },
+        "reports.OrganizationStats": {
+            "type": "object",
+            "properties": {
+                "daily": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.Day"
+                    }
+                },
+                "events": {
+                    "type": "integer"
+                },
+                "next": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.EventLine"
+                    }
+                },
+                "past": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.EventLine"
+                    }
+                },
+                "past_checked_in": {
+                    "type": "integer"
+                },
+                "past_tickets": {
+                    "description": "Attendance is measured on events that are over: the others have not had their chance yet.",
+                    "type": "integer"
+                },
+                "tickets": {
+                    "type": "integer"
+                },
+                "upcoming": {
+                    "type": "integer"
+                }
+            }
+        },
+        "reports.TypeStats": {
+            "type": "object",
+            "properties": {
+                "checked_in": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "quantity": {
+                    "type": "integer"
+                },
+                "tickets": {
+                    "type": "integer"
                 }
             }
         },

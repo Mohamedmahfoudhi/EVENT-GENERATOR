@@ -11,7 +11,7 @@ export function useTicketTypes(eventId: string) {
   });
 }
 
-export type BookingFilter = { page: number; q: string; status: string; ticket_type: string };
+export type BookingFilter = { page: number; q: string; status: string; ticket_type: string; attendance: string };
 
 export function useBookings(eventId: string, filter: BookingFilter) {
   const params = new URLSearchParams({ ...filter, page: String(filter.page), per_page: "25" });

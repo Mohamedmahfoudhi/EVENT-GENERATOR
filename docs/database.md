@@ -2,7 +2,7 @@
 
 PostgreSQL 18. The schema only changes through the SQL files in `backend/migrations`.
 
-- Tables of **phases 1 to 4** exist today.
+- Tables of **phases 1 to 5** exist today.
 - **Planned** tables show the intended design. Each one is finalized and migrated in its own phase.
 
 ## Phase 1
@@ -252,20 +252,28 @@ Two tables of the first design were dropped because they had nothing of their ow
 booking is on `bookings` and the name of each person on `tickets`, so there is no `participants` table. The
 lines of a booking are its tickets, so there is no `booking_items` table.
 
+## Phase 5: check-in
+
+```mermaid
+erDiagram
+    tickets ||--o| check_ins : "is used in"
+    users |o--o{ check_ins : performs
+
+    check_ins {
+        uuid ticket_id PK, FK "one entry per ticket"
+        uuid checked_in_by FK
+        timestamptz created_at
+    }
+```
+
 ## Planned
 
 ```mermaid
 erDiagram
     organizations ||--o{ subscriptions : holds
     subscription_plans ||--o{ subscriptions : defines
-    tickets ||--o| check_ins : "is used in"
     bookings ||--o{ payments : "is paid by"
 
-    check_ins {
-        uuid id PK
-        uuid ticket_id FK "unique, blocks double entry"
-        uuid checked_in_by FK
-    }
     payments {
         uuid id PK
         uuid booking_id FK
@@ -289,11 +297,8 @@ erDiagram
     }
 ```
 
-Points already settled for later phases:
-
-- **Double check-in:** the unique constraint on `check_ins.ticket_id` decides, not application code.
-- **`payments`** is created with Phase 6. SaaS subscription payments will use a separate table, so the
-  two financial flows never mix.
+**`payments`** is created with Phase 6. SaaS subscription payments will use a separate table, so the
+two financial flows never mix.
 
 ## Rules for migrations
 

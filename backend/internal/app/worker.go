@@ -27,6 +27,7 @@ import (
 const (
 	taskPurge          = "maintenance:purge_expired"
 	taskCompleteEvents = "events:complete_ended"
+	taskRemind         = "bookings:remind"
 )
 
 // WorkerDeps are the external resources of the worker.
@@ -77,6 +78,13 @@ func RunWorker(ctx context.Context, d WorkerDeps) error {
 		log.InfoContext(ctx, "expired data purged", "sessions_and_tokens", n, "images", images)
 		return err
 	})
+	mux.HandleFunc(taskRemind, func(ctx context.Context, _ *asynq.Task) error {
+		n, err := bookingService.PlanReminders(ctx)
+		if n > 0 {
+			log.InfoContext(ctx, "reminders planned", "emails", n)
+		}
+		return err
+	})
 	mux.HandleFunc(taskCompleteEvents, func(ctx context.Context, _ *asynq.Task) error {
 		n, err := eventRepo.CompleteEnded(ctx, time.Now().UTC())
 		if n > 0 {
@@ -100,6 +108,7 @@ func RunWorker(ctx context.Context, d WorkerDeps) error {
 	}{
 		{"0 2 * * *", taskPurge, time.Hour},
 		{"* * * * *", notifications.TaskDeliver, 50 * time.Second},
+		{"*/10 * * * *", taskRemind, 9 * time.Minute},
 		{"*/5 * * * *", taskCompleteEvents, 4 * time.Minute},
 	} {
 		if _, err := scheduler.Register(job.cron, asynq.NewTask(job.task, nil), asynq.Unique(job.unique)); err != nil {

@@ -83,7 +83,7 @@ describe("booking on the event page", () => {
 const own: OwnBooking = {
   reference: "ABCD2345", status: "confirmed", full_name: "Amira", email: "amira@example.tn", event: testEvent({ status: "published" }), organizer,
   online_url: "", can_cancel: true,
-  tickets: [{ id: "t1", holder_name: "Amira", type_id: "k1", type_name: { en: "Seat" }, category: "standard", status: "valid", qr: "data:image/png;base64,AA" }],
+  tickets: [{ id: "t1", holder_name: "Amira", type_id: "k1", type_name: { en: "Seat" }, category: "standard", status: "valid", checked_in_at: null, qr: "data:image/png;base64,AA" }],
 };
 
 it("a participant cancels with the key of the link", async () => {

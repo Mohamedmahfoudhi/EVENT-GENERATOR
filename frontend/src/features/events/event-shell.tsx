@@ -55,27 +55,36 @@ function Header({ event }: { event: Event }) {
   );
 }
 
+/** On a phone the tabs scroll, and the open one must be visible. */
+const reveal = (tab: HTMLElement | null) => {
+  const list = tab?.parentElement;
+  if (tab && list) list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+};
+
 function EventTabs() {
   const t = useTranslations("event_tabs");
   const pathname = usePathname();
-  const { base, can } = useEvent();
+  const { event, base, can } = useEvent();
   const tabs = [
     { key: "home", href: base, show: true },
     { key: "details", href: `${base}/details`, show: true },
     { key: "program", href: `${base}/program`, show: true },
     { key: "tickets", href: `${base}/tickets`, show: true },
     { key: "participants", href: `${base}/participants`, show: can("bookings.view") },
+    { key: "check_in", href: `${base}/check-in`, show: can("checkin.scan") && event.status !== "draft" },
+    { key: "statistics", href: `${base}/statistics`, show: can("reports.view") && event.status !== "draft" },
     { key: "website", href: `${base}/website`, show: can("events.update") },
     { key: "team", href: `${base}/team`, show: can("events.assign") },
   ] as const;
   return (
-    <nav aria-label={t("label")} className="mb-8 flex gap-1 overflow-x-auto border-b border-line">
+    <nav aria-label={t("label")} className="relative mb-8 flex gap-1 overflow-x-auto border-b border-line">
       {tabs
         .filter((tab) => tab.show)
         .map(({ key, href }) => (
           <Link
             key={key}
             href={href}
+            ref={pathname === href ? reveal : undefined}
             aria-current={pathname === href ? "page" : undefined}
             className={cn(
               "flex h-11 items-center border-b-2 px-3 whitespace-nowrap",

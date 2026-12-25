@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMembers } from "@/features/members/api";
 import { cn } from "@/lib/cn";
 import { useErrorMessage } from "@/lib/form";
+import { OrganizationStatistics } from "@/features/reports/organization-statistics";
 import { useMembership, useOrganization } from "./api";
 
 export function Overview() {
@@ -22,6 +23,7 @@ export function Overview() {
         title={membership.name}
         description={`${t("organization.overview.your_role")}: ${t(`roles.${membership.role}`)}`}
       />
+      {can(membership, "reports.view") && <OrganizationStatistics />}
       {can(membership, "organization.update") && <Checklist id={id} />}
     </>
   );

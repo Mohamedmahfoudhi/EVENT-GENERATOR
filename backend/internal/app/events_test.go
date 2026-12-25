@@ -223,6 +223,12 @@ func eventRoutes(id string) []route {
 		{"GET", e + "/bookings", nil, rbac.BookingsView},
 		{"POST", e + "/bookings/:bookingId/cancel", nil, rbac.BookingsManage},
 		{"POST", e + "/bookings/:bookingId/resend", nil, rbac.BookingsManage},
+		{"GET", e + "/bookings/export", nil, rbac.BookingsView},
+		{"GET", e + "/check-ins", nil, rbac.CheckinScan},
+		{"POST", e + "/check-ins", obj{"code": "x"}, rbac.CheckinScan},
+		{"GET", e + "/check-ins/search?q=a", nil, rbac.CheckinScan},
+		{"DELETE", e + "/check-ins/:ticketId", nil, rbac.CheckinUndo},
+		{"GET", e + "/statistics", nil, rbac.ReportsView},
 		{"DELETE", e, nil, rbac.EventsDelete},
 	}
 }
@@ -244,8 +250,9 @@ func TestEventRoutesAreAllListed(t *testing.T) {
 func TestEventIsolationAndPermissions(t *testing.T) {
 	granted := map[rbac.RoleKey][]rbac.Permission{
 		rbac.EventManager: {rbac.EventsView, rbac.EventsUpdate, rbac.EventsPublish, rbac.EventsDelete,
-			rbac.TicketsManage, rbac.BookingsView, rbac.BookingsManage},
-		rbac.EventStaff: {rbac.EventsView},
+			rbac.TicketsManage, rbac.BookingsView, rbac.BookingsManage,
+			rbac.CheckinScan, rbac.CheckinUndo, rbac.ReportsView},
+		rbac.EventStaff: {rbac.EventsView, rbac.CheckinScan},
 	}
 	e := newEnv(t)
 	admin, stranger := e.user("admin@example.tn"), e.user("stranger@example.tn")
