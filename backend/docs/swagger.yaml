@@ -2,6 +2,76 @@ basePath: /api/v1
 consumes:
 - application/json
 definitions:
+  admin.Contact:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+    type: object
+  admin.OrganizationDetail:
+    properties:
+      address_line:
+        type: string
+      admins:
+        items:
+          $ref: '#/definitions/admin.Contact'
+        type: array
+      city:
+        type: string
+      country:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      email:
+        type: string
+      history:
+        items:
+          $ref: '#/definitions/subscriptions.HistoryLine'
+        type: array
+      id:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+      postal_code:
+        type: string
+      status:
+        type: string
+      subscription:
+        $ref: '#/definitions/subscriptions.Overview'
+      type:
+        type: string
+      website:
+        type: string
+    type: object
+  admin.OrganizationLine:
+    properties:
+      created_at:
+        type: string
+      events:
+        type: integer
+      id:
+        type: string
+      members:
+        type: integer
+      name:
+        type: string
+      plan_ends_at:
+        description: PlanEndsAt is empty when the plan has no end.
+        type: string
+      plan_name:
+        $ref: '#/definitions/i18n.Text'
+      status:
+        type: string
+      type:
+        type: string
+    type: object
   admin.OrganizationStatusRequest:
     properties:
       status:
@@ -793,6 +863,11 @@ definitions:
     - venue_type
     - visibility
     type: object
+  httpx.Data-admin_OrganizationDetail:
+    properties:
+      data:
+        $ref: '#/definitions/admin.OrganizationDetail'
+    type: object
   httpx.Data-array_checkin_Ticket:
     properties:
       data:
@@ -819,6 +894,20 @@ definitions:
       data:
         items:
           $ref: '#/definitions/rbac.RoleResponse'
+        type: array
+    type: object
+  httpx.Data-array_subscriptions_PendingLine:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/subscriptions.PendingLine'
+        type: array
+    type: object
+  httpx.Data-array_subscriptions_Plan:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/subscriptions.Plan'
         type: array
     type: object
   httpx.Data-array_templates_Template:
@@ -930,6 +1019,26 @@ definitions:
       data:
         $ref: '#/definitions/reports.OrganizationStats'
     type: object
+  httpx.Data-reports_PlatformStats:
+    properties:
+      data:
+        $ref: '#/definitions/reports.PlatformStats'
+    type: object
+  httpx.Data-settings_Settings:
+    properties:
+      data:
+        $ref: '#/definitions/settings.Settings'
+    type: object
+  httpx.Data-subscriptions_Overview:
+    properties:
+      data:
+        $ref: '#/definitions/subscriptions.Overview'
+    type: object
+  httpx.Data-subscriptions_Plan:
+    properties:
+      data:
+        $ref: '#/definitions/subscriptions.Plan'
+    type: object
   httpx.Data-templates_Page:
     properties:
       data:
@@ -991,6 +1100,15 @@ definitions:
       total:
         type: integer
     type: object
+  httpx.Page-admin_OrganizationLine:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/admin.OrganizationLine'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
   httpx.Page-bookings_Response:
     properties:
       data:
@@ -1023,15 +1141,6 @@ definitions:
       data:
         items:
           $ref: '#/definitions/members.MemberResponse'
-        type: array
-      meta:
-        $ref: '#/definitions/httpx.Meta'
-    type: object
-  httpx.Page-organizations_Response:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/organizations.Response'
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
@@ -1241,6 +1350,8 @@ definitions:
     - checkin.scan
     - checkin.undo
     - reports.view
+    - subscription.view
+    - subscription.manage
     type: string
     x-enum-comments:
       EventsAll: without it, only assigned events are accessible
@@ -1251,6 +1362,8 @@ definitions:
     - ""
     - ""
     - without it, only assigned events are accessible
+    - ""
+    - ""
     - ""
     - ""
     - ""
@@ -1282,6 +1395,8 @@ definitions:
     - CheckinScan
     - CheckinUndo
     - ReportsView
+    - SubscriptionView
+    - SubscriptionManage
   rbac.RoleKey:
     enum:
     - organization_admin
@@ -1387,6 +1502,40 @@ definitions:
       upcoming:
         type: integer
     type: object
+  reports.PlanLine:
+    properties:
+      id:
+        type: string
+      name:
+        $ref: '#/definitions/i18n.Text'
+      organizations:
+        type: integer
+    type: object
+  reports.PlatformStats:
+    properties:
+      daily:
+        items:
+          $ref: '#/definitions/reports.Day'
+        type: array
+      new_organizations:
+        type: integer
+      new_users:
+        type: integer
+      organizations:
+        type: integer
+      pending_requests:
+        type: integer
+      plans:
+        items:
+          $ref: '#/definitions/reports.PlanLine'
+        type: array
+      tickets:
+        type: integer
+      upcoming:
+        type: integer
+      users:
+        type: integer
+    type: object
   reports.TypeStats:
     properties:
       checked_in:
@@ -1398,6 +1547,214 @@ definitions:
       quantity:
         type: integer
       tickets:
+        type: integer
+    type: object
+  settings.Settings:
+    properties:
+      announcement:
+        allOf:
+        - $ref: '#/definitions/i18n.Text'
+        description: Announcement is shown to every signed-in user, for example before
+          maintenance.
+      registrations_open:
+        description: RegistrationsOpen lets anyone create an account. Invited people
+          always can.
+        type: boolean
+      support_email:
+        description: SupportEmail is shown to customers and receives plan requests.
+        maxLength: 254
+        type: string
+    type: object
+  subscriptions.ActivationInput:
+    properties:
+      ends_at:
+        description: EndsAt is when the organization goes back to the default plan.
+          Empty means no end.
+        type: string
+      note:
+        description: Note is only shown to Super Admins, for example a payment reference.
+        maxLength: 500
+        type: string
+      plan_id:
+        type: string
+    required:
+    - plan_id
+    type: object
+  subscriptions.HistoryLine:
+    properties:
+      activated_by:
+        type: string
+      ended_at:
+        type: string
+      ends_at:
+        type: string
+      id:
+        type: string
+      note:
+        type: string
+      plan_name:
+        $ref: '#/definitions/i18n.Text'
+      started_at:
+        type: string
+    type: object
+  subscriptions.Overview:
+    properties:
+      ends_at:
+        type: string
+      offered:
+        items:
+          $ref: '#/definitions/subscriptions.Plan'
+        type: array
+      plan:
+        $ref: '#/definitions/subscriptions.Plan'
+      request:
+        allOf:
+        - $ref: '#/definitions/subscriptions.RequestResponse'
+        description: Request is the change that waits for an answer.
+      since:
+        type: string
+      usage:
+        $ref: '#/definitions/subscriptions.Usage'
+    type: object
+  subscriptions.PendingLine:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      message:
+        type: string
+      organization_id:
+        type: string
+      organization_name:
+        type: string
+      plan_id:
+        type: string
+      plan_name:
+        $ref: '#/definitions/i18n.Text'
+      requested_by:
+        type: string
+    type: object
+  subscriptions.Plan:
+    properties:
+      active:
+        description: Active plans are offered to organizations. The others can still
+          be given by a Super Admin.
+        type: boolean
+      analytics:
+        type: boolean
+      custom_branding:
+        description: CustomBranding removes the Instant Event line from event pages.
+        type: boolean
+      description:
+        $ref: '#/definitions/i18n.Text'
+      id:
+        type: string
+      is_default:
+        type: boolean
+      max_members:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      max_published_events:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      max_registrations:
+        description: MaxRegistrations counts the tickets of one event.
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      max_storage_mb:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      name:
+        $ref: '#/definitions/i18n.Text'
+      position:
+        type: integer
+      price_millimes:
+        description: PriceMillimes is the monthly price in thousandths of a dinar.
+          Without it the price is on request.
+        type: integer
+    type: object
+  subscriptions.PlanInput:
+    properties:
+      active:
+        type: boolean
+      analytics:
+        type: boolean
+      custom_branding:
+        description: CustomBranding removes the Instant Event line from event pages.
+        type: boolean
+      description:
+        $ref: '#/definitions/i18n.Text'
+      is_default:
+        type: boolean
+      max_members:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      max_published_events:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      max_registrations:
+        description: MaxRegistrations counts the tickets of one event.
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      max_storage_mb:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      name:
+        $ref: '#/definitions/i18n.Text'
+      position:
+        maximum: 1000
+        minimum: 0
+        type: integer
+      price_millimes:
+        maximum: 1000000000
+        minimum: 0
+        type: integer
+    required:
+    - name
+    type: object
+  subscriptions.RequestInput:
+    properties:
+      message:
+        maxLength: 1000
+        type: string
+      plan_id:
+        type: string
+    required:
+    - plan_id
+    type: object
+  subscriptions.RequestResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      message:
+        type: string
+      plan_id:
+        type: string
+    type: object
+  subscriptions.Usage:
+    properties:
+      members:
+        description: Members includes the invitations that can still be accepted.
+        type: integer
+      published_events:
+        type: integer
+      registrations:
+        description: Registrations is the number of tickets of the fullest open event.
+        type: integer
+      storage_bytes:
         type: integer
     type: object
   templates.Config:
@@ -1679,6 +2036,10 @@ definitions:
         type: string
       cover:
         $ref: '#/definitions/events.ImageResponse'
+      credit:
+        description: Credit tells whether the page mentions Instant Event. Some plans
+          remove it.
+        type: boolean
       default_locale:
         type: string
       ends_at:
@@ -1730,6 +2091,10 @@ paths:
   /admin/organizations:
     get:
       parameters:
+      - description: Search
+        in: query
+        name: q
+        type: string
       - description: Page
         in: query
         name: page
@@ -1742,7 +2107,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/httpx.Page-organizations_Response'
+            $ref: '#/definitions/httpx.Page-admin_OrganizationLine'
         "404":
           description: Not Found
           schema:
@@ -1750,6 +2115,30 @@ paths:
       security:
       - Session: []
       summary: List all organizations
+      tags:
+      - Admin
+  /admin/organizations/{id}:
+    get:
+      description: Super Admins see the account of an organization, not its events
+        or participants.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-admin_OrganizationDetail'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Get an organization with its admins, plan and usage
       tags:
       - Admin
   /admin/organizations/{id}/status:
@@ -1778,6 +2167,187 @@ paths:
       security:
       - Session: []
       summary: Suspend or reactivate an organization
+      tags:
+      - Admin
+  /admin/organizations/{id}/subscription:
+    put:
+      description: Accepts the pending request for this plan, if there is one.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Plan and end
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/subscriptions.ActivationInput'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-subscriptions_Overview'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Give a plan to an organization
+      tags:
+      - Admin
+  /admin/plans:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_subscriptions_Plan'
+      security:
+      - Session: []
+      summary: List every plan
+      tags:
+      - Admin
+    post:
+      parameters:
+      - description: Plan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/subscriptions.PlanInput'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-subscriptions_Plan'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Create a plan
+      tags:
+      - Admin
+  /admin/plans/{id}:
+    put:
+      description: New limits apply at once to the organizations that have the plan.
+        They only stop new usage.
+      parameters:
+      - description: Plan ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Plan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/subscriptions.PlanInput'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-subscriptions_Plan'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace a plan
+      tags:
+      - Admin
+  /admin/settings:
+    put:
+      parameters:
+      - description: Settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/settings.Settings'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-settings_Settings'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace the settings of the platform
+      tags:
+      - Admin
+  /admin/statistics:
+    get:
+      parameters:
+      - description: 7, 30 or 90 days of registrations
+        in: query
+        name: days
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-reports_PlatformStats'
+      security:
+      - Session: []
+      summary: Statistics of the platform
+      tags:
+      - Admin
+  /admin/subscription-requests:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_subscriptions_PendingLine'
+      security:
+      - Session: []
+      summary: List the plan requests that wait for an answer
+      tags:
+      - Admin
+  /admin/subscription-requests/{id}/decline:
+    post:
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Decline a plan request
       tags:
       - Admin
   /admin/templates:
@@ -1862,6 +2432,10 @@ paths:
   /admin/users:
     get:
       parameters:
+      - description: Search
+        in: query
+        name: q
+        type: string
       - description: Page
         in: query
         name: page
@@ -3476,6 +4050,80 @@ paths:
       summary: Statistics of the events of an organization
       tags:
       - Statistics
+  /organizations/{orgId}/subscription:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-subscriptions_Overview'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Get the plan, its limits and what is used
+      tags:
+      - Subscriptions
+  /organizations/{orgId}/subscription/request:
+    delete:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Withdraw the pending request
+      tags:
+      - Subscriptions
+    post:
+      description: A Super Admin activates it by hand. Nothing is charged by the platform.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Plan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/subscriptions.RequestInput'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-subscriptions_Overview'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Ask for another plan
+      tags:
+      - Subscriptions
   /public/bookings/{reference}:
     get:
       parameters:
@@ -3652,6 +4300,16 @@ paths:
       summary: List roles and their permissions
       tags:
       - Roles
+  /settings:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-settings_Settings'
+      summary: Get the public settings of the platform
+      tags:
+      - Public
   /templates:
     get:
       responses:

@@ -34,6 +34,12 @@ const docTemplate = `{
                 "summary": "List all organizations",
                 "parameters": [
                     {
+                        "type": "string",
+                        "description": "Search",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "description": "Page",
                         "name": "page",
@@ -50,7 +56,44 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/httpx.Page-organizations_Response"
+                            "$ref": "#/definitions/httpx.Page-admin_OrganizationLine"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/organizations/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Super Admins see the account of an organization, not its events or participants.",
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Get an organization with its admins, plan and usage",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-admin_OrganizationDetail"
                         }
                     },
                     "404": {
@@ -97,6 +140,300 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/httpx.Data-organizations_Response"
                         }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/organizations/{id}/subscription": {
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Accepts the pending request for this plan, if there is one.",
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Give a plan to an organization",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Plan and end",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/subscriptions.ActivationInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-subscriptions_Overview"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/plans": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "List every plan",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_subscriptions_Plan"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Create a plan",
+                "parameters": [
+                    {
+                        "description": "Plan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/subscriptions.PlanInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-subscriptions_Plan"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/plans/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "New limits apply at once to the organizations that have the plan. They only stop new usage.",
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Replace a plan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Plan ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Plan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/subscriptions.PlanInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-subscriptions_Plan"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/settings": {
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Replace the settings of the platform",
+                "parameters": [
+                    {
+                        "description": "Settings",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/settings.Settings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-settings_Settings"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/statistics": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Statistics of the platform",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "7, 30 or 90 days of registrations",
+                        "name": "days",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-reports_PlatformStats"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/subscription-requests": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "List the plan requests that wait for an answer",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_subscriptions_PendingLine"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/subscription-requests/{id}/decline": {
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Decline a plan request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Request ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
                     },
                     "404": {
                         "description": "Not Found",
@@ -246,6 +583,12 @@ const docTemplate = `{
                 ],
                 "summary": "List all users",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Search",
+                        "name": "q",
+                        "in": "query"
+                    },
                     {
                         "type": "integer",
                         "description": "Page",
@@ -2785,6 +3128,125 @@ const docTemplate = `{
                 }
             }
         },
+        "/organizations/{orgId}/subscription": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Subscriptions"
+                ],
+                "summary": "Get the plan, its limits and what is used",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-subscriptions_Overview"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/organizations/{orgId}/subscription/request": {
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "A Super Admin activates it by hand. Nothing is charged by the platform.",
+                "tags": [
+                    "Subscriptions"
+                ],
+                "summary": "Ask for another plan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Plan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/subscriptions.RequestInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-subscriptions_Overview"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Subscriptions"
+                ],
+                "summary": "Withdraw the pending request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/public/bookings/{reference}": {
             "get": {
                 "tags": [
@@ -3052,6 +3514,22 @@ const docTemplate = `{
                 }
             }
         },
+        "/settings": {
+            "get": {
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Get the public settings of the platform",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-settings_Settings"
+                        }
+                    }
+                }
+            }
+        },
         "/templates": {
             "get": {
                 "security": [
@@ -3161,6 +3639,112 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "admin.Contact": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "full_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "admin.OrganizationDetail": {
+            "type": "object",
+            "properties": {
+                "address_line": {
+                    "type": "string"
+                },
+                "admins": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/admin.Contact"
+                    }
+                },
+                "city": {
+                    "type": "string"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/subscriptions.HistoryLine"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "logo_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "postal_code": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "subscription": {
+                    "$ref": "#/definitions/subscriptions.Overview"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "website": {
+                    "type": "string"
+                }
+            }
+        },
+        "admin.OrganizationLine": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "events": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "members": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "plan_ends_at": {
+                    "description": "PlanEndsAt is empty when the plan has no end.",
+                    "type": "string"
+                },
+                "plan_name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "admin.OrganizationStatusRequest": {
             "type": "object",
             "required": [
@@ -4295,6 +4879,14 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Data-admin_OrganizationDetail": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/admin.OrganizationDetail"
+                }
+            }
+        },
         "httpx.Data-array_checkin_Ticket": {
             "type": "object",
             "properties": {
@@ -4335,6 +4927,28 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/rbac.RoleResponse"
+                    }
+                }
+            }
+        },
+        "httpx.Data-array_subscriptions_PendingLine": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/subscriptions.PendingLine"
+                    }
+                }
+            }
+        },
+        "httpx.Data-array_subscriptions_Plan": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/subscriptions.Plan"
                     }
                 }
             }
@@ -4513,6 +5127,38 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Data-reports_PlatformStats": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/reports.PlatformStats"
+                }
+            }
+        },
+        "httpx.Data-settings_Settings": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/settings.Settings"
+                }
+            }
+        },
+        "httpx.Data-subscriptions_Overview": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/subscriptions.Overview"
+                }
+            }
+        },
+        "httpx.Data-subscriptions_Plan": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/subscriptions.Plan"
+                }
+            }
+        },
         "httpx.Data-templates_Page": {
             "type": "object",
             "properties": {
@@ -4609,6 +5255,20 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Page-admin_OrganizationLine": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/admin.OrganizationLine"
+                    }
+                },
+                "meta": {
+                    "$ref": "#/definitions/httpx.Meta"
+                }
+            }
+        },
         "httpx.Page-bookings_Response": {
             "type": "object",
             "properties": {
@@ -4658,20 +5318,6 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/members.MemberResponse"
-                    }
-                },
-                "meta": {
-                    "$ref": "#/definitions/httpx.Meta"
-                }
-            }
-        },
-        "httpx.Page-organizations_Response": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/organizations.Response"
                     }
                 },
                 "meta": {
@@ -4973,7 +5619,9 @@ const docTemplate = `{
                 "bookings.manage",
                 "checkin.scan",
                 "checkin.undo",
-                "reports.view"
+                "reports.view",
+                "subscription.view",
+                "subscription.manage"
             ],
             "x-enum-comments": {
                 "EventsAll": "without it, only assigned events are accessible"
@@ -4985,6 +5633,8 @@ const docTemplate = `{
                 "",
                 "",
                 "without it, only assigned events are accessible",
+                "",
+                "",
                 "",
                 "",
                 "",
@@ -5016,7 +5666,9 @@ const docTemplate = `{
                 "BookingsManage",
                 "CheckinScan",
                 "CheckinUndo",
-                "ReportsView"
+                "ReportsView",
+                "SubscriptionView",
+                "SubscriptionManage"
             ]
         },
         "rbac.RoleKey": {
@@ -5175,6 +5827,58 @@ const docTemplate = `{
                 }
             }
         },
+        "reports.PlanLine": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "organizations": {
+                    "type": "integer"
+                }
+            }
+        },
+        "reports.PlatformStats": {
+            "type": "object",
+            "properties": {
+                "daily": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.Day"
+                    }
+                },
+                "new_organizations": {
+                    "type": "integer"
+                },
+                "new_users": {
+                    "type": "integer"
+                },
+                "organizations": {
+                    "type": "integer"
+                },
+                "pending_requests": {
+                    "type": "integer"
+                },
+                "plans": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/reports.PlanLine"
+                    }
+                },
+                "tickets": {
+                    "type": "integer"
+                },
+                "upcoming": {
+                    "type": "integer"
+                },
+                "users": {
+                    "type": "integer"
+                }
+            }
+        },
         "reports.TypeStats": {
             "type": "object",
             "properties": {
@@ -5191,6 +5895,302 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "tickets": {
+                    "type": "integer"
+                }
+            }
+        },
+        "settings.Settings": {
+            "type": "object",
+            "properties": {
+                "announcement": {
+                    "description": "Announcement is shown to every signed-in user, for example before maintenance.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/i18n.Text"
+                        }
+                    ]
+                },
+                "registrations_open": {
+                    "description": "RegistrationsOpen lets anyone create an account. Invited people always can.",
+                    "type": "boolean"
+                },
+                "support_email": {
+                    "description": "SupportEmail is shown to customers and receives plan requests.",
+                    "type": "string",
+                    "maxLength": 254
+                }
+            }
+        },
+        "subscriptions.ActivationInput": {
+            "type": "object",
+            "required": [
+                "plan_id"
+            ],
+            "properties": {
+                "ends_at": {
+                    "description": "EndsAt is when the organization goes back to the default plan. Empty means no end.",
+                    "type": "string"
+                },
+                "note": {
+                    "description": "Note is only shown to Super Admins, for example a payment reference.",
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "plan_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "subscriptions.HistoryLine": {
+            "type": "object",
+            "properties": {
+                "activated_by": {
+                    "type": "string"
+                },
+                "ended_at": {
+                    "type": "string"
+                },
+                "ends_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "plan_name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "started_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "subscriptions.Overview": {
+            "type": "object",
+            "properties": {
+                "ends_at": {
+                    "type": "string"
+                },
+                "offered": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/subscriptions.Plan"
+                    }
+                },
+                "plan": {
+                    "$ref": "#/definitions/subscriptions.Plan"
+                },
+                "request": {
+                    "description": "Request is the change that waits for an answer.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/subscriptions.RequestResponse"
+                        }
+                    ]
+                },
+                "since": {
+                    "type": "string"
+                },
+                "usage": {
+                    "$ref": "#/definitions/subscriptions.Usage"
+                }
+            }
+        },
+        "subscriptions.PendingLine": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "organization_id": {
+                    "type": "string"
+                },
+                "organization_name": {
+                    "type": "string"
+                },
+                "plan_id": {
+                    "type": "string"
+                },
+                "plan_name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "requested_by": {
+                    "type": "string"
+                }
+            }
+        },
+        "subscriptions.Plan": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "description": "Active plans are offered to organizations. The others can still be given by a Super Admin.",
+                    "type": "boolean"
+                },
+                "analytics": {
+                    "type": "boolean"
+                },
+                "custom_branding": {
+                    "description": "CustomBranding removes the Instant Event line from event pages.",
+                    "type": "boolean"
+                },
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_default": {
+                    "type": "boolean"
+                },
+                "max_members": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "max_published_events": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "max_registrations": {
+                    "description": "MaxRegistrations counts the tickets of one event.",
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "max_storage_mb": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "price_millimes": {
+                    "description": "PriceMillimes is the monthly price in thousandths of a dinar. Without it the price is on request.",
+                    "type": "integer"
+                }
+            }
+        },
+        "subscriptions.PlanInput": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "analytics": {
+                    "type": "boolean"
+                },
+                "custom_branding": {
+                    "description": "CustomBranding removes the Instant Event line from event pages.",
+                    "type": "boolean"
+                },
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "is_default": {
+                    "type": "boolean"
+                },
+                "max_members": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "max_published_events": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "max_registrations": {
+                    "description": "MaxRegistrations counts the tickets of one event.",
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "max_storage_mb": {
+                    "type": "integer",
+                    "maximum": 1000000,
+                    "minimum": 1
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "position": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "minimum": 0
+                },
+                "price_millimes": {
+                    "type": "integer",
+                    "maximum": 1000000000,
+                    "minimum": 0
+                }
+            }
+        },
+        "subscriptions.RequestInput": {
+            "type": "object",
+            "required": [
+                "plan_id"
+            ],
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "plan_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "subscriptions.RequestResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "plan_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "subscriptions.Usage": {
+            "type": "object",
+            "properties": {
+                "members": {
+                    "description": "Members includes the invitations that can still be accepted.",
+                    "type": "integer"
+                },
+                "published_events": {
+                    "type": "integer"
+                },
+                "registrations": {
+                    "description": "Registrations is the number of tickets of the fullest open event.",
+                    "type": "integer"
+                },
+                "storage_bytes": {
                     "type": "integer"
                 }
             }
@@ -5595,6 +6595,10 @@ const docTemplate = `{
                 },
                 "cover": {
                     "$ref": "#/definitions/events.ImageResponse"
+                },
+                "credit": {
+                    "description": "Credit tells whether the page mentions Instant Event. Some plans remove it.",
+                    "type": "boolean"
                 },
                 "default_locale": {
                     "type": "string"

@@ -16,6 +16,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"instantevent/internal/modules/admin"
 	"instantevent/internal/modules/auth"
 	"instantevent/internal/modules/members"
 	"instantevent/internal/modules/organizations"
@@ -79,6 +80,9 @@ func orgRoutes(org, memberID, invitationID string) []route {
 		{"DELETE", org + "/membership", nil, ""},
 		{"GET", org + "/events", nil, rbac.EventsView},
 		{"GET", org + "/statistics", nil, rbac.ReportsView},
+		{"GET", org + "/subscription", nil, rbac.SubscriptionView},
+		{"POST", org + "/subscription/request", obj{"plan_id": uuid.NewString()}, rbac.SubscriptionManage},
+		{"DELETE", org + "/subscription/request", nil, rbac.SubscriptionManage},
 		{"POST", org + "/events", newEvent("Event"), rbac.EventsCreate},
 	}
 }
@@ -307,7 +311,7 @@ func TestSuperAdmin(t *testing.T) {
 	root.want(404, "not_found", "GET", "/admin/organizations", nil)
 	e.db.Exec("UPDATE users SET is_super_admin = true WHERE email = 'root@example.tn'")
 
-	orgs := decode[[]organizations.Response](t, root.want(200, "", "GET", "/admin/organizations", nil))
+	orgs := decode[[]admin.OrganizationLine](t, root.want(200, "", "GET", "/admin/organizations", nil))
 	if len(orgs) != 1 {
 		t.Fatalf("%d organizations", len(orgs))
 	}

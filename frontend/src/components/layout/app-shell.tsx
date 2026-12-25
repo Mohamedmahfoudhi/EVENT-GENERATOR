@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Building2, CalendarDays, Check, ChevronsUpDown, LayoutDashboard, LayoutTemplate, LogOut, ShieldCheck, Menu as MenuIcon, Plus, UserRound, Users, X,
+  Building2, CalendarDays, Check, ChevronsUpDown, Layers, LayoutDashboard, LayoutTemplate, LogOut, Settings2, ShieldCheck, Menu as MenuIcon, Plus, UserRound, Users, X,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
+import { Alert } from "@/components/ui/alert";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { OrganizationMark } from "@/features/organizations/organization-mark";
 import { request } from "@/lib/api";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/cn";
 import { useErrorMessage } from "@/lib/form";
 import { can, useSession } from "./session";
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ announcement, children }: { announcement?: string; children: ReactNode }) {
   const t = useTranslations();
   const pathname = usePathname();
   const { orgId } = useParams<{ orgId?: string }>();
@@ -30,12 +31,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const base = current && `/organizations/${current.organization_id}`;
   const administration = pathname.startsWith("/admin");
   const links = administration
-    ? [{ href: "/admin/templates", label: t("admin.templates.title"), icon: LayoutTemplate, show: true }]
+    ? [
+        { href: "/admin", label: t("nav.overview"), icon: LayoutDashboard },
+        { href: "/admin/organizations", label: t("admin.organizations.title"), icon: Building2 },
+        { href: "/admin/users", label: t("admin.users.title"), icon: Users },
+        { href: "/admin/plans", label: t("admin.plans.title"), icon: Layers },
+        { href: "/admin/templates", label: t("admin.templates.title"), icon: LayoutTemplate },
+        { href: "/admin/settings", label: t("admin.settings.title"), icon: Settings2 },
+      ]
     : current
     ? [
         { href: base, label: t("nav.overview"), icon: LayoutDashboard, show: true },
         { href: `${base}/events`, label: t("nav.events"), icon: CalendarDays, show: can(current, "events.view") },
         { href: `${base}/members`, label: t("nav.team"), icon: Users, show: can(current, "members.view") },
+        { href: `${base}/subscription`, label: t("nav.subscription"), icon: Layers, show: can(current, "subscription.view") },
         { href: `${base}/settings`, label: t("nav.settings"), icon: Building2, show: true },
       ].filter((l) => l.show)
     : [];
@@ -68,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {current && !administration && <OrganizationSwitcher currentId={current.organization_id} />}
         <nav aria-label={t("nav.main")} className="grid gap-1">
           {links.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || (href !== base && pathname.startsWith(`${href}/`));
+            const active = pathname === href || (href !== base && href !== "/admin" && pathname.startsWith(`${href}/`));
             return (
               <Link
                 key={href}
@@ -87,7 +96,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <UserMenu />
       </aside>
-      <main className="mx-auto w-full max-w-5xl px-4 py-8 has-data-wide:max-w-none sm:px-8 lg:py-12">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-4 py-8 has-data-wide:max-w-none sm:px-8 lg:py-12">
+        {announcement && (
+          <div className="mb-8">
+            <Alert tone="warning">
+              <span dir="auto">{announcement}</span>
+            </Alert>
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

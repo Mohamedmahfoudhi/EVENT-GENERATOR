@@ -24,6 +24,7 @@ const data = (change: Partial<SiteData> = {}): SiteData => ({
   },
   page: defaultPage,
   images: {},
+  credit: true,
   tickets: [],
   ...change,
 });

@@ -19,6 +19,9 @@ const (
 	AccountExists Template = "account_exists"
 	ResetPassword Template = "reset_password"
 	Invitation    Template = "invitation"
+	PlanActivated Template = "plan_activated"
+	PlanDeclined  Template = "plan_declined"
+	PlanRequested Template = "plan_requested"
 )
 
 // Email is the job payload. Path is relative to the application URL.

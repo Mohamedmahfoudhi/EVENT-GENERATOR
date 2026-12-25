@@ -27,6 +27,8 @@ import (
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
 	"instantevent/internal/modules/reports"
+	"instantevent/internal/modules/settings"
+	"instantevent/internal/modules/subscriptions"
 	"instantevent/internal/modules/templates"
 	"instantevent/internal/modules/tickets"
 	"instantevent/internal/modules/users"
@@ -75,11 +77,13 @@ func New(d Deps) (*App, error) {
 	userRepo, orgRepo := users.NewRepository(d.DB), organizations.NewRepository(d.DB)
 	roleRepo, memberRepo := rbac.NewRepository(d.DB), members.NewRepository(d.DB)
 
-	memberService := members.NewService(members.Deps{Repo: memberRepo, Orgs: orgRepo, Roles: roleRepo, Users: userRepo,
+	settingsService := settings.NewService(d.DB, tx, recorder)
+	planService := subscriptions.NewService(subscriptions.Deps{DB: d.DB, Tx: tx, Audit: recorder, Orgs: orgRepo, Mail: d.Mail, Settings: settingsService})
+	memberService := members.NewService(members.Deps{Repo: memberRepo, Orgs: orgRepo, Roles: roleRepo, Plans: planService, Users: userRepo,
 		Tx: tx, Audit: recorder, Mail: d.Mail, Limiter: limiter})
 	orgService := organizations.NewService(orgRepo, memberService, tx, recorder, d.Storage)
 	authService, err := auth.NewService(auth.Deps{Repo: auth.NewRepository(d.DB), Users: userRepo, Tx: tx, Audit: recorder,
-		Mail: d.Mail, Limiter: limiter, Invitations: memberService, Memberships: memberRepo, Config: d.Config.Session})
+		Mail: d.Mail, Limiter: limiter, Invitations: memberService, Memberships: memberRepo, Settings: settingsService, Config: d.Config.Session})
 	if err != nil {
 		return nil, err
 	}
@@ -109,17 +113,17 @@ func New(d Deps) (*App, error) {
 	memberHandler := members.NewHandler(memberService)
 	guard := rbac.NewGuard(memberRepo)
 	templateService := templates.NewService(d.DB, tx, recorder)
-	eventService := events.NewService(events.Deps{Repo: events.NewRepository(d.DB), Pages: templateService, Orgs: orgRepo, Tx: tx, Audit: recorder,
+	eventService := events.NewService(events.Deps{Repo: events.NewRepository(d.DB), Pages: templateService, Plans: planService, Orgs: orgRepo, Tx: tx, Audit: recorder,
 		Storage: d.Storage, AppURL: d.Config.AppURL})
 	eventHandler := events.NewHandler(eventService, guard)
 	signer := security.NewSigner(d.Config.AppSecret)
-	ticketService := tickets.NewService(d.DB, eventService)
+	ticketService := tickets.NewService(d.DB, eventService, planService)
 	bookingService := bookings.NewService(bookings.Deps{Repo: bookings.NewRepository(d.DB), Events: eventService, Tickets: ticketService,
 		Outbox: notifications.NewOutbox(d.DB, d.Nudge), Tx: tx, Audit: recorder, Signer: signer})
 	eventService.OnCancel(bookingService.EventCancelled)
 	bookingHandler := bookings.NewHandler(bookingService)
 	checkinHandler := checkin.NewHandler(checkin.NewService(d.DB, tx, recorder, signer))
-	websiteHandler := website.NewHandler(eventService, templateService, ticketService)
+	websiteHandler := website.NewHandler(eventService, templateService, ticketService, planService)
 
 	api := r.Group("/api/v1", httpx.SecurityHeaders(), crossOrigin,
 		httpx.RateLimit(limiter, generalLimit, false),
@@ -149,11 +153,13 @@ func New(d Deps) (*App, error) {
 	tickets.NewHandler(ticketService).Register(event, guard)
 	bookingHandler.Register(event, guard)
 	checkinHandler.Register(event, guard)
-	reports.NewHandler(reports.NewService(d.DB)).Register(org, event, guard)
 
 	superAdmin := private.Group("/admin", auth.RequireSuperAdmin)
 	templates.NewHandler(templateService).Register(private, superAdmin)
-	admin.NewHandler(&admin.Service{Orgs: orgService, OrgRepo: orgRepo, Users: userRepo, Sessions: authService,
+	subscriptions.NewHandler(planService).Register(org, superAdmin, guard)
+	settings.NewHandler(settingsService).Register(api, superAdmin)
+	reports.NewHandler(reports.NewService(d.DB), planService).Register(org, event, superAdmin, guard)
+	admin.NewHandler(&admin.Service{DB: d.DB, Plans: planService, Orgs: orgService, OrgRepo: orgRepo, Users: userRepo, Sessions: authService,
 		Tx: tx, Audit: recorder}).Register(superAdmin)
 
 	return &App{Router: r, Events: eventService, Bookings: bookingService}, nil

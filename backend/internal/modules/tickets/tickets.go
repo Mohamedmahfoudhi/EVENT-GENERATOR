@@ -10,6 +10,7 @@ import (
 	"gorm.io/gorm"
 
 	"instantevent/internal/modules/events"
+	"instantevent/internal/modules/subscriptions"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
 	"instantevent/internal/platform/i18n"
@@ -114,11 +115,12 @@ var errUsed = httpx.Conflict("ticket_type_used", "Tickets of this type were alre
 type Service struct {
 	db     *gorm.DB
 	events *events.Service
+	plans  *subscriptions.Service
 	now    func() time.Time
 }
 
-func NewService(db *gorm.DB, e *events.Service) *Service {
-	return &Service{db: db, events: e, now: func() time.Time { return time.Now().UTC() }}
+func NewService(db *gorm.DB, e *events.Service, p *subscriptions.Service) *Service {
+	return &Service{db: db, events: e, plans: p, now: func() time.Time { return time.Now().UTC() }}
 }
 
 func (s *Service) response(e events.Event, t Type) Response {
@@ -140,6 +142,13 @@ func (s *Service) ForEvent(ctx context.Context, eventID uuid.UUID) ([]Type, erro
 // Public lists what a visitor may see.
 func (s *Service) Public(ctx context.Context, e events.Event, invite string) ([]Public, error) {
 	list, err := s.ForEvent(ctx, e.ID)
+	if err != nil {
+		return nil, err
+	}
+	left, limited, err := s.PlacesLeft(ctx, e)
+	if err != nil {
+		return nil, err
+	}
 	out := []Public{}
 	for _, t := range list {
 		if !t.VisibleWith(invite) {
@@ -148,7 +157,7 @@ func (s *Service) Public(ctx context.Context, e events.Event, invite string) ([]
 		p := Public{ID: t.ID, Category: t.Category, Name: t.Name, Description: t.Description, PriceMillimes: t.PriceMillimes,
 			Status: t.StatusAt(s.now()), SalesStartAt: t.SalesStartAt, SalesEndAt: t.SalesEndAt,
 			Max: min(t.MaxPerBooking, t.Quantity-t.Reserved)}
-		if left, limited := e.SeatsLeft(); limited {
+		if limited {
 			p.Max = min(p.Max, left)
 		}
 		if p.Max <= 0 && (p.Status == Available || p.Status == Upcoming) {
@@ -159,7 +168,21 @@ func (s *Service) Public(ctx context.Context, e events.Event, invite string) ([]
 		}
 		out = append(out, p)
 	}
-	return out, err
+	return out, nil
+}
+
+// PlacesLeft is the smallest of what the event and the plan of its organization still allow.
+func (s *Service) PlacesLeft(ctx context.Context, e events.Event) (left int, limited bool, err error) {
+	left, limited = e.SeatsLeft()
+	plan, err := s.plans.Current(ctx, e.OrganizationID)
+	if err != nil || plan.MaxRegistrations == nil {
+		return left, limited, err
+	}
+	allowed := max(0, *plan.MaxRegistrations-e.SeatsReserved)
+	if limited {
+		allowed = min(allowed, left)
+	}
+	return allowed, true, nil
 }
 
 // Save creates a type when id is nil, or replaces it.

@@ -15,7 +15,7 @@ decisions behind it. The data model is in [database.md](database.md) and the HTT
 | 4 | Free reservations | **Implemented** |
 | 5 | Check-in, notifications, exports, statistics | **Implemented** |
 | 6 | **Paid reservations** | **No, moved to the next version** |
-| 7 | SaaS subscriptions | Yes, see the note below |
+| 7 | SaaS subscriptions, platform administration | **Implemented**, see the note below |
 | 8 | Production readiness | Yes |
 
 Moving Phase 6 out has two consequences:
@@ -65,13 +65,14 @@ backend/
       config database httpx i18n identity images logging mailer ratelimit security storage xlsx
     modules/                  business modules
       auth users organizations members rbac audit notifications admin events files templates website tickets bookings checkin reports
+                              subscriptions settings
     testutil/                 throwaway databases and fakes for tests
   migrations/                 SQL migrations, embedded in the binaries
   docs/                       generated OpenAPI document
 frontend/
   src/app/                    routes only
-  src/features/               auth, organizations, members, account, events, bookings, checkin, reports, design (editor),
-                              site (public pages), admin
+  src/features/               auth, organizations, members, account, events, bookings, checkin, reports, subscriptions,
+                              design (editor), site (public pages), admin
   src/components/ui/          reusable UI components
   src/components/layout/      application shell
   src/lib/                    API client, formatting, helpers
@@ -80,7 +81,7 @@ frontend/
 docs/                         this documentation
 ```
 
-Later phases add modules next to the existing ones: `subscriptions`. `payments` comes with Phase 6.
+`payments` comes next to these modules with Phase 6.
 
 ### Inside a module
 
@@ -162,6 +163,7 @@ Handlers check **permissions**, never role names. The mapping lives in the datab
 | `tickets.manage`, `bookings.view`, `bookings.manage` | ✓ | ✓ | |
 | `checkin.scan` | ✓ | ✓ | ✓ |
 | `checkin.undo`, `reports.view` | ✓ | ✓ | |
+| `subscription.view`, `subscription.manage` | ✓ | | |
 
 Each phase adds its own permissions in its own migration.
 
@@ -296,6 +298,40 @@ of their assigned events.
 
 **Reminders** are planned every ten minutes for events that start within 24 hours. People who registered
 during those last 24 hours get none, because they have just received their tickets.
+
+## Subscriptions
+
+**Plans are data.** Limits, features, names and prices are rows of `subscription_plans`, edited by a Super
+Admin under `/admin/plans`. The three seeded plans are starting values, not commercial decisions. An empty
+limit means there is none. An empty price reads "Price on request".
+
+**Nobody needs a subscription to exist.** An organization without a running one has the default plan. When a
+subscription reaches its end date, the default plan applies from that moment, without a job that could fail
+or run late.
+
+**A Super Admin activates by hand.** An organization admin asks for a plan, the support address receives an
+email, and a Super Admin activates it, with an optional end and an internal note such as a payment reference.
+Activating a plan answers the pending request for that plan. The history of an organization keeps every plan.
+
+**Where limits apply.** `subscriptions/limits.go` has every rule:
+
+| Limit | Checked when | Counts |
+|---|---|---|
+| Published events | A draft is published | Published and closed events that are not over |
+| Team members | Someone is invited, and again when they accept | Members, and invitations that still work |
+| Tickets per event | A visitor books | Valid tickets of the event. The page shows "sold out" at the limit |
+| Image storage | An event image is uploaded | Event images. Logos are small, there is one each, and they do not count |
+| Statistics | They are requested | |
+| Pages without the Instant Event line | A page is shown | |
+
+- The first two and the storage check lock the organization row, so parallel requests cannot pass a limit. The
+  booking already holds the lock of its event.
+- Limits only stop **new** usage. After a change to a smaller plan, events stay online, members stay in the
+  team and tickets stay valid.
+- The end of a plan is announced on the overview of the organization for 14 days. No email is sent for it.
+
+**Platform settings** hold the support address, whether anyone can create an account, and an announcement for
+signed-in users. Invited people can create an account even when sign-ups are closed.
 
 ## Other decisions
 

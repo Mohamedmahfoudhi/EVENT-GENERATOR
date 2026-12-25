@@ -15,7 +15,7 @@ const offer = (change: Partial<TicketOffer> = {}): TicketOffer => ({
   sales_start_at: null, sales_end_at: null, status: "available", max: 3, ...change,
 });
 const site = (tickets: TicketOffer[], change: Partial<SiteData> = {}): SiteData => ({
-  ...testEvent({ status: "published" }), indexable: true, organizer, page: defaultPage, images: {}, tickets,
+  ...testEvent({ status: "published" }), indexable: true, organizer, page: defaultPage, images: {}, tickets, credit: true,
   program: { speakers: [], sessions: [], sponsors: [] }, ...change,
 });
 const book = "POST /public/events/ai-conference/bookings";

@@ -55,6 +55,27 @@
       "body": "Hello {name}, {organizer} has cancelled {event}. Your tickets no longer work and you have nothing to do.",
       "action": "View my registration",
       "note": "For any question, contact {organizer}."
+    },
+    "plan_activated": {
+      "subject": "{organization} is now on the {plan} plan",
+      "title": "Your plan is now {plan}",
+      "body": "The {plan} plan is active for {organization}. Its limits apply from now on.",
+      "action": "View the subscription",
+      "note": "You receive this email because you are an admin of {organization}."
+    },
+    "plan_declined": {
+      "subject": "Your request for the {plan} plan",
+      "title": "Your plan has not changed",
+      "body": "The request of {organization} for the {plan} plan was declined. Contact support to know more.",
+      "action": "View the subscription",
+      "note": "You receive this email because you are an admin of {organization}."
+    },
+    "plan_requested": {
+      "subject": "{organization} asks for the {plan} plan",
+      "title": "A plan request is waiting",
+      "body": "{organization} asks for the {plan} plan. Activate it or decline it in the administration.",
+      "action": "Open the organization",
+      "note": "This email is sent to the support address of the platform."
     }
   },
   "fr": {
@@ -113,6 +134,27 @@
       "body": "Bonjour {name}, {organizer} a annulé {event}. Vos billets ne fonctionnent plus et vous n’avez rien à faire.",
       "action": "Voir mon inscription",
       "note": "Pour toute question, contactez {organizer}."
+    },
+    "plan_activated": {
+      "subject": "{organization} passe au forfait {plan}",
+      "title": "Votre forfait est maintenant {plan}",
+      "body": "Le forfait {plan} est actif pour {organization}. Ses limites s’appliquent dès maintenant.",
+      "action": "Voir l’abonnement",
+      "note": "Vous recevez cet e-mail en tant qu’administrateur de {organization}."
+    },
+    "plan_declined": {
+      "subject": "Votre demande de forfait {plan}",
+      "title": "Votre forfait n’a pas changé",
+      "body": "La demande de {organization} pour le forfait {plan} a été refusée. Contactez l’assistance pour en savoir plus.",
+      "action": "Voir l’abonnement",
+      "note": "Vous recevez cet e-mail en tant qu’administrateur de {organization}."
+    },
+    "plan_requested": {
+      "subject": "{organization} demande le forfait {plan}",
+      "title": "Une demande de forfait attend une réponse",
+      "body": "{organization} demande le forfait {plan}. Activez-le ou refusez la demande dans l’administration.",
+      "action": "Ouvrir l’organisation",
+      "note": "Cet e-mail est envoyé à l’adresse d’assistance de la plateforme."
     }
   },
   "ar": {
@@ -171,6 +213,27 @@
       "body": "مرحبًا {name}، ألغت {organizer} فعالية {event}. لم تعد تذاكرك صالحة ولا يلزمك فعل شيء.",
       "action": "عرض تسجيلي",
       "note": "لأي سؤال، اتصل بـ {organizer}."
+    },
+    "plan_activated": {
+      "subject": "{organization} الآن على باقة {plan}",
+      "title": "باقتكم الآن هي {plan}",
+      "body": "باقة {plan} مفعّلة لفائدة {organization}، وتنطبق حدودها من الآن.",
+      "action": "عرض الاشتراك",
+      "note": "تصلكم هذه الرسالة بصفتكم مسؤولًا عن {organization}."
+    },
+    "plan_declined": {
+      "subject": "طلبكم لباقة {plan}",
+      "title": "لم تتغير باقتكم",
+      "body": "تم رفض طلب {organization} للحصول على باقة {plan}. اتصلوا بالدعم لمعرفة المزيد.",
+      "action": "عرض الاشتراك",
+      "note": "تصلكم هذه الرسالة بصفتكم مسؤولًا عن {organization}."
+    },
+    "plan_requested": {
+      "subject": "{organization} تطلب باقة {plan}",
+      "title": "طلب باقة في انتظار الرد",
+      "body": "{organization} تطلب باقة {plan}. يمكنكم تفعيلها أو رفض الطلب من لوحة الإدارة.",
+      "action": "فتح صفحة المؤسسة",
+      "note": "ترسل هذه الرسالة إلى عنوان دعم المنصة."
     }
   }
 }

@@ -1,5 +1,11 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { PlatformOverview } from "@/features/admin/overview";
 
-export default function AdminPage() {
-  redirect("/admin/templates");
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations())("nav.administration") };
+}
+
+export default function PlatformOverviewPage() {
+  return <PlatformOverview />;
 }

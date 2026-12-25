@@ -157,9 +157,11 @@ function Footer({ section }: { section: PageSection }) {
           <p className="font-medium">{data.organizer.name}</p>
           {note && <p className="mt-1 max-w-[60ch] whitespace-pre-line [unicode-bidi:plaintext] text-(--site-muted)">{note}</p>}
         </div>
-        <Link href="/" className="text-(--site-muted) hover:underline">
-          {t("made_with")}
-        </Link>
+        {data.credit && (
+          <Link href="/" className="text-(--site-muted) hover:underline">
+            {t("made_with")}
+          </Link>
+        )}
       </div>
     </footer>
   );

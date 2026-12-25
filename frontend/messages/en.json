@@ -52,7 +52,9 @@
       "submit": "Create my account",
       "have_account": "Already have an account?",
       "login": "Sign in",
-      "invited": "You are joining {organization}."
+      "invited": "You are joining {organization}.",
+      "closed": "New accounts are closed",
+      "closed_body": "You can still join through an invitation from an organization."
     },
     "check_email": {
       "title": "Check your email",
@@ -97,7 +99,8 @@
     "new_organization": "New organization",
     "main": "Main menu",
     "events": "Events",
-    "administration": "Platform administration"
+    "administration": "Platform administration",
+    "subscription": "Subscription"
   },
   "roles": {
     "organization_admin": "Admin",
@@ -220,7 +223,8 @@
     "count": "Enter a whole number from 1 to 999999.",
     "key": "Use lowercase letters, digits and hyphens.",
     "max_50": "Enter a whole number from 1 to 50.",
-    "below_reserved": "More places than this are already taken."
+    "below_reserved": "More places than this are already taken.",
+    "count_or_empty": "Enter a number above zero, or leave it empty."
   },
   "errors": {
     "internal_error": "Something went wrong on our side. Try again in a moment.",
@@ -265,7 +269,17 @@
     "ticket_type_used": "Someone has booked this ticket. Stop offering it instead.",
     "booking_used": "Somebody already entered with a ticket of this registration.",
     "checkin_closed": "Check-in is closed for this event.",
-    "code_required": "Scan the code again."
+    "code_required": "Scan the code again.",
+    "sign_up_closed": "New accounts are closed for the moment.",
+    "plan_events": "Your plan does not allow more published events. An organization admin can ask for another one under Subscription.",
+    "plan_members": "The plan of this organization does not allow more team members. An admin can ask for another one under Subscription.",
+    "plan_storage": "Your images use all the space of your plan. Ask for another plan under Subscription.",
+    "plan_analytics": "Your plan does not include statistics.",
+    "unknown_plan": "This plan is no longer offered. Reload the page.",
+    "same_plan": "The organization already has this plan.",
+    "request_pending": "A request is already waiting for an answer.",
+    "default_plan_required": "One plan must be the default. Open another plan and make it the default instead.",
+    "own_account": "You cannot disable your own account."
   },
   "not_found": {
     "title": "There is no door here",
@@ -521,6 +535,97 @@
       "key_hint": "Lowercase letters, digits and hyphens. It is never shown to customers.",
       "position": "Position in the list",
       "active": "Offer this template for new events"
+    },
+    "nothing": "Nothing matches this search",
+    "overview": {
+      "title": "Platform administration",
+      "requests": "Plan requests",
+      "wants": "{organization} asks for {plan}",
+      "answer": "Open and activate",
+      "decline": "Decline",
+      "decline_title": "Decline this request?",
+      "decline_body": "{organization} keeps its plan, and its admins receive an email.",
+      "declined": "Request declined",
+      "organizations": "Organizations",
+      "users": "Users",
+      "upcoming": "Published events to come",
+      "tickets": "Tickets booked",
+      "new": "{n} new in {days} days",
+      "by_plan": "Organizations by plan",
+      "organization_count": "{count, plural, one {{n} organization} other {{n} organizations}}"
+    },
+    "organizations": {
+      "title": "Organizations",
+      "search": "Search by name",
+      "suspended": "Suspended",
+      "suspended_body": "This organization is suspended. Its team can read everything but change nothing.",
+      "line": "Members: {members}, events: {events}",
+      "since": "since {date}",
+      "admins": "Admins",
+      "change_plan": "Change the plan",
+      "change_plan_body": "It applies at once, and the admins receive an email.",
+      "plan": "Plan",
+      "end": "Last day",
+      "end_hint": "Leave it empty for a plan without an end.",
+      "note": "Internal note",
+      "note_hint": "For example a payment reference. The organization does not see it.",
+      "activate": "Activate this plan",
+      "activated": "{plan} is active",
+      "history": "Past and current plans",
+      "period": "from {from} to {to}",
+      "by": "Activated by {name}",
+      "access": "Access",
+      "access_body": "A suspended organization is read-only for its team.",
+      "suspend": "Suspend",
+      "suspend_title": "Suspend {organization}?",
+      "suspend_body": "Its team can no longer change anything until you reactivate it.",
+      "suspended_done": "Organization suspended",
+      "reactivate": "Reactivate",
+      "reactivated": "Organization reactivated"
+    },
+    "users": {
+      "title": "Users",
+      "search": "Search by name or email",
+      "super_admin": "Super Admin",
+      "disabled": "Disabled",
+      "last_login": "Last sign-in {date}",
+      "never": "Never signed in",
+      "disable": "Disable",
+      "enable": "Enable",
+      "disable_title": "Disable the account of {name}?",
+      "disable_body": "They are signed out everywhere and cannot sign in again. Nothing is deleted.",
+      "disabled_done": "Account disabled",
+      "enabled": "Account enabled"
+    },
+    "plans": {
+      "title": "Plans",
+      "body": "A change applies at once to every organization that has the plan.",
+      "new": "New plan",
+      "default": "Default",
+      "presentation": "Presentation",
+      "price": "Price per month, in dinars",
+      "price_hint": "Leave it empty to show “Price on request”.",
+      "limits": "Limits",
+      "limits_body": "An empty field means no limit.",
+      "storage": "Image storage, in MB",
+      "branding_hint": "Removes “Made with Instant Event” from event pages.",
+      "availability": "Availability",
+      "active": "Offer this plan to organizations",
+      "active_hint": "You can still give a hidden plan by hand.",
+      "is_default": "Default plan",
+      "is_default_hint": "It applies to every organization without another plan."
+    },
+    "settings": {
+      "title": "Platform settings",
+      "support": "Support",
+      "support_body": "Shown to customers. It also receives the plan requests.",
+      "support_email": "Support email address",
+      "accounts": "New accounts",
+      "accounts_body": "Invited people can always create an account.",
+      "open": "Anyone can create an account",
+      "announcement": "Announcement",
+      "announcement_body": "Shown to every signed-in user, for example before maintenance. Leave it empty to show nothing.",
+      "text": "Text"
     }
   },
   "design": {
@@ -787,5 +892,53 @@
     "past_events": "Recently over",
     "registered": "{count, plural, one {{n} person registered} other {{n} people registered}}",
     "came": "{n} of {total} came"
+  },
+  "subscription": {
+    "title": "Subscription",
+    "see": "View the subscription",
+    "current": "{plan} plan",
+    "until": "Active until {date}. After that, the default plan applies again.",
+    "only_new": "Limits only stop new usage. What you already have keeps working.",
+    "plans": "Plans",
+    "plans_body": "Our team activates a plan after your request. Nothing is charged on this site.",
+    "yours": "Your plan",
+    "ask": "Ask for {plan}",
+    "ask_title": "Ask for the {plan} plan",
+    "ask_body": "We contact you to agree on the price and the start, then activate it.",
+    "message": "Message",
+    "message_hint": "Optional. For example billing details or a phone number.",
+    "send": "Send the request",
+    "asked": "Request sent",
+    "waiting": "Your request for the {plan} plan is waiting for our answer.",
+    "withdraw": "Withdraw the request",
+    "withdrawn": "Request withdrawn",
+    "support": "Questions about your subscription?",
+    "unlimited": "Unlimited",
+    "megabytes": "{n} MB",
+    "gigabytes": "{n} GB",
+    "on_request": "Price on request",
+    "free": "Free of charge",
+    "per_month": "{price} TND per month",
+    "included": "Included",
+    "not_included": "Not included",
+    "used": "{n} of {limit}",
+    "used_unlimited": "{n}, no limit",
+    "fullest": "Your fullest open event",
+    "limits": {
+      "max_published_events": "Published events",
+      "max_members": "Team members",
+      "max_registrations": "Tickets per event",
+      "max_storage_mb": "Image storage",
+      "analytics": "Statistics",
+      "custom_branding": "Pages without the Instant Event line"
+    },
+    "no_analytics": "Statistics are not part of your plan.",
+    "ends_soon": "Your plan ends on {date}.",
+    "full": {
+      "max_published_events": "You have published all the events of your plan.",
+      "max_members": "Your team has reached the size of your plan.",
+      "max_registrations": "An event has reached the tickets of your plan, so nobody else can register for it.",
+      "max_storage_mb": "Your images use all the space of your plan."
+    }
   }
 }

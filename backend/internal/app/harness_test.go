@@ -55,7 +55,13 @@ func newEnv(t *testing.T) *env { return newEnvWith(t, testutil.Redis(t)) }
 func newEnvWith(t *testing.T, rdb *redis.Client) *env {
 	t.Helper()
 	t.Parallel()
-	e := &env{t: t, db: testutil.Database(t), mail: &testutil.Outbox{}, files: testutil.NewMemoryStorage()}
+	db := testutil.Database(t)
+	// Limits have their own tests. The others start with everything allowed.
+	if err := db.Exec(`UPDATE subscription_plans SET max_published_events = NULL, max_members = NULL, max_registrations = NULL,
+		max_storage_mb = NULL, analytics = true WHERE is_default`).Error; err != nil {
+		t.Fatal(err)
+	}
+	e := &env{t: t, db: db, mail: &testutil.Outbox{}, files: testutil.NewMemoryStorage()}
 	a, err := app.New(app.Deps{
 		Config: config.Config{AppURL: appURL, AppSecret: appSecret, HTTP: config.HTTP{TrustedProxies: []string{"127.0.0.1"}},
 			Session: config.Session{IdleTTL: 24 * time.Hour, AbsoluteTTL: 48 * time.Hour}},

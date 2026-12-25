@@ -14,6 +14,7 @@ import (
 
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/notifications"
+	"instantevent/internal/modules/settings"
 	"instantevent/internal/modules/users"
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
@@ -39,6 +40,7 @@ var (
 	errAccountDisabled    = httpx.Forbidden("account_disabled", "This account is disabled.")
 	errInvalidToken       = httpx.BadRequest("invalid_token", "This link is invalid or has expired.")
 	errInvalidInvitation  = httpx.BadRequest("invalid_invitation", "This invitation is invalid, expired or meant for another address.")
+	errSignUpClosed       = httpx.Forbidden("sign_up_closed", "New accounts are closed for the moment.")
 	errEmailTaken         = httpx.Conflict("email_taken", "An account already uses this address.")
 
 	loginByEmail = ratelimit.Rule{Name: "login-email", Limit: 10, Window: 15 * time.Minute}
@@ -65,6 +67,7 @@ type Service struct {
 	limiter     *ratelimit.Limiter
 	invitations Invitations
 	memberships Memberships
+	settings    *settings.Service
 	cfg         config.Session
 	dummyHash   string
 	now         func() time.Time
@@ -79,6 +82,7 @@ type Deps struct {
 	Limiter     *ratelimit.Limiter
 	Invitations Invitations
 	Memberships Memberships
+	Settings    *settings.Service
 	Config      config.Session
 }
 
@@ -89,7 +93,7 @@ func NewService(d Deps) (*Service, error) {
 	}
 	return &Service{
 		repo: d.Repo, users: d.Users, tx: d.Tx, audit: d.Audit, mail: d.Mail, limiter: d.Limiter,
-		invitations: d.Invitations, memberships: d.Memberships, cfg: d.Config, dummyHash: dummy,
+		invitations: d.Invitations, memberships: d.Memberships, settings: d.Settings, cfg: d.Config, dummyHash: dummy,
 		now: func() time.Time { return time.Now().UTC() },
 	}, nil
 }
@@ -105,6 +109,15 @@ func (s *Service) Register(ctx context.Context, in RegisterRequest) (RegisterRes
 		return RegisterResponse{}, err
 	}
 	invited := in.InvitationToken != ""
+	if !invited {
+		set, err := s.settings.Get(ctx)
+		if err != nil {
+			return RegisterResponse{}, err
+		}
+		if !set.RegistrationsOpen {
+			return RegisterResponse{}, errSignUpClosed
+		}
+	}
 	if invited {
 		to, err := s.invitations.InvitedEmail(ctx, in.InvitationToken)
 		if errors.Is(err, database.ErrNotFound) || (err == nil && to != email) {

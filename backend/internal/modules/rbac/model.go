@@ -40,6 +40,9 @@ const (
 	CheckinScan Permission = "checkin.scan"
 	CheckinUndo Permission = "checkin.undo"
 	ReportsView Permission = "reports.view"
+
+	SubscriptionView   Permission = "subscription.view"
+	SubscriptionManage Permission = "subscription.manage"
 )
 
 type Role struct {

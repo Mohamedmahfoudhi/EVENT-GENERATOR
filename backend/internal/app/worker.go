@@ -16,6 +16,7 @@ import (
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/notifications"
 	"instantevent/internal/modules/organizations"
+	"instantevent/internal/modules/subscriptions"
 	"instantevent/internal/modules/tickets"
 	"instantevent/internal/platform/config"
 	"instantevent/internal/platform/database"
@@ -54,8 +55,10 @@ func RunWorker(ctx context.Context, d WorkerDeps) error {
 	eventService := events.NewService(events.Deps{Repo: eventRepo, Orgs: organizations.NewRepository(db),
 		Tx: database.NewTxManager(db), Audit: audit.NewRecorder(db), Storage: d.Storage, AppURL: cfg.AppURL})
 
+	// The worker reads plans, but never changes them or writes to their admins.
+	planService := subscriptions.NewService(subscriptions.Deps{DB: db})
 	bookingService := bookings.NewService(bookings.Deps{Repo: bookings.NewRepository(db), Events: eventService,
-		Tickets: tickets.NewService(db, eventService), Outbox: notifications.NewOutbox(db, nil),
+		Tickets: tickets.NewService(db, eventService, planService), Outbox: notifications.NewOutbox(db, nil),
 		Tx: database.NewTxManager(db), Audit: audit.NewRecorder(db), Signer: security.NewSigner(cfg.AppSecret)})
 	deliverer := notifications.NewDeliverer(db, bookingService, renderer, smtp)
 

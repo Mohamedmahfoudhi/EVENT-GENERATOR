@@ -48,6 +48,7 @@ export function useSample() {
       },
       page,
       images: {},
+      credit: true,
       tickets: ([["standard", "ticket_1"], ["vip", "ticket_2"]] as const).map(([category, key]) => ({
         id: key,
         category,

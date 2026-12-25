@@ -9,10 +9,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useEvent } from "@/features/events/api";
 import type { Locale } from "@/i18n/config";
 import { useFormat } from "@/i18n/use-format";
-import { requestData } from "@/lib/api";
+import { ApiError, requestData } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useErrorMessage } from "@/lib/form";
 import type { EventStats } from "@/lib/types";
+import { NoAnalytics } from "@/features/subscriptions/notices";
 import { DailyTickets, Figure, Figures, PeriodSelect, useShare } from "./parts";
 
 /** Adds the hours of a day when nobody came, so that the time axis is honest. Nights stay out. */
@@ -43,6 +44,7 @@ export function EventStatistics() {
     placeholderData: keepPreviousData,
     staleTime: 0,
   });
+  if (error instanceof ApiError && error.code === "plan_analytics") return <NoAnalytics />;
   if (error) return <Alert tone="danger">{message(error)}</Alert>;
   if (!data) return <Skeleton className="h-96" />;
   const hour = (local: string, options: object) => format.dateTime(new Date(`${local}:00Z`), { ...options, hourCycle: "h23", timeZone: "UTC" });

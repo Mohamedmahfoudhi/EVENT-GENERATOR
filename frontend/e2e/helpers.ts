@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { deflateSync, crc32 } from "node:zlib";
 import { expect, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 
@@ -86,9 +87,9 @@ export function png() {
 
 /** Goes through the guided creation. The template is proposed from the category. */
 export async function createDraft(page: Page, title: string, category = "Conference") {
-  await page.getByRole("link", { name: "Events", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Events" }).click();
   await page.getByRole("link", { name: "Create an event" }).click();
-  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Title", { exact: true }).fill(title);
   await page.getByLabel("Category").selectOption({ label: category });
   await page.getByLabel("Main language").selectOption("fr");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -115,3 +116,24 @@ export async function publish(page: Page) {
 
 export const openTab = (page: Page, name: string) =>
   page.getByRole("navigation", { name: "Event sections" }).getByRole("link", { name, exact: true }).click();
+
+/** Signs in a new Super Admin. The right can only be given from the server, as in production. */
+export async function superAdmin(browser: Browser, request: APIRequestContext): Promise<Page> {
+  const page = await visitor(browser);
+  const email = newEmail("root");
+  await register(page, request, "Leila Root", email);
+  execFileSync("make", ["-s", "superadmin", `EMAIL=${email}`], { cwd: "..", stdio: "pipe" });
+  await signIn(page, email);
+  await expect(page.getByRole("heading", { name: "Create your organization" })).toBeVisible();
+  return page;
+}
+
+/** Gives a plan to the organization whose page is open. */
+export async function activatePlan(root: Page, organizationId: string, plan: string) {
+  await root.goto(`/admin/organizations/${organizationId}`);
+  await root.getByLabel("Plan", { exact: true }).selectOption({ label: plan });
+  await root.getByRole("button", { name: "Activate this plan" }).click();
+  await expect(root.getByText(`${plan} is active`)).toBeVisible();
+}
+
+export const organizationId = (page: Page) => page.url().match(/organizations\/([^/]+)/)![1];

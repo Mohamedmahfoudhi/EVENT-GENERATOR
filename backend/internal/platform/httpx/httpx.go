@@ -9,8 +9,10 @@ import (
 	"net/http"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -158,7 +160,9 @@ func Validate(v any) error {
 // fieldPath drops the struct name: "Request.items[0].name" becomes "items[0].name".
 func fieldPath(namespace string) string {
 	_, path, _ := strings.Cut(namespace, ".")
-	return path
+	// Embedded structs have no JSON name, so their Go name appears although clients never see it.
+	parts := slices.DeleteFunc(strings.Split(path, "."), func(p string) bool { return p != "" && unicode.IsUpper(rune(p[0])) })
+	return strings.Join(parts, ".")
 }
 
 func tooLarge(err error) bool {

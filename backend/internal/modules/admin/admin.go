@@ -7,9 +7,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 
 	"instantevent/internal/modules/audit"
 	"instantevent/internal/modules/organizations"
+	"instantevent/internal/modules/subscriptions"
 	"instantevent/internal/modules/users"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
@@ -32,6 +34,8 @@ type UserStatusRequest struct {
 }
 
 type Service struct {
+	DB       *gorm.DB
+	Plans    *subscriptions.Service
 	Orgs     *organizations.Service
 	OrgRepo  *organizations.Repository
 	Users    *users.Repository
@@ -72,6 +76,7 @@ func NewHandler(s *Service) *Handler { return &Handler{service: s} }
 // Register expects a group restricted to Super Admins.
 func (h *Handler) Register(r gin.IRoutes) {
 	r.GET("/organizations", httpx.Handle(h.listOrganizations))
+	r.GET("/organizations/:id", httpx.Handle(h.organization))
 	r.PATCH("/organizations/:id/status", httpx.Handle(h.setOrganizationStatus))
 	r.GET("/users", httpx.Handle(h.listUsers))
 	r.PATCH("/users/:id/status", httpx.Handle(h.setUserStatus))
@@ -80,9 +85,10 @@ func (h *Handler) Register(r gin.IRoutes) {
 // @Summary	List all organizations
 // @Tags		Admin
 // @Security	Session
+// @Param		q			query		string	false	"Search"
 // @Param		page		query		int	false	"Page"
 // @Param		per_page	query		int	false	"Page size, 100 at most"
-// @Success	200			{object}	httpx.Page[organizations.Response]
+// @Success	200			{object}	httpx.Page[OrganizationLine]
 // @Failure	404			{object}	httpx.ErrorBody
 // @Router		/admin/organizations [get]
 func (h *Handler) listOrganizations(c *gin.Context) error {
@@ -90,11 +96,11 @@ func (h *Handler) listOrganizations(c *gin.Context) error {
 	if err != nil {
 		return err
 	}
-	list, total, err := h.service.OrgRepo.List(c.Request.Context(), p.Page, p.PerPage)
+	list, total, err := h.service.organizations(c.Request.Context(), httpx.Search(c), p)
 	if err != nil {
 		return err
 	}
-	return httpx.List(c, mapAll(list, organizations.NewResponse), p, total)
+	return httpx.List(c, list, p, total)
 }
 
 // @Summary	Suspend or reactivate an organization
@@ -124,6 +130,7 @@ func (h *Handler) setOrganizationStatus(c *gin.Context) error {
 // @Summary	List all users
 // @Tags		Admin
 // @Security	Session
+// @Param		q			query		string	false	"Search"
 // @Param		page		query		int	false	"Page"
 // @Param		per_page	query		int	false	"Page size, 100 at most"
 // @Success	200			{object}	httpx.Page[users.Response]
@@ -134,7 +141,7 @@ func (h *Handler) listUsers(c *gin.Context) error {
 	if err != nil {
 		return err
 	}
-	list, total, err := h.service.Users.List(c.Request.Context(), p.Page, p.PerPage)
+	list, total, err := h.service.Users.List(c.Request.Context(), httpx.Search(c), p.Page, p.PerPage)
 	if err != nil {
 		return err
 	}

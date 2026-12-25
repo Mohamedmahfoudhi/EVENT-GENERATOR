@@ -77,12 +77,19 @@ func (r *Repository) ReplaceUnverified(ctx context.Context, u User) (bool, error
 	return res.RowsAffected == 1, res.Error
 }
 
-func (r *Repository) List(ctx context.Context, page, perPage int) ([]User, int64, error) {
+func (r *Repository) List(ctx context.Context, search string, page, perPage int) ([]User, int64, error) {
+	matching := func(db *gorm.DB) *gorm.DB {
+		if search == "" {
+			return db
+		}
+		like := database.Contains(search)
+		return db.Where("full_name ILIKE ? OR email ILIKE ?", like, like)
+	}
 	var total int64
-	if err := database.Conn(ctx, r.db).Model(&User{}).Count(&total).Error; err != nil {
+	if err := database.Conn(ctx, r.db).Model(&User{}).Scopes(matching).Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 	var list []User
-	err := database.Conn(ctx, r.db).Scopes(database.Paginate(page, perPage)).Order("created_at DESC, id DESC").Find(&list).Error
+	err := database.Conn(ctx, r.db).Scopes(matching, database.Paginate(page, perPage)).Order("created_at DESC, id DESC").Find(&list).Error
 	return list, total, err
 }

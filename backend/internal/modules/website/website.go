@@ -9,6 +9,7 @@ import (
 
 	"instantevent/internal/modules/events"
 	"instantevent/internal/modules/rbac"
+	"instantevent/internal/modules/subscriptions"
 	"instantevent/internal/modules/templates"
 	"instantevent/internal/modules/tickets"
 	"instantevent/internal/platform/httpx"
@@ -20,6 +21,8 @@ type Response struct {
 	// Images used by the design, by ID.
 	Images  map[uuid.UUID]events.ImageResponse `json:"images"`
 	Tickets []tickets.Public                   `json:"tickets"`
+	// Credit tells whether the page mentions Instant Event. Some plans remove it.
+	Credit bool `json:"credit"`
 }
 
 type PageRequest struct {
@@ -31,10 +34,11 @@ type Handler struct {
 	events    *events.Service
 	templates *templates.Service
 	tickets   *tickets.Service
+	plans     *subscriptions.Service
 }
 
-func NewHandler(e *events.Service, t *templates.Service, k *tickets.Service) *Handler {
-	return &Handler{events: e, templates: t, tickets: k}
+func NewHandler(e *events.Service, t *templates.Service, k *tickets.Service, p *subscriptions.Service) *Handler {
+	return &Handler{events: e, templates: t, tickets: k, plans: p}
 }
 
 func (h *Handler) RegisterPublic(r gin.IRoutes) {
@@ -61,8 +65,12 @@ func (h *Handler) build(ctx context.Context, e events.Event, invite string) (Res
 	if err != nil {
 		return Response{}, err
 	}
+	plan, err := h.plans.Current(ctx, e.OrganizationID)
+	if err != nil {
+		return Response{}, err
+	}
 	types, err := h.tickets.Public(ctx, e, invite)
-	return Response{PublicResponse: event, Page: page.Config, Images: images, Tickets: types}, err
+	return Response{PublicResponse: event, Page: page.Config, Images: images, Tickets: types, Credit: !plan.CustomBranding}, err
 }
 
 // @Summary  Get a public event page

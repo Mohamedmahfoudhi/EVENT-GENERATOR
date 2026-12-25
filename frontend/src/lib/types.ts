@@ -21,7 +21,9 @@ export type Permission =
   | "bookings.manage"
   | "checkin.scan"
   | "checkin.undo"
-  | "reports.view";
+  | "reports.view"
+  | "subscription.view"
+  | "subscription.manage";
 
 export const organizationTypes = [
   "company",
@@ -227,7 +229,7 @@ export type PageTheme = {
 export type PageConfig = { theme: PageTheme; layout: "stacked" | "columns"; sections: PageSection[] };
 
 /** Everything a public page needs: the event and its design. */
-export type SiteData = PublicEvent & { page: PageConfig; images: Record<string, Image>; tickets: TicketOffer[] };
+export type SiteData = PublicEvent & { page: PageConfig; images: Record<string, Image>; tickets: TicketOffer[]; credit: boolean };
 
 export const ticketCategories = ["standard", "vip", "early_bird", "invitation"] as const;
 export type TicketCategory = (typeof ticketCategories)[number];
@@ -345,3 +347,79 @@ export type Template = {
   position: number;
   active: boolean;
 };
+
+/** Limits are null when there is none. */
+export type PlanLimits = {
+  max_published_events: number | null;
+  max_members: number | null;
+  max_registrations: number | null;
+  max_storage_mb: number | null;
+  custom_branding: boolean;
+  analytics: boolean;
+};
+
+export type Plan = PlanLimits & {
+  id: string;
+  name: Text;
+  description: Text;
+  /** Per month. Null when the price is on request. */
+  price_millimes: number | null;
+  position: number;
+  active: boolean;
+  is_default: boolean;
+};
+
+export type Subscription = {
+  plan: Plan;
+  since: string | null;
+  ends_at: string | null;
+  usage: { published_events: number; members: number; registrations: number; storage_bytes: number };
+  request: { id: string; plan_id: string; message: string; created_at: string } | null;
+  offered: Plan[];
+};
+
+export type PlanRequest = {
+  id: string;
+  organization_id: string;
+  organization_name: string;
+  plan_id: string;
+  plan_name: Text;
+  message: string;
+  requested_by: string;
+  email: string;
+  created_at: string;
+};
+
+export type OrganizationLine = {
+  id: string;
+  name: string;
+  type: OrganizationType;
+  status: "active" | "suspended";
+  created_at: string;
+  plan_name: Text;
+  plan_ends_at: string | null;
+  members: number;
+  events: number;
+};
+
+export type OrganizationDetail = Organization & {
+  admins: { full_name: string; email: string }[];
+  subscription: Subscription;
+  history: { id: string; plan_name: Text; started_at: string; ends_at: string | null; ended_at: string | null; note: string; activated_by: string }[];
+};
+
+export type Account = User & { status: "active" | "disabled"; last_login_at: string | null; created_at: string };
+
+export type PlatformStats = {
+  organizations: number;
+  new_organizations: number;
+  users: number;
+  new_users: number;
+  upcoming: number;
+  tickets: number;
+  pending_requests: number;
+  daily: Day[];
+  plans: { id: string; name: Text; organizations: number }[];
+};
+
+export type Settings = { support_email: string; registrations_open: boolean; announcement: Text };

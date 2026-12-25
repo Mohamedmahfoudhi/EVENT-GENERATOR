@@ -38,13 +38,3 @@ func (r *Repository) Update(ctx context.Context, id uuid.UUID, values map[string
 	}
 	return res.Error
 }
-
-func (r *Repository) List(ctx context.Context, page, perPage int) ([]Organization, int64, error) {
-	var total int64
-	if err := database.Conn(ctx, r.db).Model(&Organization{}).Count(&total).Error; err != nil {
-		return nil, 0, err
-	}
-	var list []Organization
-	err := database.Conn(ctx, r.db).Scopes(database.Paginate(page, perPage)).Order("created_at DESC, id DESC").Find(&list).Error
-	return list, total, err
-}

@@ -12,10 +12,10 @@ func TestRenderEveryTemplateInEveryLocale(t *testing.T) {
 	}
 	for _, locale := range []string{"en", "fr", "ar"} {
 		for _, tpl := range []Template{VerifyEmail, AccountExists, ResetPassword, Invitation,
-			BookingConfirmed, BookingCancelled, EventReminder, EventCancelled} {
+			BookingConfirmed, BookingCancelled, EventReminder, EventCancelled, PlanActivated, PlanDeclined, PlanRequested} {
 			msg, err := r.Render(Email{To: "a@b.tn", Locale: locale, Template: tpl, Path: "/x?token=abc",
 				Data: map[string]string{"name": "Amira", "organization": "ATIC", "inviter": "Sami",
-					"event": "Forum", "organizer": "ATIC", "reference": "ABCD2345"},
+					"event": "Forum", "organizer": "ATIC", "reference": "ABCD2345", "plan": "Pro"},
 				Details: []Detail{{Label: "date", Value: "18 mars 2027"}, {Label: "place"}}, Pictures: []Picture{{ID: "t1", Title: "Amira"}}})
 			if err != nil {
 				t.Fatalf("%s/%s: %v", locale, tpl, err)

@@ -9,10 +9,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMembership } from "@/features/organizations/api";
 import type { Locale } from "@/i18n/config";
 import { useFormat } from "@/i18n/use-format";
-import { requestData } from "@/lib/api";
+import { ApiError, requestData } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useErrorMessage } from "@/lib/form";
 import type { EventLine, OrganizationStats } from "@/lib/types";
+import { NoAnalytics } from "@/features/subscriptions/notices";
 import { DailyTickets, Figure, Figures, PeriodSelect, useShare } from "./parts";
 
 export function OrganizationStatistics() {
@@ -27,6 +28,7 @@ export function OrganizationStatistics() {
     queryFn: ({ signal }) => requestData<OrganizationStats>(`/organizations/${id}/statistics?days=${days}`, { signal }),
     placeholderData: keepPreviousData,
   });
+  if (error instanceof ApiError && error.code === "plan_analytics") return <NoAnalytics />;
   if (error) return <Alert tone="danger">{message(error)}</Alert>;
   if (!data) return <Skeleton className="mb-12 h-72 max-w-4xl" />;
   if (data.events === 0) return null; // nothing to count yet, the checklist below says what to do

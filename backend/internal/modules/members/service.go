@@ -13,6 +13,7 @@ import (
 	"instantevent/internal/modules/notifications"
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
+	"instantevent/internal/modules/subscriptions"
 	"instantevent/internal/modules/users"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
@@ -37,6 +38,7 @@ type Service struct {
 	repo    *Repository
 	orgs    *organizations.Repository
 	roles   *rbac.Repository
+	plans   *subscriptions.Service
 	users   *users.Repository
 	tx      *database.TxManager
 	audit   *audit.Recorder
@@ -49,6 +51,7 @@ type Deps struct {
 	Repo    *Repository
 	Orgs    *organizations.Repository
 	Roles   *rbac.Repository
+	Plans   *subscriptions.Service
 	Users   *users.Repository
 	Tx      *database.TxManager
 	Audit   *audit.Recorder
@@ -57,7 +60,7 @@ type Deps struct {
 }
 
 func NewService(d Deps) *Service {
-	return &Service{repo: d.Repo, orgs: d.Orgs, roles: d.Roles, users: d.Users, tx: d.Tx, audit: d.Audit,
+	return &Service{repo: d.Repo, orgs: d.Orgs, roles: d.Roles, plans: d.Plans, users: d.Users, tx: d.Tx, audit: d.Audit,
 		mail: d.Mail, limiter: d.Limiter, now: func() time.Time { return time.Now().UTC() }}
 }
 
@@ -182,6 +185,9 @@ func (s *Service) Invite(ctx context.Context, orgID uuid.UUID, in InviteRequest)
 		if err := s.repo.revokeExpired(ctx, orgID, email, now); err != nil {
 			return err
 		}
+		if err := s.plans.AllowInvitation(ctx, orgID); err != nil {
+			return err
+		}
 		if err := s.repo.createInvitation(ctx, &inv); err != nil {
 			return err
 		}
@@ -269,6 +275,9 @@ func (s *Service) Accept(ctx context.Context, token string) (uuid.UUID, error) {
 			return errWrongAccount
 		}
 		orgID = i.OrganizationID
+		if err := s.plans.AllowMember(ctx, orgID); err != nil {
+			return err
+		}
 		m := Member{ID: database.NewID(), OrganizationID: orgID, UserID: p.UserID, RoleID: i.RoleID}
 		if err := s.repo.create(ctx, &m); err != nil {
 			return err

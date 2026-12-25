@@ -69,6 +69,25 @@ type OrganizationStats struct {
 	Past          []EventLine `json:"past" gorm:"-"`
 }
 
+type PlanLine struct {
+	ID            uuid.UUID `json:"id"`
+	Name          i18n.Text `json:"name"`
+	Organizations int       `json:"organizations"`
+}
+
+// PlatformStats covers every organization. "New" means during the period.
+type PlatformStats struct {
+	Organizations    int        `json:"organizations"`
+	NewOrganizations int        `json:"new_organizations"`
+	Users            int        `json:"users"`
+	NewUsers         int        `json:"new_users"`
+	Upcoming         int        `json:"upcoming"`
+	Tickets          int        `json:"tickets"`
+	PendingRequests  int        `json:"pending_requests"`
+	Daily            []Day      `json:"daily" gorm:"-"`
+	Plans            []PlanLine `json:"plans" gorm:"-"`
+}
+
 type Service struct {
 	db  *gorm.DB
 	now func() time.Time
@@ -156,4 +175,30 @@ func (s *Service) Organization(ctx context.Context, a rbac.Access, days int) (Or
 		return out, err
 	}
 	return out, lines(&out.Past, "e.status = 'completed' AND e.starts_at <= ?", "e.starts_at DESC, e.id")
+}
+
+func (s *Service) Platform(ctx context.Context, days int) (PlatformStats, error) {
+	var out PlatformStats
+	db, now := database.Conn(ctx, s.db), s.now()
+	since := now.AddDate(0, 0, -days)
+	if err := db.Raw(`SELECT
+			(SELECT count(*) FROM organizations) AS organizations,
+			(SELECT count(*) FROM organizations WHERE created_at > ?) AS new_organizations,
+			(SELECT count(*) FROM users) AS users,
+			(SELECT count(*) FROM users WHERE created_at > ?) AS new_users,
+			(SELECT count(*) FROM events WHERE status IN ('published', 'closed') AND ends_at > ?) AS upcoming,
+			(SELECT count(*) FROM tickets WHERE status = 'valid') AS tickets,
+			(SELECT count(*) FROM subscription_requests WHERE status = 'pending') AS pending_requests`, since, since, now).Scan(&out).Error; err != nil {
+		return out, err
+	}
+	out.Daily, out.Plans = []Day{}, []PlanLine{}
+	if err := s.daily(db, &out.Daily, now, organizationZone, days, "true"); err != nil {
+		return out, err
+	}
+	// Organizations without a running subscription have the default plan.
+	err := db.Raw(`SELECT p.id, p.name, count(o.id) AS organizations FROM subscription_plans p
+		LEFT JOIN (SELECT o.id, coalesce(s.plan_id, (SELECT id FROM subscription_plans WHERE is_default)) AS plan_id FROM organizations o
+			LEFT JOIN subscriptions s ON s.organization_id = o.id AND s.ended_at IS NULL AND (s.ends_at IS NULL OR s.ends_at > ?)) o ON o.plan_id = p.id
+		GROUP BY p.id ORDER BY p.position, p.created_at, p.id`, now).Scan(&out.Plans).Error
+	return out, err
 }

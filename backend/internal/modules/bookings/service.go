@@ -150,7 +150,11 @@ func (s *Service) book(ctx context.Context, b *Booking, in CreateRequest) error 
 		}
 		total += item.Quantity
 	}
-	if left, limited := e.SeatsLeft(); limited && total > left {
+	left, limited, err := s.Tickets.PlacesLeft(ctx, e)
+	if err != nil {
+		return err
+	}
+	if limited && total > left {
 		return errEventFull
 	}
 	if err := s.Events.AddSeats(ctx, e.ID, total); err != nil {

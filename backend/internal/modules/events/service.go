@@ -15,6 +15,7 @@ import (
 	"instantevent/internal/modules/files"
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
+	"instantevent/internal/modules/subscriptions"
 	"instantevent/internal/platform/database"
 	"instantevent/internal/platform/httpx"
 	"instantevent/internal/platform/images"
@@ -49,6 +50,7 @@ type Pages interface {
 type Service struct {
 	repo    *Repository
 	pages   Pages
+	plans   *subscriptions.Service
 	orgs    *organizations.Repository
 	tx      *database.TxManager
 	audit   *audit.Recorder
@@ -62,6 +64,7 @@ type Service struct {
 type Deps struct {
 	Repo    *Repository
 	Pages   Pages
+	Plans   *subscriptions.Service
 	Orgs    *organizations.Repository
 	Tx      *database.TxManager
 	Audit   *audit.Recorder
@@ -70,7 +73,7 @@ type Deps struct {
 }
 
 func NewService(d Deps) *Service {
-	return &Service{repo: d.Repo, pages: d.Pages, orgs: d.Orgs, tx: d.Tx, audit: d.Audit, storage: d.Storage, appURL: d.AppURL,
+	return &Service{repo: d.Repo, pages: d.Pages, plans: d.Plans, orgs: d.Orgs, tx: d.Tx, audit: d.Audit, storage: d.Storage, appURL: d.AppURL,
 		now: func() time.Time { return time.Now().UTC() }}
 }
 
@@ -216,6 +219,12 @@ func (s *Service) SetStatus(ctx context.Context, id uuid.UUID, to Status) (Event
 				err.Fields = fields
 				return err
 			}
+			// A closed event already counts, so it can always open again.
+			if e.Status == Draft {
+				if err := s.plans.AllowEvent(ctx, e.OrganizationID); err != nil {
+					return err
+				}
+			}
 			if e.PublishedAt == nil {
 				values["published_at"] = s.now()
 			}
@@ -353,7 +362,13 @@ func (s *Service) AddImage(ctx context.Context, e Event, upload []byte) (ImageRe
 	if err := s.storage.Put(ctx, row.Key, img.ContentType, img.Data); err != nil {
 		return ImageResponse{}, err
 	}
-	if err := s.repo.createImage(ctx, &row); err != nil {
+	err = s.tx.WithinTx(ctx, func(ctx context.Context) error {
+		if err := s.plans.AllowStorage(ctx, e.OrganizationID, row.SizeBytes); err != nil {
+			return err
+		}
+		return s.repo.createImage(ctx, &row)
+	})
+	if err != nil {
 		s.discard(ctx, []string{row.Key})
 		return ImageResponse{}, err
 	}

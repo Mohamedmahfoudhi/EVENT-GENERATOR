@@ -36,6 +36,8 @@ export const me = (membership: Partial<Membership> = {}): Me => ({
         "checkin.scan",
         "checkin.undo",
         "reports.view",
+        "subscription.view",
+        "subscription.manage",
       ],
       ...membership,
     },

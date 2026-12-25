@@ -52,7 +52,9 @@
       "submit": "Créer mon compte",
       "have_account": "Vous avez déjà un compte ?",
       "login": "Se connecter",
-      "invited": "Vous rejoignez {organization}."
+      "invited": "Vous rejoignez {organization}.",
+      "closed": "Les inscriptions sont fermées",
+      "closed_body": "Vous pouvez toujours rejoindre une organisation sur invitation."
     },
     "check_email": {
       "title": "Consultez vos e-mails",
@@ -97,7 +99,8 @@
     "new_organization": "Nouvelle organisation",
     "main": "Menu principal",
     "events": "Événements",
-    "administration": "Administration de la plateforme"
+    "administration": "Administration de la plateforme",
+    "subscription": "Abonnement"
   },
   "roles": {
     "organization_admin": "Administrateur",
@@ -220,7 +223,8 @@
     "count": "Saisissez un nombre entier de 1 à 999999.",
     "key": "Utilisez des lettres minuscules, des chiffres et des tirets.",
     "max_50": "Saisissez un nombre entier de 1 à 50.",
-    "below_reserved": "Plus de places que cela sont déjà prises."
+    "below_reserved": "Plus de places que cela sont déjà prises.",
+    "count_or_empty": "Saisissez un nombre supérieur à zéro, ou laissez vide."
   },
   "errors": {
     "internal_error": "Un problème est survenu de notre côté. Réessayez dans un instant.",
@@ -265,7 +269,17 @@
     "ticket_type_used": "Ce billet a été réservé. Cessez plutôt de le proposer.",
     "booking_used": "Quelqu’un est déjà entré avec un billet de cette inscription.",
     "checkin_closed": "L’accueil est fermé pour cet événement.",
-    "code_required": "Scannez à nouveau le code."
+    "code_required": "Scannez à nouveau le code.",
+    "sign_up_closed": "La création de comptes est fermée pour le moment.",
+    "plan_events": "Votre forfait ne permet pas de publier plus d’événements. Un administrateur peut en demander un autre dans Abonnement.",
+    "plan_members": "Le forfait de cette organisation ne permet pas d’ajouter de membres. Un administrateur peut en demander un autre dans Abonnement.",
+    "plan_storage": "Vos images occupent tout l’espace de votre forfait. Demandez-en un autre dans Abonnement.",
+    "plan_analytics": "Votre forfait ne comprend pas les statistiques.",
+    "unknown_plan": "Ce forfait n’est plus proposé. Rechargez la page.",
+    "same_plan": "L’organisation a déjà ce forfait.",
+    "request_pending": "Une demande attend déjà une réponse.",
+    "default_plan_required": "Un forfait doit être celui par défaut. Ouvrez un autre forfait et choisissez-le par défaut.",
+    "own_account": "Vous ne pouvez pas désactiver votre propre compte."
   },
   "not_found": {
     "title": "Il n'y a pas de porte ici",
@@ -521,6 +535,97 @@
       "key_hint": "Lettres minuscules, chiffres et tirets. Jamais montrée aux clients.",
       "position": "Position dans la liste",
       "active": "Proposer ce modèle pour les nouveaux événements"
+    },
+    "nothing": "Aucun résultat pour cette recherche",
+    "overview": {
+      "title": "Administration de la plateforme",
+      "requests": "Demandes de forfait",
+      "wants": "{organization} demande {plan}",
+      "answer": "Ouvrir et activer",
+      "decline": "Refuser",
+      "decline_title": "Refuser cette demande ?",
+      "decline_body": "{organization} garde son forfait, et ses administrateurs reçoivent un e-mail.",
+      "declined": "Demande refusée",
+      "organizations": "Organisations",
+      "users": "Utilisateurs",
+      "upcoming": "Événements publiés à venir",
+      "tickets": "Billets réservés",
+      "new": "{n} de plus en {days} jours",
+      "by_plan": "Organisations par forfait",
+      "organization_count": "{count, plural, one {{n} organisation} other {{n} organisations}}"
+    },
+    "organizations": {
+      "title": "Organisations",
+      "search": "Rechercher par nom",
+      "suspended": "Suspendue",
+      "suspended_body": "Cette organisation est suspendue. Son équipe peut tout lire mais rien modifier.",
+      "line": "Membres : {members}, événements : {events}",
+      "since": "depuis le {date}",
+      "admins": "Administrateurs",
+      "change_plan": "Changer de forfait",
+      "change_plan_body": "Il s’applique immédiatement, et les administrateurs reçoivent un e-mail.",
+      "plan": "Forfait",
+      "end": "Dernier jour",
+      "end_hint": "Laissez vide pour un forfait sans fin.",
+      "note": "Note interne",
+      "note_hint": "Par exemple une référence de paiement. L’organisation ne la voit pas.",
+      "activate": "Activer ce forfait",
+      "activated": "{plan} est actif",
+      "history": "Forfaits passés et actuel",
+      "period": "du {from} au {to}",
+      "by": "Activé par {name}",
+      "access": "Accès",
+      "access_body": "Une organisation suspendue est en lecture seule pour son équipe.",
+      "suspend": "Suspendre",
+      "suspend_title": "Suspendre {organization} ?",
+      "suspend_body": "Son équipe ne pourra plus rien modifier jusqu’à la réactivation.",
+      "suspended_done": "Organisation suspendue",
+      "reactivate": "Réactiver",
+      "reactivated": "Organisation réactivée"
+    },
+    "users": {
+      "title": "Utilisateurs",
+      "search": "Rechercher par nom ou e-mail",
+      "super_admin": "Super Admin",
+      "disabled": "Désactivé",
+      "last_login": "Dernière connexion le {date}",
+      "never": "Jamais connecté",
+      "disable": "Désactiver",
+      "enable": "Activer",
+      "disable_title": "Désactiver le compte de {name} ?",
+      "disable_body": "La personne est déconnectée partout et ne peut plus se connecter. Rien n’est supprimé.",
+      "disabled_done": "Compte désactivé",
+      "enabled": "Compte activé"
+    },
+    "plans": {
+      "title": "Forfaits",
+      "body": "Un changement s’applique immédiatement à toutes les organisations qui ont le forfait.",
+      "new": "Nouveau forfait",
+      "default": "Par défaut",
+      "presentation": "Présentation",
+      "price": "Prix par mois, en dinars",
+      "price_hint": "Laissez vide pour afficher « Prix sur demande ».",
+      "limits": "Limites",
+      "limits_body": "Un champ vide signifie sans limite.",
+      "storage": "Stockage des images, en Mo",
+      "branding_hint": "Retire « Créé avec Instant Event » des pages d’événement.",
+      "availability": "Disponibilité",
+      "active": "Proposer ce forfait aux organisations",
+      "active_hint": "Vous pouvez toujours attribuer un forfait masqué.",
+      "is_default": "Forfait par défaut",
+      "is_default_hint": "Il s’applique à toute organisation sans autre forfait."
+    },
+    "settings": {
+      "title": "Paramètres de la plateforme",
+      "support": "Assistance",
+      "support_body": "Affichée aux clients. Elle reçoit aussi les demandes de forfait.",
+      "support_email": "Adresse e-mail d’assistance",
+      "accounts": "Nouveaux comptes",
+      "accounts_body": "Les personnes invitées peuvent toujours créer un compte.",
+      "open": "Tout le monde peut créer un compte",
+      "announcement": "Annonce",
+      "announcement_body": "Affichée à tous les utilisateurs connectés, par exemple avant une maintenance. Laissez vide pour ne rien afficher.",
+      "text": "Texte"
     }
   },
   "design": {
@@ -787,5 +892,53 @@
     "past_events": "Récemment terminés",
     "registered": "{count, plural, one {{n} personne inscrite} other {{n} personnes inscrites}}",
     "came": "{n} présents sur {total}"
+  },
+  "subscription": {
+    "title": "Abonnement",
+    "see": "Voir l’abonnement",
+    "current": "Forfait {plan}",
+    "until": "Actif jusqu’au {date}. Ensuite, le forfait par défaut s’applique de nouveau.",
+    "only_new": "Les limites n’arrêtent que les nouveaux usages. Ce que vous avez déjà continue de fonctionner.",
+    "plans": "Forfaits",
+    "plans_body": "Notre équipe active le forfait après votre demande. Aucun paiement n’a lieu sur ce site.",
+    "yours": "Votre forfait",
+    "ask": "Demander {plan}",
+    "ask_title": "Demander le forfait {plan}",
+    "ask_body": "Nous vous contactons pour convenir du prix et du début, puis nous l’activons.",
+    "message": "Message",
+    "message_hint": "Facultatif. Par exemple vos coordonnées de facturation ou un téléphone.",
+    "send": "Envoyer la demande",
+    "asked": "Demande envoyée",
+    "waiting": "Votre demande de forfait {plan} attend notre réponse.",
+    "withdraw": "Retirer la demande",
+    "withdrawn": "Demande retirée",
+    "support": "Une question sur votre abonnement ?",
+    "unlimited": "Illimité",
+    "megabytes": "{n} Mo",
+    "gigabytes": "{n} Go",
+    "on_request": "Prix sur demande",
+    "free": "Sans frais",
+    "per_month": "{price} TND par mois",
+    "included": "Inclus",
+    "not_included": "Non inclus",
+    "used": "{n} sur {limit}",
+    "used_unlimited": "{n}, sans limite",
+    "fullest": "Votre événement ouvert le plus rempli",
+    "limits": {
+      "max_published_events": "Événements publiés",
+      "max_members": "Membres de l’équipe",
+      "max_registrations": "Billets par événement",
+      "max_storage_mb": "Stockage des images",
+      "analytics": "Statistiques",
+      "custom_branding": "Pages sans la mention Instant Event"
+    },
+    "no_analytics": "Les statistiques ne font pas partie de votre forfait.",
+    "ends_soon": "Votre forfait se termine le {date}.",
+    "full": {
+      "max_published_events": "Vous avez publié tous les événements de votre forfait.",
+      "max_members": "Votre équipe a atteint la taille prévue par votre forfait.",
+      "max_registrations": "Un événement a atteint le nombre de billets de votre forfait, plus personne ne peut s’y inscrire.",
+      "max_storage_mb": "Vos images occupent tout l’espace de votre forfait."
+    }
   }
 }

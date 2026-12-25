@@ -3,8 +3,9 @@
 A SaaS platform for organizations in Tunisia to publish event websites from templates and manage
 registrations, tickets and check-in. The interface is available in Arabic, French and English.
 
-**Status:** Phases 1 to 5 are implemented: accounts, organizations, teams, events, templates, public pages, free
-reservations with QR tickets, check-in, exports and statistics. Subscriptions come in Phase 7. Paid reservations are planned for the next version.
+**Status:** Phases 1 to 5 and 7 are implemented: accounts, organizations, teams, events, templates, public pages,
+free reservations with QR tickets, check-in, exports, statistics, subscriptions and platform administration.
+Phase 8, production readiness, is next. Paid reservations (Phase 6) are planned for the next version.
 
 - [Architecture and decisions](docs/architecture.md)
 - [Database and entity relationship diagram](docs/database.md)
@@ -58,7 +59,7 @@ make test-e2e   # browser tests, needs the application running
 
 Backend integration tests create their own databases and delete them afterwards. The browser tests need
 Chromium once: `cd frontend && npx playwright install chromium`. They write test accounts to the
-development database.
+development database and run `make superadmin`, which needs Go.
 
 After changing a route or its comments, run `make docs`. A test fails when the OpenAPI document and the
 routes disagree.

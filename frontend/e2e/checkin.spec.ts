@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { chromium, expect, test } from "@playwright/test";
-import { createDraft, createOrganization, newEmail, openTab, publish, register, signIn, visitor } from "./helpers";
+import { activatePlan, createDraft, createOrganization, newEmail, openTab, organizationId, publish, register, signIn, superAdmin, visitor } from "./helpers";
 
 test("a ticket is scanned at the door, once, and appears in the numbers", async ({ request, browser, baseURL }, info) => {
   const page = await visitor(browser);
@@ -71,6 +71,9 @@ test("a ticket is scanned at the door, once, and appears in the numbers", async 
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download for Excel" }).click()]);
   expect(file.suggestedFilename()).toMatch(/^accueil-.*\.xlsx$/);
   await openTab(page, "Statistics");
+  await expect(page.getByText("Statistics are not part of your plan.")).toBeVisible();
+  await activatePlan(await superAdmin(browser, request), organizationId(page), "Pro");
+  await page.reload();
   await expect(page.getByText("100% of the tickets")).toBeVisible();
   await expect(page.getByText("2 of 50 booked, 2 arrived")).toBeVisible();
 });

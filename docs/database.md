@@ -266,12 +266,58 @@ erDiagram
     }
 ```
 
+## Phase 7: subscriptions
+
+```mermaid
+erDiagram
+    organizations ||--o{ subscriptions : "has had"
+    subscription_plans ||--o{ subscriptions : defines
+    organizations ||--o{ subscription_requests : makes
+    subscription_plans ||--o{ subscription_requests : "is asked in"
+
+    subscription_plans {
+        uuid id PK
+        jsonb name "one text per language"
+        bigint price_millimes "per month, empty: on request"
+        int max_published_events "empty limits: none"
+        int max_members
+        int max_registrations "tickets of one event"
+        int max_storage_mb
+        bool custom_branding
+        bool analytics
+        bool active "offered to organizations"
+        bool is_default "exactly one"
+    }
+    subscriptions {
+        uuid id PK
+        uuid organization_id FK "one open at a time"
+        uuid plan_id FK
+        timestamptz ends_at "empty: no end"
+        timestamptz ended_at "set when another plan replaces it"
+        text note "only for Super Admins"
+        uuid activated_by FK
+    }
+    subscription_requests {
+        uuid id PK
+        uuid organization_id FK "one pending at a time"
+        uuid plan_id FK
+        text message
+        text status "pending, accepted, declined, withdrawn"
+        uuid requested_by FK
+        uuid decided_by FK
+    }
+    platform_settings {
+        bool id PK "a single row"
+        text support_email
+        bool registrations_open
+        jsonb announcement "one text per language"
+    }
+```
+
 ## Planned
 
 ```mermaid
 erDiagram
-    organizations ||--o{ subscriptions : holds
-    subscription_plans ||--o{ subscriptions : defines
     bookings ||--o{ payments : "is paid by"
 
     payments {
@@ -281,19 +327,6 @@ erDiagram
         text provider_reference
         bigint amount_millimes
         text status
-    }
-    subscription_plans {
-        uuid id PK
-        text key UK
-        jsonb limits "editable, never hardcoded"
-        bigint price_millimes
-    }
-    subscriptions {
-        uuid id PK
-        uuid organization_id FK
-        uuid plan_id FK
-        text status
-        timestamptz current_period_end
     }
 ```
 
