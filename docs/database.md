@@ -2,7 +2,7 @@
 
 PostgreSQL 18. The schema only changes through the SQL files in `backend/migrations`.
 
-- **Phase 1** and **Phase 2** tables exist today.
+- Tables of **phases 1 to 3** exist today.
 - **Planned** tables show the intended design. Each one is finalized and migrated in its own phase.
 
 ## Phase 1
@@ -165,14 +165,34 @@ erDiagram
     }
 ```
 
+## Phase 3: templates
+
+```mermaid
+erDiagram
+    templates |o--o{ event_pages : "was the start of"
+    events ||--|| event_pages : "is drawn with"
+
+    templates {
+        uuid id PK
+        text key UK
+        text category "proposed for events of this category"
+        jsonb name "one text per language"
+        jsonb config "theme, layout, sections"
+        bool active "offered for new events"
+    }
+    event_pages {
+        uuid event_id PK, FK
+        uuid template_id FK "information only"
+        jsonb config "full copy, owned by the event"
+    }
+```
+
 ## Planned
 
 ```mermaid
 erDiagram
     organizations ||--o{ subscriptions : holds
     subscription_plans ||--o{ subscriptions : defines
-    events ||--|| event_pages : "is rendered with"
-    templates ||--o{ event_pages : "is the base of"
     events ||--o{ ticket_types : offers
     events ||--o{ bookings : receives
     participants ||--o{ bookings : makes
@@ -183,17 +203,6 @@ erDiagram
     bookings ||--o{ payments : "is paid by"
     organizations ||--o{ notifications : triggers
 
-    templates {
-        uuid id PK
-        text key UK
-        int version
-        jsonb config
-    }
-    event_pages {
-        uuid event_id PK, FK
-        uuid template_id FK
-        jsonb config "validated by the backend"
-    }
     ticket_types {
         uuid id PK
         uuid event_id FK

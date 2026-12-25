@@ -19,6 +19,8 @@ type CreateRequest struct {
 	StartsAt      time.Time `json:"starts_at" validate:"required"`
 	EndsAt        time.Time `json:"ends_at" validate:"required,gtfield=StartsAt"`
 	TimeZone      string    `json:"time_zone" validate:"required,timezone"`
+	// TemplateID chooses the first design of the page. Without it, the first template is used.
+	TemplateID *uuid.UUID `json:"template_id"`
 }
 
 // UpdateRequest replaces the editable fields. The slug and the status have their own endpoints.

@@ -7,9 +7,8 @@ import type { SiteData, Text } from "@/lib/types";
 
 export type Site = {
   data: SiteData;
-  /** Changes the language of the page: a link on the website, a callback in the editor. */
+  /** Address of the page in another language. Previews have none. */
   languageHref?: (locale: Locale) => string;
-  onLanguage?: (locale: Locale) => void;
 };
 
 export const SiteContext = createContext<Site | null>(null);

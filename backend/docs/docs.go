@@ -107,6 +107,133 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/templates": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "List every template",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_templates_Template"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Create a template",
+                "parameters": [
+                    {
+                        "description": "Template",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/templates.Input"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-templates_Template"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/templates/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "Existing events keep their own copy of the design.",
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Replace a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Template ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Template",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/templates.Input"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-templates_Template"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/users": {
             "get": {
                 "security": [
@@ -737,6 +864,92 @@ const docTemplate = `{
                     },
                     "415": {
                         "description": "Unsupported Media Type",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/events/{eventId}/page": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Get the design of the event page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-templates_Page"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "description": "The configuration only accepts known sections, variants, fonts and readable colors.",
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Replace the design of the event page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID",
+                        "name": "eventId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Design",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/website.PageRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-templates_Page"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/httpx.ErrorBody"
                         }
@@ -2005,6 +2218,27 @@ const docTemplate = `{
                 }
             }
         },
+        "/templates": {
+            "get": {
+                "security": [
+                    {
+                        "Session": []
+                    }
+                ],
+                "tags": [
+                    "Templates"
+                ],
+                "summary": "List the templates offered for new events",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.Data-array_templates_Template"
+                        }
+                    }
+                }
+            }
+        },
         "/users/me": {
             "put": {
                 "security": [
@@ -2355,6 +2589,10 @@ const docTemplate = `{
                 "starts_at": {
                     "type": "string"
                 },
+                "template_id": {
+                    "description": "TemplateID chooses the first design of the page. Without it, the first template is used.",
+                    "type": "string"
+                },
                 "time_zone": {
                     "type": "string"
                 },
@@ -2539,6 +2777,13 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "missing": {
+                    "description": "Missing lists what a draft needs before it can be published.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/httpx.FieldError"
+                    }
                 },
                 "online_url": {
                     "type": "string"
@@ -2948,6 +3193,17 @@ const docTemplate = `{
                 }
             }
         },
+        "httpx.Data-array_templates_Template": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/templates.Template"
+                    }
+                }
+            }
+        },
         "httpx.Data-auth_MeResponse": {
             "type": "object",
             "properties": {
@@ -3041,6 +3297,22 @@ const docTemplate = `{
             "properties": {
                 "data": {
                     "$ref": "#/definitions/organizations.Response"
+                }
+            }
+        },
+        "httpx.Data-templates_Page": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/templates.Page"
+                }
+            }
+        },
+        "httpx.Data-templates_Template": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/templates.Template"
                 }
             }
         },
@@ -3521,6 +3793,198 @@ const docTemplate = `{
                 }
             }
         },
+        "templates.Config": {
+            "type": "object",
+            "required": [
+                "layout"
+            ],
+            "properties": {
+                "layout": {
+                    "type": "string",
+                    "enum": [
+                        "stacked",
+                        "columns"
+                    ]
+                },
+                "sections": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "$ref": "#/definitions/templates.Section"
+                    }
+                },
+                "theme": {
+                    "$ref": "#/definitions/templates.Theme"
+                }
+            }
+        },
+        "templates.Input": {
+            "type": "object",
+            "required": [
+                "category",
+                "key",
+                "name"
+            ],
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "seminar",
+                        "conference",
+                        "training",
+                        "workshop",
+                        "networking",
+                        "corporate",
+                        "public",
+                        "forum"
+                    ]
+                },
+                "config": {
+                    "$ref": "#/definitions/templates.Config"
+                },
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "key": {
+                    "type": "string",
+                    "maxLength": 60
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "position": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "minimum": 0
+                }
+            }
+        },
+        "templates.Page": {
+            "type": "object",
+            "properties": {
+                "config": {
+                    "$ref": "#/definitions/templates.Config"
+                },
+                "template_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "templates.Section": {
+            "type": "object",
+            "required": [
+                "type",
+                "variant"
+            ],
+            "properties": {
+                "image_id": {
+                    "type": "string"
+                },
+                "text": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "title": {
+                    "description": "Title and Text replace the default texts of the section.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/i18n.Text"
+                        }
+                    ]
+                },
+                "type": {
+                    "type": "string"
+                },
+                "variant": {
+                    "type": "string"
+                },
+                "visible": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "templates.Template": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "config": {
+                    "$ref": "#/definitions/templates.Config"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "$ref": "#/definitions/i18n.Text"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "templates.Theme": {
+            "type": "object",
+            "required": [
+                "accent",
+                "background",
+                "font",
+                "primary",
+                "radius",
+                "text"
+            ],
+            "properties": {
+                "accent": {
+                    "type": "string"
+                },
+                "background": {
+                    "type": "string"
+                },
+                "font": {
+                    "type": "string",
+                    "enum": [
+                        "kufi",
+                        "readex",
+                        "amiri",
+                        "cairo"
+                    ]
+                },
+                "primary": {
+                    "type": "string"
+                },
+                "radius": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "small",
+                        "large"
+                    ]
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
         "users.Response": {
             "type": "object",
             "properties": {
@@ -3571,6 +4035,17 @@ const docTemplate = `{
                 }
             }
         },
+        "website.PageRequest": {
+            "type": "object",
+            "properties": {
+                "config": {
+                    "$ref": "#/definitions/templates.Config"
+                },
+                "template_id": {
+                    "type": "string"
+                }
+            }
+        },
         "website.Response": {
             "type": "object",
             "properties": {
@@ -3586,11 +4061,21 @@ const docTemplate = `{
                 "ends_at": {
                     "type": "string"
                 },
+                "images": {
+                    "description": "Images used by the design, by ID.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/events.ImageResponse"
+                    }
+                },
                 "indexable": {
                     "type": "boolean"
                 },
                 "organizer": {
                     "$ref": "#/definitions/events.OrganizerResponse"
+                },
+                "page": {
+                    "$ref": "#/definitions/templates.Config"
                 },
                 "program": {
                     "$ref": "#/definitions/events.ProgramResponse"

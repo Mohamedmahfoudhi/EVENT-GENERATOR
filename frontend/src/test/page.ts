@@ -25,6 +25,7 @@ export const defaultPage: PageConfig = {
     section("description", "plain"),
     section("agenda", "timeline"),
     section("speakers", "grid"),
+    section("tickets", "cards"),
     section("venue", "plain"),
     section("sponsors", "logos"),
     section("contact", "plain"),

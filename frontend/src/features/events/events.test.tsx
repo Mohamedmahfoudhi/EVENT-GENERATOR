@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Program } from "@/lib/types";
 import { me, mockApi, renderApp, renderEvent, testEvent } from "@/test/render";
+import { defaultPage } from "@/test/page";
 import { router } from "@/test/setup";
 import { CreateWizard } from "./create-wizard";
 import { DetailsForm } from "./details-form";
@@ -17,9 +18,16 @@ const sent = (fetch: ReturnType<typeof mockApi>, method: string) => {
   return call && JSON.parse(call[1]!.body as string);
 };
 
+const template = (id: string, category: string) => ({
+  id, key: id, category, name: { en: `Template ${id}` }, description: {}, config: defaultPage, position: 1, active: true,
+});
+
 describe("CreateWizard", () => {
   it("asks for the title before the dates, and sends the clock of the event", async () => {
-    const fetch = mockApi({ "POST /organizations/org-1/events": { status: 201, body: { data: testEvent() } } });
+    const fetch = mockApi({
+      "GET /templates": { body: { data: [template("t1", "conference"), template("t2", "seminar")] } },
+      "POST /organizations/org-1/events": { status: 201, body: { data: testEvent() } },
+    });
     renderApp(<CreateWizard />);
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Fill in this field.")).toBeVisible();
@@ -29,9 +37,12 @@ describe("CreateWizard", () => {
     await userEvent.type(start, "2027-07-10T09:00");
     expect(screen.getByLabelText("Ends")).toHaveValue("2027-07-10T11:00");
     await userEvent.selectOptions(screen.getByLabelText("Time zone"), "Europe/Paris");
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByRole("radio", { name: /Template t1/ })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: /Template t2/ }));
     await userEvent.click(screen.getByRole("button", { name: "Create the draft" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/organizations/org-1/events/e1"));
-    expect(sent(fetch, "POST")).toMatchObject({ title: "AI day", starts_at: "2027-07-10T07:00:00.000Z", default_locale: "en" });
+    expect(sent(fetch, "POST")).toMatchObject({ title: "AI day", starts_at: "2027-07-10T07:00:00.000Z", default_locale: "en", template_id: "t2" });
   });
 });
 

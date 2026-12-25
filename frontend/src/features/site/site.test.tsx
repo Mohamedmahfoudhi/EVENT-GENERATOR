@@ -5,11 +5,11 @@ import type { Locale } from "@/i18n/config";
 import type { PageSection, SiteData } from "@/lib/types";
 import ar from "../../../messages/ar.json";
 import fr from "../../../messages/fr.json";
+import { defaultPage } from "@/test/page";
 import { testEvent } from "@/test/render";
-import { defaultPage } from "./default-page";
 import { EventSite } from "./event-site";
 import { pageLocale } from "./languages";
-import { contrast, readableOn } from "./theme";
+import { bandStyle, contrast, readableOn } from "./theme";
 
 const data = (change: Partial<SiteData> = {}): SiteData => ({
   ...testEvent({ status: "published" }),
@@ -74,6 +74,12 @@ describe("EventSite", () => {
 it("chooses a language the event has", () => {
   const event = data({ translations: { fr: testEvent().translations.fr } });
   expect(pageLocale(event, "ar")).toBe("fr");
+});
+
+it("drops an accent that would disappear on the main color", () => {
+  const accent = (theme: object) => (bandStyle({ ...defaultPage.theme, ...theme }) as Record<string, string>)["--site-accent"];
+  expect(accent({})).toBe("#f2b632");
+  expect(accent({ primary: "#f2b632" })).toBe("#000000");
 });
 
 it("always finds readable text for a color", () => {

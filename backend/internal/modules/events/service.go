@@ -41,8 +41,14 @@ var transitions = map[Status][]Status{
 
 func canMove(from, to Status) bool { return slices.Contains(transitions[from], to) }
 
+// Pages gives a new event its design.
+type Pages interface {
+	Attach(ctx context.Context, eventID uuid.UUID, templateID *uuid.UUID) error
+}
+
 type Service struct {
 	repo    *Repository
+	pages   Pages
 	orgs    *organizations.Repository
 	tx      *database.TxManager
 	audit   *audit.Recorder
@@ -53,6 +59,7 @@ type Service struct {
 
 type Deps struct {
 	Repo    *Repository
+	Pages   Pages
 	Orgs    *organizations.Repository
 	Tx      *database.TxManager
 	Audit   *audit.Recorder
@@ -61,7 +68,7 @@ type Deps struct {
 }
 
 func NewService(d Deps) *Service {
-	return &Service{repo: d.Repo, orgs: d.Orgs, tx: d.Tx, audit: d.Audit, storage: d.Storage, appURL: d.AppURL,
+	return &Service{repo: d.Repo, pages: d.Pages, orgs: d.Orgs, tx: d.Tx, audit: d.Audit, storage: d.Storage, appURL: d.AppURL,
 		now: func() time.Time { return time.Now().UTC() }}
 }
 
@@ -83,16 +90,16 @@ func (s *Service) Create(ctx context.Context, a rbac.Access, in CreateRequest) (
 	} else if owner != uuid.Nil {
 		e.Slug = withSuffix(e.Slug)
 	}
-	err = s.insert(ctx, a, &e)
+	err = s.insert(ctx, a, &e, in.TemplateID)
 	if errors.Is(err, errSlugTaken) || database.IsUniqueViolation(err, "events_slug_key") {
 		// Another event took the slug at the same moment. A random suffix settles it.
 		e.Slug = withSuffix(e.Slug)
-		err = s.insert(ctx, a, &e)
+		err = s.insert(ctx, a, &e, in.TemplateID)
 	}
 	return e, err
 }
 
-func (s *Service) insert(ctx context.Context, a rbac.Access, e *Event) error {
+func (s *Service) insert(ctx context.Context, a rbac.Access, e *Event, templateID *uuid.UUID) error {
 	return s.tx.WithinTx(ctx, func(ctx context.Context) error {
 		if err := s.repo.create(ctx, e); err != nil {
 			return err
@@ -103,6 +110,9 @@ func (s *Service) insert(ctx context.Context, a rbac.Access, e *Event) error {
 			return errSlugTaken
 		}
 		if _, err := s.repo.assign(ctx, e.ID, []uuid.UUID{a.MemberID}); err != nil {
+			return err
+		}
+		if err := s.pages.Attach(ctx, e.ID, templateID); err != nil {
 			return err
 		}
 		return s.record(ctx, *e, "event.created", nil)
@@ -135,8 +145,8 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in UpdateRequest) (E
 		texts = append(texts, t)
 	}
 	trim := strings.TrimSpace
-	return s.change(ctx, id, "event.updated", nil, func(ctx context.Context, e Event) error {
-		if err := s.checkImages(ctx, id, in.CoverImageID); err != nil {
+	return s.Change(ctx, id, "event.updated", func(ctx context.Context, e Event) error {
+		if err := s.CheckImages(ctx, id, in.CoverImageID); err != nil {
 			return err
 		}
 		next := e
@@ -337,6 +347,14 @@ func (s *Service) AddImage(ctx context.Context, e Event, upload []byte) (ImageRe
 	return *newImage(&row), nil
 }
 
+// Images returns some images of an event, by ID.
+func (s *Service) Images(ctx context.Context, eventID uuid.UUID, ids []*uuid.UUID) (map[uuid.UUID]ImageResponse, error) {
+	if len(ids) == 0 {
+		return map[uuid.UUID]ImageResponse{}, nil
+	}
+	return s.repo.images(ctx, eventID, ids)
+}
+
 // PurgeUnusedImages deletes uploads that were never used or were replaced more than a day ago.
 func (s *Service) PurgeUnusedImages(ctx context.Context) (int, error) {
 	keys, err := s.repo.deleteUnusedImages(ctx, s.now().Add(-24*time.Hour))
@@ -380,8 +398,8 @@ func (s *Service) SetProgram(ctx context.Context, id uuid.UUID, in ProgramReques
 			Website: v.Website, LogoID: v.LogoID})
 		used = append(used, v.LogoID)
 	}
-	_, err := s.change(ctx, id, "event.program_updated", nil, func(ctx context.Context, _ Event) error {
-		if err := s.checkImages(ctx, id, used...); err != nil {
+	_, err := s.Change(ctx, id, "event.program_updated", func(ctx context.Context, _ Event) error {
+		if err := s.CheckImages(ctx, id, used...); err != nil {
 			return err
 		}
 		return s.repo.replaceProgram(ctx, id, p)
@@ -392,14 +410,15 @@ func (s *Service) SetProgram(ctx context.Context, id uuid.UUID, in ProgramReques
 	return s.Program(ctx, id)
 }
 
-func (s *Service) checkImages(ctx context.Context, eventID uuid.UUID, refs ...*uuid.UUID) error {
+// CheckImages refuses images that do not belong to the event.
+func (s *Service) CheckImages(ctx context.Context, eventID uuid.UUID, refs ...*uuid.UUID) error {
 	var ids []uuid.UUID
 	for _, id := range refs {
 		if id != nil {
 			ids = append(ids, *id)
 		}
 	}
-	ok, err := s.repo.OwnsImages(ctx, eventID, ids)
+	ok, err := s.repo.ownsImages(ctx, eventID, ids)
 	if err == nil && !ok {
 		err = errForeignImage
 	}
@@ -408,8 +427,8 @@ func (s *Service) checkImages(ctx context.Context, eventID uuid.UUID, refs ...*u
 
 func ended(e Event) bool { return e.Status == Completed || e.Status == Cancelled }
 
-// change locks an event that is still running, applies fn, and records it.
-func (s *Service) change(ctx context.Context, id uuid.UUID, action string, meta map[string]any, fn func(context.Context, Event) error) (Event, error) {
+// Change locks an event that is still running, applies fn, and records it.
+func (s *Service) Change(ctx context.Context, id uuid.UUID, action string, fn func(context.Context, Event) error) (Event, error) {
 	var out Event
 	err := s.tx.WithinTx(ctx, func(ctx context.Context) error {
 		e, err := s.repo.Lock(ctx, id)
@@ -422,7 +441,7 @@ func (s *Service) change(ctx context.Context, id uuid.UUID, action string, meta 
 		if err := fn(ctx, e); err != nil {
 			return err
 		}
-		if err := s.record(ctx, e, action, meta); err != nil {
+		if err := s.record(ctx, e, action, nil); err != nil {
 			return err
 		}
 		out, err = s.repo.ByID(ctx, id)

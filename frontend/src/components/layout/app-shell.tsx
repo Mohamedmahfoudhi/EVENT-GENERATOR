@@ -1,6 +1,8 @@
 "use client";
 
-import { Building2, CalendarDays, Check, ChevronsUpDown, LayoutDashboard, LogOut, Menu as MenuIcon, Plus, UserRound, Users, X } from "lucide-react";
+import {
+  Building2, CalendarDays, Check, ChevronsUpDown, LayoutDashboard, LayoutTemplate, LogOut, ShieldCheck, Menu as MenuIcon, Plus, UserRound, Users, X,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -26,7 +28,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Pages without an organization, such as the account, keep a way back to the first one.
   const current = organizations.find((o) => o.organization_id === orgId) ?? organizations[0];
   const base = current && `/organizations/${current.organization_id}`;
-  const links = current
+  const administration = pathname.startsWith("/admin");
+  const links = administration
+    ? [{ href: "/admin/templates", label: t("admin.templates.title"), icon: LayoutTemplate, show: true }]
+    : current
     ? [
         { href: base, label: t("nav.overview"), icon: LayoutDashboard, show: true },
         { href: `${base}/events`, label: t("nav.events"), icon: CalendarDays, show: can(current, "events.view") },
@@ -60,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="hidden px-2 pt-2 lg:block">
           <Logo href="/dashboard" />
         </div>
-        {current && <OrganizationSwitcher currentId={current.organization_id} />}
+        {current && !administration && <OrganizationSwitcher currentId={current.organization_id} />}
         <nav aria-label={t("nav.main")} className="grid gap-1">
           {links.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || (href !== base && pathname.startsWith(`${href}/`));
@@ -82,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <UserMenu />
       </aside>
-      <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 lg:py-12">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-4 py-8 has-data-wide:max-w-none sm:px-8 lg:py-12">{children}</main>
     </div>
   );
 }
@@ -152,6 +157,14 @@ function UserMenu() {
             {t("account")}
           </Link>
         </MenuItem>
+        {user.is_super_admin && (
+          <MenuItem asChild>
+            <Link href="/admin">
+              <ShieldCheck aria-hidden className="size-4" />
+              {t("administration")}
+            </Link>
+          </MenuItem>
+        )}
         <MenuItem onSelect={logout}>
           <LogOut aria-hidden className="size-4 rtl:-scale-x-100" />
           {t("logout")}

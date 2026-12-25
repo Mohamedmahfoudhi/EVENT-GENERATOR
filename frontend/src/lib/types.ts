@@ -190,6 +190,7 @@ export const sectionTypes = [
   "description",
   "agenda",
   "speakers",
+  "tickets",
   "venue",
   "sponsors",
   "contact",
@@ -218,4 +219,18 @@ export type PageTheme = {
 /** The design of an event page. It is data only: the renderer decides how to draw it. */
 export type PageConfig = { theme: PageTheme; layout: "stacked" | "columns"; sections: PageSection[] };
 
+/** Everything a public page needs: the event and its design. */
 export type SiteData = PublicEvent & { page: PageConfig; images: Record<string, Image> };
+
+export type EventPage = { template_id: string | null; config: PageConfig; updated_at: string };
+
+export type Template = {
+  id: string;
+  key: string;
+  category: Category;
+  name: Text;
+  description: Text;
+  config: PageConfig;
+  position: number;
+  active: boolean;
+};

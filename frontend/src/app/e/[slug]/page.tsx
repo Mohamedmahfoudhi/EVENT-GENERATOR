@@ -3,16 +3,15 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { languages, pageLocale } from "@/features/site/languages";
-import { defaultPage } from "@/features/site/default-page";
 import { SitePage } from "@/features/site/site-page";
 import { serverGet } from "@/lib/server-api";
-import type { PublicEvent } from "@/lib/types";
+import type { SiteData } from "@/lib/types";
 
 type Props = PageProps<"/e/[slug]">;
 
 const load = cache(async (slug: string, key: string) => {
   const query = key ? `?key=${encodeURIComponent(key)}` : "";
-  return (await serverGet<{ data: PublicEvent }>(`/public/events/${encodeURIComponent(slug)}${query}`))?.data ?? null;
+  return (await serverGet<{ data: SiteData }>(`/public/events/${encodeURIComponent(slug)}${query}`))?.data ?? null;
 });
 
 async function read({ params, searchParams }: Props) {
@@ -55,5 +54,5 @@ export default async function PublicEventPage(props: Props) {
   ).toString();
   // An old address leads to the current one.
   if (event.slug !== slug) permanentRedirect(`/e/${event.slug}${query && `?${query}`}`);
-  return <SitePage data={{ ...event, page: defaultPage, images: {} }} locale={pageLocale(event, await getLocale())} query={query} />;
+  return <SitePage data={event} locale={pageLocale(event, await getLocale())} query={query} />;
 }

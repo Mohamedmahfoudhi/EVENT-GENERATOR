@@ -180,6 +180,10 @@ definitions:
         type: string
       starts_at:
         type: string
+      template_id:
+        description: TemplateID chooses the first design of the page. Without it,
+          the first template is used.
+        type: string
       time_zone:
         type: string
       title:
@@ -311,6 +315,11 @@ definitions:
         type: string
       id:
         type: string
+      missing:
+        description: Missing lists what a draft needs before it can be published.
+        items:
+          $ref: '#/definitions/httpx.FieldError'
+        type: array
       online_url:
         type: string
       organization_id:
@@ -595,6 +604,13 @@ definitions:
           $ref: '#/definitions/rbac.RoleResponse'
         type: array
     type: object
+  httpx.Data-array_templates_Template:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/templates.Template'
+        type: array
+    type: object
   httpx.Data-auth_MeResponse:
     properties:
       data:
@@ -654,6 +670,16 @@ definitions:
     properties:
       data:
         $ref: '#/definitions/organizations.Response'
+    type: object
+  httpx.Data-templates_Page:
+    properties:
+      data:
+        $ref: '#/definitions/templates.Page'
+    type: object
+  httpx.Data-templates_Template:
+    properties:
+      data:
+        $ref: '#/definitions/templates.Template'
     type: object
   httpx.Data-users_Response:
     properties:
@@ -984,6 +1010,139 @@ definitions:
           $ref: '#/definitions/rbac.Permission'
         type: array
     type: object
+  templates.Config:
+    properties:
+      layout:
+        enum:
+        - stacked
+        - columns
+        type: string
+      sections:
+        items:
+          $ref: '#/definitions/templates.Section'
+        maxItems: 20
+        type: array
+      theme:
+        $ref: '#/definitions/templates.Theme'
+    required:
+    - layout
+    type: object
+  templates.Input:
+    properties:
+      active:
+        type: boolean
+      category:
+        enum:
+        - seminar
+        - conference
+        - training
+        - workshop
+        - networking
+        - corporate
+        - public
+        - forum
+        type: string
+      config:
+        $ref: '#/definitions/templates.Config'
+      description:
+        $ref: '#/definitions/i18n.Text'
+      key:
+        maxLength: 60
+        type: string
+      name:
+        $ref: '#/definitions/i18n.Text'
+      position:
+        maximum: 1000
+        minimum: 0
+        type: integer
+    required:
+    - category
+    - key
+    - name
+    type: object
+  templates.Page:
+    properties:
+      config:
+        $ref: '#/definitions/templates.Config'
+      template_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  templates.Section:
+    properties:
+      image_id:
+        type: string
+      text:
+        $ref: '#/definitions/i18n.Text'
+      title:
+        allOf:
+        - $ref: '#/definitions/i18n.Text'
+        description: Title and Text replace the default texts of the section.
+      type:
+        type: string
+      variant:
+        type: string
+      visible:
+        type: boolean
+    required:
+    - type
+    - variant
+    type: object
+  templates.Template:
+    properties:
+      active:
+        type: boolean
+      category:
+        type: string
+      config:
+        $ref: '#/definitions/templates.Config'
+      created_at:
+        type: string
+      description:
+        $ref: '#/definitions/i18n.Text'
+      id:
+        type: string
+      key:
+        type: string
+      name:
+        $ref: '#/definitions/i18n.Text'
+      position:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  templates.Theme:
+    properties:
+      accent:
+        type: string
+      background:
+        type: string
+      font:
+        enum:
+        - kufi
+        - readex
+        - amiri
+        - cairo
+        type: string
+      primary:
+        type: string
+      radius:
+        enum:
+        - none
+        - small
+        - large
+        type: string
+      text:
+        type: string
+    required:
+    - accent
+    - background
+    - font
+    - primary
+    - radius
+    - text
+    type: object
   users.Response:
     properties:
       created_at:
@@ -1018,6 +1177,13 @@ definitions:
     - full_name
     - locale
     type: object
+  website.PageRequest:
+    properties:
+      config:
+        $ref: '#/definitions/templates.Config'
+      template_id:
+        type: string
+    type: object
   website.Response:
     properties:
       category:
@@ -1028,10 +1194,17 @@ definitions:
         type: string
       ends_at:
         type: string
+      images:
+        additionalProperties:
+          $ref: '#/definitions/events.ImageResponse'
+        description: Images used by the design, by ID.
+        type: object
       indexable:
         type: boolean
       organizer:
         $ref: '#/definitions/events.OrganizerResponse'
+      page:
+        $ref: '#/definitions/templates.Config'
       program:
         $ref: '#/definitions/events.ProgramResponse'
       slug:
@@ -1112,6 +1285,85 @@ paths:
       security:
       - Session: []
       summary: Suspend or reactivate an organization
+      tags:
+      - Admin
+  /admin/templates:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_templates_Template'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: List every template
+      tags:
+      - Admin
+    post:
+      parameters:
+      - description: Template
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/templates.Input'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Data-templates_Template'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Create a template
+      tags:
+      - Admin
+  /admin/templates/{id}:
+    put:
+      description: Existing events keep their own copy of the design.
+      parameters:
+      - description: Template ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Template
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/templates.Input'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-templates_Template'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace a template
       tags:
       - Admin
   /admin/users:
@@ -1515,6 +1767,61 @@ paths:
       security:
       - Session: []
       summary: Upload an image for the event
+      tags:
+      - Events
+  /events/{eventId}/page:
+    get:
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-templates_Page'
+      security:
+      - Session: []
+      summary: Get the design of the event page
+      tags:
+      - Events
+    put:
+      description: The configuration only accepts known sections, variants, fonts
+        and readable colors.
+      parameters:
+      - description: Event ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: Design
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/website.PageRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-templates_Page'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - Session: []
+      summary: Replace the design of the event page
       tags:
       - Events
   /events/{eventId}/preview:
@@ -2316,6 +2623,18 @@ paths:
       summary: List roles and their permissions
       tags:
       - Roles
+  /templates:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Data-array_templates_Template'
+      security:
+      - Session: []
+      summary: List the templates offered for new events
+      tags:
+      - Templates
   /users/me:
     put:
       parameters:

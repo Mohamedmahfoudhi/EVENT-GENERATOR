@@ -11,7 +11,7 @@ decisions behind it. The data model is in [database.md](database.md) and the HTT
 |---|---|---|
 | 1 | Foundation: auth, users, organizations, roles, infrastructure | **Implemented** |
 | 2 | Events, lifecycle, slugs, public URLs | **Implemented** |
-| 3 | Template engine | Yes |
+| 3 | Template engine | **Implemented** |
 | 4 | Free reservations | Yes |
 | 5 | Check-in, notifications, exports, statistics | Yes |
 | 6 | **Paid reservations** | **No, moved to the next version** |
@@ -64,13 +64,14 @@ backend/
     platform/                 technical code with no business rules
       config database httpx i18n identity images logging mailer ratelimit security storage
     modules/                  business modules
-      auth users organizations members rbac audit notifications admin events files website
+      auth users organizations members rbac audit notifications admin events files templates website
     testutil/                 throwaway databases and fakes for tests
   migrations/                 SQL migrations, embedded in the binaries
   docs/                       generated OpenAPI document
 frontend/
   src/app/                    routes only
-  src/features/               auth, organizations, members, account, events, site (public pages)
+  src/features/               auth, organizations, members, account, events, design (editor),
+                              site (public pages), admin
   src/components/ui/          reusable UI components
   src/components/layout/      application shell
   src/lib/                    API client, formatting, helpers
@@ -79,8 +80,7 @@ frontend/
 docs/                         this documentation
 ```
 
-Later phases add modules next to the existing ones: `templates`, then `bookings`,
-`tickets`, `participants`, `checkin`, `reports` and `subscriptions`. `payments` comes with Phase 6.
+Later phases add modules next to the existing ones: `bookings`, `tickets`, `participants`, `checkin`, `reports` and `subscriptions`. `payments` comes with Phase 6.
 
 ### Inside a module
 
@@ -216,6 +216,24 @@ of a suspended organization go offline. The online meeting link is never in the 
 
 **Languages.** Each event has its own texts in one to three languages. The page uses `?lang=`, then the
 choice of the visitor, then the browser, and falls back to the main language of the event.
+
+## Templates and page design
+
+A design is **data, never code**: a theme (four colors, a typeface, corners), a layout, and ten known
+sections with a style, an order, a visibility, and optional texts and images. There is one way to turn it
+into a page, the React component `EventSite`. It draws the public page, the preview, the editor and the
+small pictures of the template picker, so they cannot disagree.
+
+- `templates.Config.Check` in Go accepts only known sections, styles and typefaces. The header stays first
+  and the footer last. Texts are plain text, limited in length, and React escapes them.
+- Colors must be readable: at least 7:1 for text and 4.5:1 for the main color, both on the background.
+- An event owns a **full copy** of its design. Changing or hiding a template never changes a page. Applying
+  another template to an event keeps the texts and images its team has added.
+- The renderer adapts to the width of its container, not of the window. This is what lets the editor show a
+  phone and a computer without an iframe.
+
+To add a section type: add it to `variants` in Go and to `renderers` and `variants` in the frontend, and
+add it to existing designs in a migration, because a design must contain every type.
 
 ## Other decisions
 

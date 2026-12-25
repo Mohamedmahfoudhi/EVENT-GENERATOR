@@ -20,6 +20,9 @@ TEST_S3_SECRET_KEY = $(S3_SECRET_KEY)
 SWAG      = go run github.com/swaggo/swag/cmd/swag@v1.16.6
 SWAG_DIRS = $$(find ./internal -name '*.go' -not -name '*_test.go' -exec dirname {} \; | sort -u | paste -sd, -)
 
+# The race detector watches everything except the password hash, which it slows down about ten times.
+RACE_FLAGS = -gcflags='golang.org/x/crypto/argon2=-race=false'
+
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
@@ -65,7 +68,7 @@ docs: ## Regenerate the OpenAPI document
 test: test-api test-web ## Run backend and frontend tests
 
 test-api: ## Backend unit and integration tests, needs `make infra`
-	cd backend && REQUIRE_INTEGRATION=1 go test -race ./...
+	cd backend && REQUIRE_INTEGRATION=1 go test -race $(RACE_FLAGS) ./...
 
 test-web: ## Frontend component tests
 	cd frontend && npm test

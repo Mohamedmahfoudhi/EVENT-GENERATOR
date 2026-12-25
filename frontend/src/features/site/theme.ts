@@ -42,7 +42,9 @@ export function themeStyle(theme: PageTheme) {
 /** Colors of a block painted with the main color. */
 export function bandStyle(theme: PageTheme) {
   const on = readableOn(theme.primary);
-  return surface(theme.primary, on, on) as CSSProperties;
+  // The accent only marks large text here, which needs 3:1. Otherwise it would disappear.
+  const accent = contrast(theme.accent, theme.primary) >= 3 ? theme.accent : on;
+  return { ...surface(theme.primary, on, on), "--site-accent": accent } as CSSProperties;
 }
 
 const surface = (background: string, text: string, primary: string) => ({

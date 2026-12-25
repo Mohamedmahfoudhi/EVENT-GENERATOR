@@ -83,3 +83,19 @@ export function png() {
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
+
+/** Goes through the guided creation. The template is proposed from the category. */
+export async function createDraft(page: Page, title: string, category = "Conference") {
+  await page.getByRole("link", { name: "Events", exact: true }).click();
+  await page.getByRole("link", { name: "Create an event" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Category").selectOption({ label: category });
+  await page.getByLabel("Main language").selectOption("fr");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Starts").fill("2030-03-10T09:00");
+  await page.getByLabel("Ends").fill("2030-03-10T17:00");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("radio", { name: new RegExp(`^${category}`) })).toBeChecked();
+  await page.getByRole("button", { name: "Create the draft" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+}

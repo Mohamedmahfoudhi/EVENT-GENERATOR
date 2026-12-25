@@ -24,6 +24,7 @@ import (
 	"instantevent/internal/modules/notifications"
 	"instantevent/internal/modules/organizations"
 	"instantevent/internal/modules/rbac"
+	"instantevent/internal/modules/templates"
 	"instantevent/internal/modules/users"
 	"instantevent/internal/modules/website"
 	"instantevent/internal/platform/config"
@@ -97,10 +98,11 @@ func New(d Deps) (*App, error) {
 	orgHandler := organizations.NewHandler(orgService)
 	memberHandler := members.NewHandler(memberService)
 	guard := rbac.NewGuard(memberRepo)
-	eventService := events.NewService(events.Deps{Repo: events.NewRepository(d.DB), Orgs: orgRepo, Tx: tx, Audit: recorder,
+	templateService := templates.NewService(d.DB, tx, recorder)
+	eventService := events.NewService(events.Deps{Repo: events.NewRepository(d.DB), Pages: templateService, Orgs: orgRepo, Tx: tx, Audit: recorder,
 		Storage: d.Storage, AppURL: d.Config.AppURL})
 	eventHandler := events.NewHandler(eventService, guard)
-	websiteHandler := website.NewHandler(eventService)
+	websiteHandler := website.NewHandler(eventService, templateService)
 
 	api := r.Group("/api/v1", httpx.SecurityHeaders(), crossOrigin,
 		httpx.RateLimit(limiter, generalLimit, false),
@@ -127,8 +129,10 @@ func New(d Deps) (*App, error) {
 	eventHandler.Register(org, event)
 	websiteHandler.Register(event, guard)
 
+	superAdmin := private.Group("/admin", auth.RequireSuperAdmin)
+	templates.NewHandler(templateService).Register(private, superAdmin)
 	admin.NewHandler(&admin.Service{Orgs: orgService, OrgRepo: orgRepo, Users: userRepo, Sessions: authService,
-		Tx: tx, Audit: recorder}).Register(private.Group("/admin", auth.RequireSuperAdmin))
+		Tx: tx, Audit: recorder}).Register(superAdmin)
 
 	return &App{Router: r, Events: eventService}, nil
 }

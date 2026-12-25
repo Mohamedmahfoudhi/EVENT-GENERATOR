@@ -176,8 +176,8 @@ func (r *Repository) createImage(ctx context.Context, i *Image) error {
 	return database.Conn(ctx, r.db).Create(i).Error
 }
 
-// OwnsImages reports whether every image belongs to the event.
-func (r *Repository) OwnsImages(ctx context.Context, eventID uuid.UUID, ids []uuid.UUID) (bool, error) {
+// ownsImages reports whether every image belongs to the event.
+func (r *Repository) ownsImages(ctx context.Context, eventID uuid.UUID, ids []uuid.UUID) (bool, error) {
 	unique := map[uuid.UUID]bool{}
 	for _, id := range ids {
 		unique[id] = true
@@ -190,10 +190,9 @@ func (r *Repository) OwnsImages(ctx context.Context, eventID uuid.UUID, ids []uu
 	return n == int64(len(unique)), err
 }
 
-// ImagesByID returns the images of an event, by ID.
-func (r *Repository) ImagesByID(ctx context.Context, eventID uuid.UUID) (map[uuid.UUID]ImageResponse, error) {
+func (r *Repository) images(ctx context.Context, eventID uuid.UUID, ids []*uuid.UUID) (map[uuid.UUID]ImageResponse, error) {
 	var list []Image
-	if err := database.Conn(ctx, r.db).Where("event_id = ?", eventID).Find(&list).Error; err != nil {
+	if err := database.Conn(ctx, r.db).Where("event_id = ? AND id IN ?", eventID, ids).Find(&list).Error; err != nil {
 		return nil, err
 	}
 	out := map[uuid.UUID]ImageResponse{}
@@ -263,6 +262,7 @@ func (r *Repository) deleteUnusedImages(ctx context.Context, before time.Time) (
 			AND NOT EXISTS (SELECT 1 FROM events e WHERE e.cover_image_id = i.id)
 			AND NOT EXISTS (SELECT 1 FROM event_speakers s WHERE s.photo_id = i.id)
 			AND NOT EXISTS (SELECT 1 FROM event_sponsors s WHERE s.logo_id = i.id)
+			AND NOT EXISTS (SELECT 1 FROM event_pages p WHERE p.event_id = i.event_id AND strpos(p.config::text, i.id::text) > 0)
 		RETURNING i.key`, before).Scan(&keys).Error
 	return keys, err
 }

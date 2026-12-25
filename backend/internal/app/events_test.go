@@ -214,6 +214,8 @@ func eventRoutes(id string) []route {
 		{"GET", e + "/assignments", nil, rbac.EventsView},
 		{"PUT", e + "/assignments", obj{"member_ids": []string{}}, rbac.EventsAssign},
 		{"GET", e + "/preview", nil, rbac.EventsView},
+		{"GET", e + "/page", nil, rbac.EventsView},
+		{"PUT", e + "/page", obj{"config": obj{}}, rbac.EventsUpdate},
 		{"DELETE", e, nil, rbac.EventsDelete},
 	}
 }

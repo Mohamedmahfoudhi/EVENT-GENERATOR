@@ -63,6 +63,7 @@ function EventTabs() {
     { key: "home", href: base, show: true },
     { key: "details", href: `${base}/details`, show: true },
     { key: "program", href: `${base}/program`, show: true },
+    { key: "website", href: `${base}/website`, show: can("events.update") },
     { key: "team", href: `${base}/team`, show: can("events.assign") },
   ] as const;
   return (

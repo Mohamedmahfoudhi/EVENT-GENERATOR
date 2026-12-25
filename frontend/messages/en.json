@@ -96,7 +96,8 @@
     "switch": "Switch organization",
     "new_organization": "New organization",
     "main": "Main menu",
-    "events": "Events"
+    "events": "Events",
+    "administration": "Platform administration"
   },
   "roles": {
     "organization_admin": "Admin",
@@ -216,7 +217,8 @@
     "invalid": "Check this field.",
     "gtfield": "The end must be after the start.",
     "future": "Choose a date in the future.",
-    "count": "Enter a whole number from 1 to 999999."
+    "count": "Enter a whole number from 1 to 999999.",
+    "key": "Use lowercase letters, digits and hyphens."
   },
   "errors": {
     "internal_error": "Something went wrong on our side. Try again in a moment.",
@@ -246,7 +248,10 @@
     "event_not_ready": "Some information is missing before publication.",
     "slug_taken": "This address is already used.",
     "unknown_image": "This image is no longer available. Upload it again.",
-    "unknown_member": "Someone in this list has left the team. Reload the page."
+    "unknown_member": "Someone in this list has left the team. Reload the page.",
+    "unknown_template": "This template is no longer offered. Choose another one.",
+    "template_key_taken": "Another template uses this key.",
+    "last_template": "At least one template must stay available."
   },
   "not_found": {
     "title": "There is no door here",
@@ -305,7 +310,8 @@
     "step": "Step {step} of {steps}",
     "steps": {
       "what": "What are you organizing?",
-      "when": "When and where?"
+      "when": "When and where?",
+      "design": "How should the page look?"
     },
     "title_hint": "The public address is made from it.",
     "locale_hint": "You can add translations later."
@@ -315,7 +321,8 @@
     "home": "Overview",
     "details": "Details",
     "program": "Programme",
-    "team": "Team"
+    "team": "Team",
+    "website": "Website"
   },
   "event_actions": {
     "preview": "Preview",
@@ -469,7 +476,8 @@
     "notice_closed": "Registrations are closed.",
     "notice_completed": "This event is over.",
     "preview": "Preview",
-    "preview_note": "Preview. Only your team can see this page."
+    "preview_note": "Preview. Only your team can see this page.",
+    "tickets": "Tickets"
   },
   "browse": {
     "title": "Upcoming events",
@@ -479,5 +487,118 @@
     "submit": "Search",
     "empty": "No upcoming events for the moment",
     "no_match": "No event matches your search"
+  },
+  "admin": {
+    "templates": {
+      "title": "Templates",
+      "body": "Events keep their own copy, so changes here only apply to new events.",
+      "offered": "Offered",
+      "hidden": "Hidden",
+      "duplicate": "Duplicate",
+      "new": "New template",
+      "name": "Name",
+      "key": "Key",
+      "key_hint": "Lowercase letters, digits and hyphens. It is never shown to customers.",
+      "position": "Position in the list",
+      "active": "Offer this template for new events"
+    }
+  },
+  "design": {
+    "settings": "Design settings",
+    "sections": "Sections",
+    "theme": "Colors and type",
+    "layout": "Section layout",
+    "layouts": {
+      "stacked": "Heading above the content",
+      "columns": "Heading beside the content"
+    },
+    "colors": {
+      "primary": "Main color",
+      "accent": "Accent",
+      "background": "Background",
+      "text": "Text"
+    },
+    "contrast_text": "The text is too close to the background to be read easily. Choose a darker or lighter color.",
+    "contrast_primary": "The main color is too close to the background. Links would be hard to read.",
+    "font": "Typeface",
+    "fonts": {
+      "kufi": "Kufi headings",
+      "readex": "Readex, modern",
+      "amiri": "Amiri, book style",
+      "cairo": "Cairo, bold and round"
+    },
+    "radius": "Corners",
+    "radii": {
+      "none": "Square",
+      "small": "Slightly rounded",
+      "large": "Very rounded"
+    },
+    "section_names": {
+      "header": "Header",
+      "hero": "Opening",
+      "description": "About",
+      "agenda": "Programme",
+      "speakers": "Speakers",
+      "tickets": "Tickets",
+      "venue": "Venue",
+      "sponsors": "Sponsors",
+      "contact": "Organizer",
+      "footer": "Footer"
+    },
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "customize": "Customize {name}",
+    "style": "Style",
+    "variants": {
+      "bar": "On one line",
+      "centered": "Centered",
+      "split": "Text beside the image",
+      "cover": "Text over the image",
+      "poster": "Poster with a large date",
+      "plain": "Plain",
+      "large": "Large text",
+      "timeline": "With descriptions",
+      "compact": "Compact",
+      "grid": "Portraits",
+      "list": "List",
+      "band": "On the main color",
+      "logos": "Logos",
+      "names": "Names only",
+      "cards": "Side by side"
+    },
+    "section_title": "Title",
+    "section_title_hint": "Leave empty for the usual title.",
+    "section_text": "Introduction",
+    "replacement_text": "Text that replaces the one of the event",
+    "hero_image": "Image",
+    "hero_image_hint": "Replaces the cover image on the page. 5 MB at most.",
+    "header_image": "Logo",
+    "header_image_hint": "Replaces the logo of the organization. 5 MB at most.",
+    "preview": "Preview of the page",
+    "screen": "Screen",
+    "desktop": "Computer",
+    "phone": "Phone",
+    "preview_language": "Language of the preview",
+    "discard": "Undo my changes",
+    "change_template": "Change the template",
+    "change_template_body": "Colors, styles and order change. Your texts and images stay."
+  },
+  "sample": {
+    "title": "Annual meeting 2027",
+    "summary": "A day of talks and exchanges for professionals.",
+    "description": "Your description appears here, with everything participants need to know before they register.",
+    "venue": "Congress center",
+    "address": "Main avenue",
+    "city": "Tunis",
+    "organizer": "Your organization",
+    "speaker_1": "First speaker",
+    "speaker_2": "Second speaker",
+    "speaker_3": "Third speaker",
+    "headline": "Role, organization",
+    "session_1": "Welcome",
+    "session_2": "Round table",
+    "session_3": "Workshops",
+    "room": "Main room",
+    "sponsor": "Partner"
   }
 }

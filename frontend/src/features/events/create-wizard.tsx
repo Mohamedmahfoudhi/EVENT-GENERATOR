@@ -8,11 +8,15 @@ import { useForm, useWatch } from "react-hook-form";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useTemplates } from "@/features/design/api";
+import { TemplatePicker } from "@/features/design/template-picker";
 import { useMembership } from "@/features/organizations/api";
 import { localeNames, locales } from "@/i18n/config";
 import { requestData } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { fromLocal } from "@/lib/dates";
-import { useSubmit } from "@/lib/form";
+import { useErrorMessage, useSubmit } from "@/lib/form";
 import { categories, venueTypes, type Event } from "@/lib/types";
 import { createEventSchema } from "./schemas";
 import { TimeZoneField } from "./time-zone-field";
@@ -20,12 +24,14 @@ import { TimeZoneField } from "./time-zone-field";
 const steps = [
   { key: "what", fields: ["title", "category", "default_locale"] },
   { key: "when", fields: ["starts_at", "ends_at", "time_zone", "venue_type"] },
+  { key: "design", fields: [] },
 ] as const;
 
 export function CreateWizard() {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
+  const message = useErrorMessage();
   const orgId = useMembership().organization_id;
   const [step, setStep] = useState(0);
   const form = useForm({
@@ -40,13 +46,18 @@ export function CreateWizard() {
       venue_type: "in_person" as (typeof venueTypes)[number],
     },
   });
-  const zone = useWatch({ control: form.control, name: "time_zone" });
+  const [zone, title, start, category] = useWatch({ control: form.control, name: ["time_zone", "title", "starts_at", "category"] });
+  const templates = useTemplates();
+  const [chosen, setChosen] = useState<string | null>(null);
+  // The kind of event proposes a template until someone picks one.
+  const template = chosen ?? (templates.data?.find((x) => x.category === category) ?? templates.data?.[0])?.id ?? null;
   const errors = form.formState.errors;
   const { onSubmit, errorMessage, pending } = useSubmit(form, async (values) => {
     const body = {
       ...values,
       starts_at: fromLocal(values.starts_at, values.time_zone),
       ends_at: fromLocal(values.ends_at, values.time_zone),
+      template_id: template,
     };
     const event = await requestData<Event>(`/organizations/${orgId}/events`, { method: "POST", body });
     router.push(`/organizations/${orgId}/events/${event.id}`);
@@ -56,7 +67,7 @@ export function CreateWizard() {
   return (
     <form
       noValidate
-      className="grid max-w-md gap-5"
+      className={cn("grid gap-5", step < 2 && "max-w-md")}
       onSubmit={async (e) => {
         if (last) return onSubmit(e);
         e.preventDefault();
@@ -121,6 +132,21 @@ export function CreateWizard() {
           </SelectField>
         </>
       )}
+      {step === 2 &&
+        (templates.data ? (
+          <TemplatePicker
+            label={t("events.steps.design")}
+            templates={templates.data}
+            value={template}
+            onChange={setChosen}
+            title={title}
+            start={start}
+          />
+        ) : templates.error ? (
+          <Alert tone="danger">{message(templates.error)}</Alert>
+        ) : (
+          <Skeleton className="h-72" />
+        ))}
       <div className="flex gap-3">
         {step > 0 && (
           <Button variant="secondary" onClick={() => setStep(step - 1)}>

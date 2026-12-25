@@ -18,6 +18,7 @@ const renderers: Record<SectionType, ComponentType<{ section: PageSection }>> = 
   description: Description,
   agenda: Agenda,
   speakers: Speakers,
+  tickets: () => null, // drawn with the reservations of Phase 4
   venue: Venue,
   sponsors: Sponsors,
   contact: Contact,
@@ -31,6 +32,8 @@ const hasContent = (type: SectionType, data: SiteData) => {
     case "speakers":
     case "sponsors":
       return data.program[type === "agenda" ? "sessions" : type].length > 0;
+    case "tickets":
+      return false;
     case "contact":
       return !!(data.organizer.email || data.organizer.phone || data.organizer.website);
     default:
@@ -119,7 +122,7 @@ function Header({ section }: { section: PageSection }) {
 function Languages() {
   const t = useTranslations("common");
   const current = useLocale();
-  const { data, languageHref, onLanguage } = useSite();
+  const { data, languageHref } = useSite();
   const all = languages(data);
   if (all.length < 2) return null;
   return (
@@ -127,15 +130,10 @@ function Languages() {
       {all
         .filter((l) => l !== current)
         .map((l) => {
-          const props = { lang: l, className: "font-medium text-(--site-primary) hover:underline" };
-          return languageHref ? (
-            <a key={l} href={languageHref(l)} hrefLang={l} {...props}>
+          return (
+            <a key={l} href={languageHref?.(l)} hrefLang={l} lang={l} className="font-medium text-(--site-primary) hover:underline">
               {localeNames[l]}
             </a>
-          ) : (
-            <button key={l} type="button" onClick={() => onLanguage?.(l)} {...props}>
-              {localeNames[l]}
-            </button>
           );
         })}
     </nav>

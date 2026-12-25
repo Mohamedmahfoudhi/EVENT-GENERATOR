@@ -1,0 +1,50 @@
+CREATE TABLE templates (
+    id          uuid PRIMARY KEY DEFAULT uuidv7(),
+    key         text NOT NULL UNIQUE CHECK (key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+    category    text NOT NULL,
+    name        jsonb NOT NULL,
+    description jsonb NOT NULL DEFAULT '{}',
+    config      jsonb NOT NULL,
+    position    integer NOT NULL DEFAULT 0,
+    active      boolean NOT NULL DEFAULT true,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- Each event owns a full copy of its design. Changing or removing a template never changes a page.
+CREATE TABLE event_pages (
+    event_id    uuid PRIMARY KEY REFERENCES events (id) ON DELETE CASCADE,
+    template_id uuid REFERENCES templates (id) ON DELETE SET NULL,
+    config      jsonb NOT NULL,
+    updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO templates (position, key, category, name, description, config) VALUES
+(1, 'corporate', 'corporate',
+ '{"en": "Corporate event", "fr": "Événement d''entreprise", "ar": "فعالية مؤسسية"}',
+ '{"en": "Sober and structured, for customers, partners and teams.", "fr": "Sobre et structuré, pour vos clients, partenaires et équipes.", "ar": "رصين ومنظم، للحرفاء والشركاء وفرق العمل."}',
+ '{"theme": {"primary": "#1f3a5f", "accent": "#c8a24a", "background": "#ffffff", "text": "#16202e", "font": "readex", "radius": "none"}, "layout": "columns", "sections": [{"type": "header", "variant": "bar", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "hero", "variant": "split", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "description", "variant": "large", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "agenda", "variant": "timeline", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "tickets", "variant": "cards", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "speakers", "variant": "list", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "venue", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "sponsors", "variant": "logos", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "contact", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "footer", "variant": "band", "visible": true, "title": {}, "text": {}, "image_id": null}]}'),
+(2, 'conference', 'conference',
+ '{"en": "Conference", "fr": "Conférence", "ar": "مؤتمر"}',
+ '{"en": "The date and the title in large type, then the full programme.", "fr": "La date et le titre en grand, puis tout le programme.", "ar": "التاريخ والعنوان بحجم كبير ثم البرنامج كاملًا."}',
+ '{"theme": {"primary": "#0b57a4", "accent": "#f2b632", "background": "#ffffff", "text": "#10243e", "font": "kufi", "radius": "small"}, "layout": "columns", "sections": [{"type": "header", "variant": "bar", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "hero", "variant": "poster", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "description", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "tickets", "variant": "cards", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "agenda", "variant": "timeline", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "speakers", "variant": "grid", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "venue", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "sponsors", "variant": "logos", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "contact", "variant": "band", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "footer", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}]}'),
+(3, 'seminar', 'seminar',
+ '{"en": "Seminar", "fr": "Séminaire", "ar": "ندوة"}',
+ '{"en": "Centered and calm, in a book typeface, for academic and public meetings.", "fr": "Centré et calme, dans un caractère de livre, pour les rencontres universitaires et publiques.", "ar": "هادئ ومتوسط بخط الكتب، للقاءات الجامعية والعمومية."}',
+ '{"theme": {"primary": "#6b2737", "accent": "#8a6d3b", "background": "#ffffff", "text": "#241a1d", "font": "amiri", "radius": "none"}, "layout": "stacked", "sections": [{"type": "header", "variant": "centered", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "hero", "variant": "centered", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "description", "variant": "large", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "speakers", "variant": "list", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "agenda", "variant": "timeline", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "tickets", "variant": "list", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "venue", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "contact", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "sponsors", "variant": "names", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "footer", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}]}'),
+(4, 'training', 'training',
+ '{"en": "Training", "fr": "Formation", "ar": "دورة تكوينية"}',
+ '{"en": "Practical information first: content, schedule and registration.", "fr": "Le pratique d''abord : contenu, horaires et inscription.", "ar": "المعلومات العملية أولًا: المحتوى والتوقيت والتسجيل."}',
+ '{"theme": {"primary": "#1a6e4f", "accent": "#f2b632", "background": "#f3f8f5", "text": "#13261e", "font": "cairo", "radius": "large"}, "layout": "columns", "sections": [{"type": "header", "variant": "bar", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "hero", "variant": "split", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "tickets", "variant": "list", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "description", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "agenda", "variant": "compact", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "speakers", "variant": "list", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "venue", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "contact", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "sponsors", "variant": "logos", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "footer", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}]}'),
+(5, 'workshop', 'workshop',
+ '{"en": "Workshop", "fr": "Atelier", "ar": "ورشة عمل"}',
+ '{"en": "A full-width photo and warm colors, for hands-on sessions.", "fr": "Une photo pleine largeur et des couleurs chaudes, pour les séances pratiques.", "ar": "صورة بعرض الصفحة وألوان دافئة، للحصص التطبيقية."}',
+ '{"theme": {"primary": "#9c3a14", "accent": "#1f6f78", "background": "#ffffff", "text": "#2b1c15", "font": "readex", "radius": "large"}, "layout": "stacked", "sections": [{"type": "header", "variant": "centered", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "hero", "variant": "cover", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "description", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "agenda", "variant": "compact", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "tickets", "variant": "cards", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "speakers", "variant": "grid", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "venue", "variant": "band", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "contact", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "sponsors", "variant": "logos", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "footer", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}]}'),
+(6, 'networking', 'networking',
+ '{"en": "Networking event", "fr": "Rencontre professionnelle", "ar": "لقاء مهني"}',
+ '{"en": "Dark colors for the evening, with the guests at the top.", "fr": "Des couleurs sombres pour la soirée, avec les invités en haut de page.", "ar": "ألوان داكنة لأجواء المساء مع إبراز الضيوف في أعلى الصفحة."}',
+ '{"theme": {"primary": "#f2b632", "accent": "#f2b632", "background": "#14213a", "text": "#f3f6fb", "font": "kufi", "radius": "small"}, "layout": "stacked", "sections": [{"type": "header", "variant": "bar", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "hero", "variant": "poster", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "speakers", "variant": "grid", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "description", "variant": "large", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "agenda", "variant": "compact", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "tickets", "variant": "cards", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "venue", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "sponsors", "variant": "logos", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "contact", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}, {"type": "footer", "variant": "plain", "visible": true, "title": {}, "text": {}, "image_id": null}]}');
+
+-- Events created before templates existed.
+INSERT INTO event_pages (event_id, template_id, config)
+SELECT e.id, t.id, t.config FROM events e JOIN templates t ON t.key = 'conference';

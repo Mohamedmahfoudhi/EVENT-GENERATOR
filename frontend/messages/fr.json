@@ -96,7 +96,8 @@
     "switch": "Changer d'organisation",
     "new_organization": "Nouvelle organisation",
     "main": "Menu principal",
-    "events": "Événements"
+    "events": "Événements",
+    "administration": "Administration de la plateforme"
   },
   "roles": {
     "organization_admin": "Administrateur",
@@ -216,7 +217,8 @@
     "invalid": "Vérifiez ce champ.",
     "gtfield": "La fin doit être après le début.",
     "future": "Choisissez une date à venir.",
-    "count": "Saisissez un nombre entier de 1 à 999999."
+    "count": "Saisissez un nombre entier de 1 à 999999.",
+    "key": "Utilisez des lettres minuscules, des chiffres et des tirets."
   },
   "errors": {
     "internal_error": "Un problème est survenu de notre côté. Réessayez dans un instant.",
@@ -246,7 +248,10 @@
     "event_not_ready": "Il manque des informations avant la publication.",
     "slug_taken": "Cette adresse est déjà utilisée.",
     "unknown_image": "Cette image n'est plus disponible. Envoyez-la à nouveau.",
-    "unknown_member": "Une personne de la liste a quitté l'équipe. Rechargez la page."
+    "unknown_member": "Une personne de la liste a quitté l'équipe. Rechargez la page.",
+    "unknown_template": "Ce modèle n'est plus proposé. Choisissez-en un autre.",
+    "template_key_taken": "Un autre modèle utilise cette clé.",
+    "last_template": "Au moins un modèle doit rester disponible."
   },
   "not_found": {
     "title": "Il n'y a pas de porte ici",
@@ -305,7 +310,8 @@
     "step": "Étape {step} sur {steps}",
     "steps": {
       "what": "Qu'organisez-vous ?",
-      "when": "Quand et où ?"
+      "when": "Quand et où ?",
+      "design": "Quelle allure pour la page ?"
     },
     "title_hint": "L'adresse publique est créée à partir du titre.",
     "locale_hint": "Vous pourrez ajouter des traductions plus tard."
@@ -315,7 +321,8 @@
     "home": "Vue d'ensemble",
     "details": "Informations",
     "program": "Programme",
-    "team": "Équipe"
+    "team": "Équipe",
+    "website": "Site web"
   },
   "event_actions": {
     "preview": "Aperçu",
@@ -469,7 +476,8 @@
     "notice_closed": "Les inscriptions sont closes.",
     "notice_completed": "Cet événement est terminé.",
     "preview": "Aperçu",
-    "preview_note": "Aperçu. Seule votre équipe voit cette page."
+    "preview_note": "Aperçu. Seule votre équipe voit cette page.",
+    "tickets": "Billets"
   },
   "browse": {
     "title": "Événements à venir",
@@ -479,5 +487,118 @@
     "submit": "Rechercher",
     "empty": "Aucun événement à venir pour le moment",
     "no_match": "Aucun événement ne correspond à la recherche"
+  },
+  "admin": {
+    "templates": {
+      "title": "Modèles",
+      "body": "Chaque événement garde sa propre copie : les changements ne s'appliquent qu'aux nouveaux événements.",
+      "offered": "Proposé",
+      "hidden": "Masqué",
+      "duplicate": "Dupliquer",
+      "new": "Nouveau modèle",
+      "name": "Nom",
+      "key": "Clé",
+      "key_hint": "Lettres minuscules, chiffres et tirets. Jamais montrée aux clients.",
+      "position": "Position dans la liste",
+      "active": "Proposer ce modèle pour les nouveaux événements"
+    }
+  },
+  "design": {
+    "settings": "Réglages du design",
+    "sections": "Rubriques",
+    "theme": "Couleurs et textes",
+    "layout": "Disposition des rubriques",
+    "layouts": {
+      "stacked": "Titre au-dessus du contenu",
+      "columns": "Titre à côté du contenu"
+    },
+    "colors": {
+      "primary": "Couleur principale",
+      "accent": "Accent",
+      "background": "Fond",
+      "text": "Texte"
+    },
+    "contrast_text": "Le texte est trop proche du fond pour être lu facilement. Choisissez une couleur plus foncée ou plus claire.",
+    "contrast_primary": "La couleur principale est trop proche du fond. Les liens seraient difficiles à lire.",
+    "font": "Police",
+    "fonts": {
+      "kufi": "Titres en koufi",
+      "readex": "Readex, moderne",
+      "amiri": "Amiri, style livre",
+      "cairo": "Cairo, rond et affirmé"
+    },
+    "radius": "Angles",
+    "radii": {
+      "none": "Droits",
+      "small": "Légèrement arrondis",
+      "large": "Très arrondis"
+    },
+    "section_names": {
+      "header": "En-tête",
+      "hero": "Ouverture",
+      "description": "À propos",
+      "agenda": "Programme",
+      "speakers": "Intervenants",
+      "tickets": "Billets",
+      "venue": "Lieu",
+      "sponsors": "Partenaires",
+      "contact": "Organisateur",
+      "footer": "Pied de page"
+    },
+    "up": "Monter {name}",
+    "down": "Descendre {name}",
+    "customize": "Personnaliser {name}",
+    "style": "Style",
+    "variants": {
+      "bar": "Sur une ligne",
+      "centered": "Centré",
+      "split": "Texte à côté de l'image",
+      "cover": "Texte sur l'image",
+      "poster": "Affiche avec grande date",
+      "plain": "Simple",
+      "large": "Grand texte",
+      "timeline": "Avec descriptions",
+      "compact": "Compact",
+      "grid": "Portraits",
+      "list": "Liste",
+      "band": "Sur la couleur principale",
+      "logos": "Logos",
+      "names": "Noms seulement",
+      "cards": "Côte à côte"
+    },
+    "section_title": "Titre",
+    "section_title_hint": "Laissez vide pour le titre habituel.",
+    "section_text": "Introduction",
+    "replacement_text": "Texte qui remplace celui de l'événement",
+    "hero_image": "Image",
+    "hero_image_hint": "Remplace l'image de couverture sur la page. 5 Mo maximum.",
+    "header_image": "Logo",
+    "header_image_hint": "Remplace le logo de l'organisation. 5 Mo maximum.",
+    "preview": "Aperçu de la page",
+    "screen": "Écran",
+    "desktop": "Ordinateur",
+    "phone": "Téléphone",
+    "preview_language": "Langue de l'aperçu",
+    "discard": "Annuler mes changements",
+    "change_template": "Changer de modèle",
+    "change_template_body": "Les couleurs, les styles et l'ordre changent. Vos textes et images restent."
+  },
+  "sample": {
+    "title": "Rencontre annuelle 2027",
+    "summary": "Une journée de conférences et d'échanges entre professionnels.",
+    "description": "Votre description apparaît ici, avec tout ce que les participants doivent savoir avant de s'inscrire.",
+    "venue": "Palais des congrès",
+    "address": "Avenue principale",
+    "city": "Tunis",
+    "organizer": "Votre organisation",
+    "speaker_1": "Premier intervenant",
+    "speaker_2": "Deuxième intervenant",
+    "speaker_3": "Troisième intervenant",
+    "headline": "Fonction, organisation",
+    "session_1": "Accueil",
+    "session_2": "Table ronde",
+    "session_3": "Ateliers",
+    "room": "Grande salle",
+    "sponsor": "Partenaire"
   }
 }

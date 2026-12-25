@@ -176,6 +176,13 @@ func (e *env) user(email string) *client {
 	return c
 }
 
+func (e *env) superAdmin(email string) *client {
+	e.t.Helper()
+	c := e.user(email)
+	e.db.Exec("UPDATE users SET is_super_admin = true WHERE email = ?", email)
+	return c
+}
+
 func (c *client) login() {
 	c.e.t.Helper()
 	c.want(204, "", "POST", "/auth/login", obj{"email": c.email, "password": password})
